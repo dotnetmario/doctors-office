@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCare - Dashboard</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+       1. DESIGN TOKENS
+    ========================================= */
+
+        :root {
+            /* Primary colors */
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #CCFBF1;
+            --primary-soft: #F0FDFA;
+
+            /* Secondary colors */
+            --secondary: #2563EB;
+            --secondary-light: #EFF6FF;
+
+            /* Semantic colors */
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #D97706;
+            --warning-light: #FEF3C7;
+            --danger: #DC2626;
+            --danger-light: #FEE2E2;
+            --info: #0284C7;
+            --info-light: #E0F2FE;
+
+            /* Neutral colors */
+            --body-bg: #F4F8FA;
+            --surface: #FFFFFF;
+            --text: #243746;
+            --text-secondary: #64748B;
+            --muted: #94A3B8;
+            --border: #E8EEF2;
+
+            /* Radius */
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-pill: 100px;
+
+            /* Shadows */
+            --shadow-sm: 0 2px 6px rgba(30, 60, 80, .05);
+            --shadow-md: 0 4px 12px rgba(30, 60, 80, .08);
+            --shadow-lg: 0 8px 24px rgba(30, 60, 80, .11);
+            --shadow-hover: 0 12px 28px rgba(30, 60, 80, .14);
+
+            /* Transitions */
+            --transition: .25s ease-in-out;
+        }
+
+        /* =========================================
+       2. GLOBAL STYLES
+    ========================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--body-bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: -.4px;
+        }
+
+        .text-muted-custom {
+            color: var(--text-secondary) !important;
+        }
+
+        .text-primary-custom {
+            color: var(--primary) !important;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+       3. BUTTON SYSTEM
+    ========================================= */
+
+        .btn {
+            border-radius: var(--radius-pill);
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid rgba(13, 148, 136, .25);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(13, 148, 136, .22);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(13, 148, 136, .30);
+        }
+
+        .btn-secondary-custom {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, .2);
+        }
+
+        .btn-secondary-custom:hover {
+            background: #1D4ED8;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(37, 99, 235, .3);
+        }
+
+        .btn-soft {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid transparent;
+        }
+
+        .btn-soft:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-outline-custom {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: none;
+        }
+
+        .btn-danger-soft:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .btn-sm {
+            padding: 7px 15px;
+            font-size: 12px;
+        }
+
+        .btn-lg {
+            padding: 13px 26px;
+            font-size: 14px;
+        }
+
+        /* =========================================
+       4. CARDS
+    ========================================= */
+
+        .card-custom {
+            background: var(--surface);
+            border: 1px solid rgba(226, 232, 240, .7);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: transparent;
+        }
+
+        .card-custom .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 22px;
+        }
+
+        .card-custom .card-body {
+            padding: 22px;
+        }
+
+        .card-title-custom {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-size: 20px;
+        }
+
+        .icon-teal {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .icon-blue {
+            background: var(--secondary-light);
+            color: var(--secondary);
+        }
+
+        .icon-green {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .icon-orange {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        /* =========================================
+       5. NAVIGATION
+    ========================================= */
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: white;
+            border-right: 1px solid var(--border);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1030;
+            padding: 25px 16px;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 12px;
+            margin-bottom: 35px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+        }
+
+        .nav-section {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--muted);
+            padding: 0 12px;
+            margin: 24px 0 10px;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-secondary);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .sidebar .nav-link i {
+            font-size: 17px;
+        }
+
+        .sidebar .nav-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            padding-left: 18px;
+        }
+
+        .sidebar .nav-link.active {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 15px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+
+        .profile-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* =========================================
+       6. FORMS AND INPUTS
+    ========================================= */
+
+        .form-control,
+        .form-select {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 11px 14px;
+            font-size: 13px;
+            color: var(--text);
+            background-color: white;
+            transition: var(--transition);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, .10);
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .input-group-text {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+        }
+
+        .form-check-input {
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* =========================================
+       7. DROPDOWNS
+    ========================================= */
+
+        .dropdown-menu {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            padding: 8px;
+            min-width: 190px;
+        }
+
+        .dropdown-item {
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: var(--text);
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+       8. BADGES
+    ========================================= */
+
+        .badge-custom {
+            border-radius: var(--radius-pill);
+            padding: 6px 11px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-success-custom {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .badge-warning-custom {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .badge-danger-custom {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .badge-info-custom {
+            background: var(--info-light);
+            color: var(--info);
+        }
+
+        .badge-primary-custom {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+       9. TABLES
+    ========================================= */
+
+        .table {
+            vertical-align: middle;
+            margin: 0;
+        }
+
+        .table thead th {
+            background: #F8FAFC;
+            color: var(--text-secondary);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            font-weight: 700;
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 12px;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr {
+            transition: var(--transition);
+        }
+
+        .table tbody tr:hover {
+            background: var(--primary-soft);
+        }
+
+        .patient-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--secondary-light);
+            color: var(--secondary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        /* =========================================
+       10. CALENDAR
+    ========================================= */
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-day-name {
+            text-align: center;
+            padding: 12px 0;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .calendar-day {
+            min-height: 67px;
+            border-radius: 12px;
+            padding: 8px;
+            font-size: 12px;
+            color: var(--text);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .calendar-day:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary-light);
+        }
+
+        .calendar-day.today {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(13, 148, 136, .2);
+        }
+
+        .calendar-day.muted {
+            color: #CBD5E1;
+        }
+
+        .calendar-event {
+            display: block;
+            margin-top: 5px;
+            padding: 3px 5px;
+            border-radius: 5px;
+            font-size: 8px;
+            background: var(--info-light);
+            color: var(--info);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .calendar-day.today .calendar-event {
+            background: rgba(255, 255, 255, .2);
+            color: white;
+        }
+
+        /* =========================================
+       11. PROGRESS / ALERTS / MISC
+    ========================================= */
+
+        .progress {
+            height: 8px;
+            background: #E8EEF2;
+            border-radius: var(--radius-pill);
+        }
+
+        .progress-bar {
+            background: var(--primary);
+            border-radius: var(--radius-pill);
+        }
+
+        .alert-custom {
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 15px 18px;
+        }
+
+        .alert-primary-custom {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .alert-warning-custom {
+            background: var(--warning-light);
+            color: #92400E;
+        }
+
+        .divider {
+            border-top: 1px solid var(--border);
+            margin: 18px 0;
+        }
+
+        /* =========================================
+       12. RESPONSIVE
+    ========================================= */
+
+        @media(max-width: 991px) {
+            /* .sidebar {
+                display: none;
+            } */
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .topbar {
+                padding: 14px 18px;
+            }
+        }
+
+        @media(max-width: 575px) {
+            .stat-number {
+                font-size: 23px;
+            }
+
+            .card-custom .card-body {
+                padding: 16px;
+            }
+
+            .calendar-day {
+                min-height: 48px;
+                padding: 5px;
+            }
+
+            .calendar-event {
+                display: none;
+            }
+        }
+
+
+
+        /*  */
+
+
+        /* Mobile menu button */
+        .mobile-menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            color: var(--text);
+            font-size: 21px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mobile-menu-toggle:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* Sidebar backdrop */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 35, 45, .45);
+            backdrop-filter: blur(2px);
+            z-index: 1040;
+        }
+
+        /* Desktop */
+        @media (min-width: 992px) {
+            .sidebar {
+                transform: none;
+            }
+        }
+
+        /* Tablet and mobile */
+        @media (max-width: 991px) {
+
+            .mobile-menu-toggle {
+                display: inline-flex;
+            }
+
+            .sidebar {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+
+                width: 270px;
+                max-width: 85vw;
+                height: 100vh;
+
+                z-index: 1050;
+
+                transform: translateX(-100%);
+                transition: transform .3s ease-in-out;
+
+                overflow-y: auto;
+                box-shadow: var(--shadow-lg);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop.active {
+                display: block;
+            }
+
+            /* Prevent background scrolling when menu is open */
+            body.sidebar-open {
+                overflow: hidden;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- =========================================
+     SIDEBAR
+========================================= -->
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </div>
+            MedCare
+        </div>
+
+        <div class="nav-section">Workspace</div>
+
+        <nav class="nav flex-column">
+            <a href="#" class="nav-link active">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link">
+                <i class="bi bi-calendar3"></i> Appointments
+            </a>
+            <a href="#" class="nav-link">
+                <i class="bi bi-people"></i> Patients
+            </a>
+            <a href="#" class="nav-link">
+                <i class="bi bi-file-earmark-medical"></i> Medical Records
+            </a>
+            <a href="#" class="nav-link">
+                <i class="bi bi-prescription2"></i> Prescriptions
+            </a>
+        </nav>
+
+        <div class="nav-section">Management</div>
+
+        <nav class="nav flex-column">
+            <a href="#" class="nav-link">
+                <i class="bi bi-cash-stack"></i> Billing
+            </a>
+            <a href="#" class="nav-link">
+                <i class="bi bi-bar-chart"></i> Reports
+            </a>
+            <a href="#" class="nav-link">
+                <i class="bi bi-gear"></i> Settings
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-5">
+            <div class="card-custom p-3">
+                <div class="stat-icon icon-teal mb-3">
+                    <i class="bi bi-headset"></i>
+                </div>
+                <div class="fw-bold mb-1">Need assistance?</div>
+                <small class="text-muted-custom">Our support team is here to help.</small>
+                <button class="btn btn-soft btn-sm w-100 mt-3">
+                    Contact support
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!--  -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <!--  -->
+
+    <!-- =========================================
+     MAIN CONTENT
+========================================= -->
+
+    <main class="main-content">
+
+        <!-- TOP NAVBAR -->
+
+        <header class="topbar d-flex align-items-center justify-content-between">
+            <!--  -->
+            <button class="mobile-menu-toggle" id="sidebarToggle" type="button" aria-label="Open navigation menu"
+                aria-controls="sidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
+            <!--  -->
+
+
+            <div>
+                <div class="fw-bold">Good morning, Dr. Smith</div>
+                <small class="text-muted-custom">Wednesday, November 18, 2026</small>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button class="btn btn-outline-custom btn-icon position-relative">
+                    <i class="bi bi-bell"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        3
+                    </span>
+                </button>
+
+                <div class="dropdown">
+                    <button class="btn btn-outline-custom d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                        <div class="profile-avatar">DS</div>
+                        <span class="d-none d-sm-inline">Dr. Smith</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#">
+                                <i class="bi bi-person me-2"></i> My profile
+                            </a></li>
+                        <li><a class="dropdown-item" href="#">
+                                <i class="bi bi-gear me-2"></i> Settings
+                            </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="#">
+                                <i class="bi bi-box-arrow-right me-2"></i> Logout
+                            </a></li>
+                    </ul>
+                </div>
+
+            </div>
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+
+        <div class="container-fluid p-3 p-lg-4">
+
+            <!-- PAGE TITLE -->
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+
+                <div>
+                    <h4 class="mb-1">Dashboard overview</h4>
+                    <p class="text-muted-custom mb-0">
+                        Here's what's happening with your practice today.
+                    </p>
+                </div>
+
+                <button class="btn btn-primary">
+                    <i class="bi bi-plus-lg"></i>
+                    New appointment
+                </button>
+
+            </div>
+
+
+            <!-- STAT CARDS -->
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card-custom h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon icon-teal">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <span class="badge-custom badge-success-custom">
+                                    +12.5%
+                                </span>
+                            </div>
+                            <div class="stat-number">1,284</div>
+                            <div class="text-muted-custom">Total patients</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card-custom h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon icon-blue">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+                                <span class="badge-custom badge-success-custom">
+                                    +8.2%
+                                </span>
+                            </div>
+                            <div class="stat-number">24</div>
+                            <div class="text-muted-custom">Today's appointments</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card-custom h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon icon-green">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <span class="badge-custom badge-success-custom">
+                                    +5.4%
+                                </span>
+                            </div>
+                            <div class="stat-number">18</div>
+                            <div class="text-muted-custom">Completed visits</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="card-custom h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon icon-orange">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                                <span class="badge-custom badge-warning-custom">
+                                    Pending
+                                </span>
+                            </div>
+                            <div class="stat-number">06</div>
+                            <div class="text-muted-custom">Pending appointments</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- CALENDAR + QUICK ACTIONS -->
+
+            <div class="row g-4 mb-4">
+
+                <!-- CALENDAR -->
+
+                <div class="col-12 col-xl-8">
+                    <div class="card-custom h-100">
+
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="card-title-custom">Appointment calendar</div>
+                                <small class="text-muted-custom">Manage your schedule</small>
+                            </div>
+
+                            <div class="dropdown">
+                                <button class="btn btn-outline-custom btn-sm" data-bs-toggle="dropdown">
+                                    November 2026
+                                    <i class="bi bi-chevron-down ms-1"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="#">October 2026</a></li>
+                                    <li><a class="dropdown-item" href="#">November 2026</a></li>
+                                    <li><a class="dropdown-item" href="#">December 2026</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="calendar-grid">
+
+                                <div class="calendar-day-name">Mon</div>
+                                <div class="calendar-day-name">Tue</div>
+                                <div class="calendar-day-name">Wed</div>
+                                <div class="calendar-day-name">Thu</div>
+                                <div class="calendar-day-name">Fri</div>
+                                <div class="calendar-day-name">Sat</div>
+                                <div class="calendar-day-name">Sun</div>
+
+                                <div class="calendar-day muted">26</div>
+                                <div class="calendar-day muted">27</div>
+                                <div class="calendar-day muted">28</div>
+                                <div class="calendar-day muted">29</div>
+                                <div class="calendar-day muted">30</div>
+                                <div class="calendar-day muted">31</div>
+                                <div class="calendar-day">1</div>
+
+                                <div class="calendar-day">2</div>
+                                <div class="calendar-day">3</div>
+                                <div class="calendar-day">4</div>
+                                <div class="calendar-day">5</div>
+                                <div class="calendar-day">6</div>
+                                <div class="calendar-day">7</div>
+                                <div class="calendar-day">8</div>
+
+                                <div class="calendar-day">9</div>
+                                <div class="calendar-day">10</div>
+                                <div class="calendar-day">11</div>
+                                <div class="calendar-day">12</div>
+                                <div class="calendar-day">13</div>
+                                <div class="calendar-day">14</div>
+                                <div class="calendar-day">15</div>
+
+                                <div class="calendar-day">16</div>
+                                <div class="calendar-day">17</div>
+
+                                <div class="calendar-day today">
+                                    18
+                                    <span class="calendar-event">3 visits</span>
+                                </div>
+
+                                <div class="calendar-day">
+                                    19
+                                    <span class="calendar-event">2 visits</span>
+                                </div>
+
+                                <div class="calendar-day">20</div>
+                                <div class="calendar-day">21</div>
+                                <div class="calendar-day">22</div>
+
+                                <div class="calendar-day">23</div>
+                                <div class="calendar-day">24</div>
+                                <div class="calendar-day">25</div>
+                                <div class="calendar-day">26</div>
+                                <div class="calendar-day">27</div>
+                                <div class="calendar-day">28</div>
+                                <div class="calendar-day">29</div>
+
+                                <div class="calendar-day">30</div>
+                                <div class="calendar-day muted">1</div>
+                                <div class="calendar-day muted">2</div>
+                                <div class="calendar-day muted">3</div>
+                                <div class="calendar-day muted">4</div>
+                                <div class="calendar-day muted">5</div>
+                                <div class="calendar-day muted">6</div>
+
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="d-flex flex-wrap gap-3">
+                                <small><span class="badge bg-primary rounded-pill">&nbsp;</span> Appointments</small>
+                                <small><span class="badge bg-success rounded-pill">&nbsp;</span> Available</small>
+                                <small><span class="badge bg-warning rounded-pill">&nbsp;</span> Pending</small>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- QUICK ACTIONS -->
+
+                <div class="col-12 col-xl-4">
+
+                    <div class="card-custom h-100">
+
+                        <div class="card-header">
+                            <div class="card-title-custom">Quick actions</div>
+                            <small class="text-muted-custom">Frequently used tools</small>
+                        </div>
+
+                        <div class="card-body">
+
+                            <button class="btn btn-soft w-100 justify-content-start mb-3">
+                                <i class="bi bi-person-plus fs-5"></i>
+                                Register new patient
+                                <i class="bi bi-arrow-right ms-auto"></i>
+                            </button>
+
+                            <button class="btn btn-outline-custom w-100 justify-content-start mb-3">
+                                <i class="bi bi-calendar-plus fs-5"></i>
+                                Schedule appointment
+                                <i class="bi bi-arrow-right ms-auto"></i>
+                            </button>
+
+                            <button class="btn btn-outline-custom w-100 justify-content-start mb-3">
+                                <i class="bi bi-file-earmark-medical fs-5"></i>
+                                Create medical record
+                                <i class="bi bi-arrow-right ms-auto"></i>
+                            </button>
+
+                            <button class="btn btn-outline-custom w-100 justify-content-start">
+                                <i class="bi bi-prescription fs-5"></i>
+                                New prescription
+                                <i class="bi bi-arrow-right ms-auto"></i>
+                            </button>
+
+                            <div class="alert-custom alert-primary-custom mt-4">
+                                <div class="d-flex gap-2">
+                                    <i class="bi bi-lightbulb fs-5"></i>
+                                    <div>
+                                        <div class="fw-bold mb-1">Quick tip</div>
+                                        <small>Keep your appointments organized to improve your daily workflow.</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- APPOINTMENTS TABLE -->
+
+            <div class="card-custom mb-4">
+
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+
+                    <div>
+                        <div class="card-title-custom">Recent appointments</div>
+                        <small class="text-muted-custom">Your latest scheduled visits</small>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <div class="input-group" style="width:200px">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" class="form-control" placeholder="Search...">
+                        </div>
+
+                        <button class="btn btn-outline-custom btn-sm">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+
+                        <button class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Appointment</th>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar">JD</div>
+                                        <div>
+                                            <div class="fw-bold">John Doe</div>
+                                            <small class="text-muted-custom">#PAT-001</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Nov 18, 2026</td>
+                                <td>09:30 AM</td>
+                                <td>Consultation</td>
+                                <td><span class="badge-custom badge-success-custom">Confirmed</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-outline-custom btn-sm btn-icon">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar">AS</div>
+                                        <div>
+                                            <div class="fw-bold">Anna Smith</div>
+                                            <small class="text-muted-custom">#PAT-002</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Nov 18, 2026</td>
+                                <td>10:15 AM</td>
+                                <td>Follow-up</td>
+                                <td><span class="badge-custom badge-warning-custom">Pending</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-outline-custom btn-sm btn-icon">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar">MK</div>
+                                        <div>
+                                            <div class="fw-bold">Michael King</div>
+                                            <small class="text-muted-custom">#PAT-003</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Nov 18, 2026</td>
+                                <td>11:00 AM</td>
+                                <td>Checkup</td>
+                                <td><span class="badge-custom badge-info-custom">In progress</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-outline-custom btn-sm btn-icon">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div class="p-3 d-flex justify-content-between align-items-center">
+                    <small class="text-muted-custom">Showing 3 of 24 appointments</small>
+                    <button class="btn btn-soft btn-sm">View all <i class="bi bi-arrow-right"></i></button>
+                </div>
+
+            </div>
+
+
+            <!-- COMPONENT SHOWCASE -->
+
+            <div class="mb-4">
+                <h5>UI components</h5>
+                <p class="text-muted-custom">Reusable elements for your application.</p>
+            </div>
+
+            <div class="row g-4 mb-4">
+
+                <!-- BUTTONS -->
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="card-custom h-100">
+                        <div class="card-header">
+                            <div class="card-title-custom">Buttons</div>
+                            <small class="text-muted-custom">Different button variations</small>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <button class="btn btn-primary">Primary</button>
+                                <button class="btn btn-secondary-custom">Secondary</button>
+                                <button class="btn btn-soft">Soft</button>
+                                <button class="btn btn-outline-custom">Outline</button>
+                                <button class="btn btn-danger-soft">Danger</button>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <button class="btn btn-primary btn-sm">Small</button>
+                                <button class="btn btn-primary">Default</button>
+                                <button class="btn btn-primary btn-lg">Large</button>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-primary btn-icon">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                                <button class="btn btn-outline-custom btn-icon">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                                <button class="btn btn-soft btn-icon">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- BADGES -->
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="card-custom h-100">
+                        <div class="card-header">
+                            <div class="card-title-custom">Badges and statuses</div>
+                            <small class="text-muted-custom">Status indicators</small>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <span class="badge-custom badge-success-custom">Confirmed</span>
+                                <span class="badge-custom badge-warning-custom">Pending</span>
+                                <span class="badge-custom badge-danger-custom">Cancelled</span>
+                                <span class="badge-custom badge-info-custom">In progress</span>
+                                <span class="badge-custom badge-primary-custom">New</span>
+                            </div>
+
+                            <div class="alert-custom alert-primary-custom mb-3">
+                                <i class="bi bi-info-circle me-2"></i>
+                                This is an informational alert.
+                            </div>
+
+                            <div class="alert-custom alert-warning-custom">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                This is a warning alert.
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- FORMS -->
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="card-custom h-100">
+                        <div class="card-header">
+                            <div class="card-title-custom">Form elements</div>
+                            <small class="text-muted-custom">Inputs and selectors</small>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="mb-3">
+                                <label class="form-label">Patient name</label>
+                                <input type="text" class="form-control" placeholder="Enter patient name">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Specialty</label>
+                                <select class="form-select">
+                                    <option>Select specialty</option>
+                                    <option>Cardiology</option>
+                                    <option>Dermatology</option>
+                                    <option>General medicine</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Appointment date</label>
+                                <input type="date" class="form-control">
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="check1">
+                                <label class="form-check-label" for="check1">
+                                    Confirm appointment
+                                </label>
+                            </div>
+
+                            <button class="btn btn-primary">Save information</button>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- DROPDOWNS -->
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="card-custom h-100">
+                        <div class="card-header">
+                            <div class="card-title-custom">Dropdowns and menus</div>
+                            <small class="text-muted-custom">Contextual actions</small>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="dropdown mb-4">
+                                <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                    Select action
+                                </button>
+
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#">View details</a></li>
+                                    <li><a class="dropdown-item" href="#">Edit information</a></li>
+                                    <li><a class="dropdown-item" href="#">Download report</a></li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+                                </ul>
+                            </div>
+
+                            <div class="dropdown">
+                                <button class="btn btn-outline-custom dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots"></i>
+                                    More options
+                                </button>
+
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#">
+                                            <i class="bi bi-pencil me-2"></i> Edit
+                                        </a></li>
+                                    <li><a class="dropdown-item" href="#">
+                                            <i class="bi bi-eye me-2"></i> View
+                                        </a></li>
+                                    <li><a class="dropdown-item" href="#">
+                                            <i class="bi bi-printer me-2"></i> Print
+                                        </a></li>
+                                </ul>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <div class="fw-bold mb-2">Progress</div>
+                            <div class="progress mb-2">
+                                <div class="progress-bar" style="width:75%"></div>
+                            </div>
+                            <small class="text-muted-custom">75% of monthly appointments completed</small>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODAL EXAMPLE -->
+
+            <div class="card-custom mb-4">
+                <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="card-title-custom">Modal and popup examples</div>
+                        <small class="text-muted-custom">Bootstrap modal with the custom design system.</small>
+                    </div>
+
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                        <i class="bi bi-window"></i>
+                        Open modal
+                    </button>
+                </div>
+            </div>
+
+
+            <footer class="text-center py-4">
+                <small class="text-muted-custom">
+                    © 2026 MedCare. All rights reserved.
+                    <span class="mx-2">·</span>
+                    Built with care <i class="bi bi-heart-fill text-primary-custom"></i>
+                </small>
+            </footer>
+
+        </div>
+
+    </main>
+
+
+    <!-- MODAL -->
+
+    <div class="modal fade" id="exampleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0" style="border-radius:20px; box-shadow:var(--shadow-lg)">
+
+                <div class="modal-header border-0 px-4 pt-4">
+                    <h5 class="modal-title">New appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body px-4">
+                    <div class="mb-3">
+                        <label class="form-label">Patient</label>
+                        <select class="form-select">
+                            <option>Select patient</option>
+                            <option>John Doe</option>
+                            <option>Anna Smith</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Time</label>
+                        <input type="time" class="form-control">
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary">Save appointment</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <script>
+
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        function openSidebar() {
+            sidebar.classList.add('active');
+            sidebarBackdrop.classList.add('active');
+            document.body.classList.add('sidebar-open');
+
+            sidebarToggle.setAttribute('aria-expanded', 'true');
+            sidebarToggle.setAttribute('aria-label', 'Close navigation menu');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            sidebarBackdrop.classList.remove('active');
+            document.body.classList.remove('sidebar-open');
+
+            sidebarToggle.setAttribute('aria-expanded', 'false');
+            sidebarToggle.setAttribute('aria-label', 'Open navigation menu');
+        }
+
+        sidebarToggle.addEventListener('click', () => {
+            if (sidebar.classList.contains('active')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        // Close when clicking outside the sidebar
+        sidebarBackdrop.addEventListener('click', closeSidebar);
+
+        // Close after selecting a navigation link
+        sidebar.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    closeSidebar();
+                }
+            });
+        });
+
+        // Close when switching back to desktop
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 992) {
+                closeSidebar();
+            }
+        });
+
+        // Close with Escape key
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeSidebar();
+            }
+        });
+
+    </script>
+</body>
+
+</html>

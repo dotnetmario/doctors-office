@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | Doctor SaaS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================
+   1. DESIGN TOKENS
+========================================= */
+
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #CCFBF1;
+            --primary-soft: #F0FDFA;
+
+            --secondary: #2563EB;
+            --secondary-light: #EFF6FF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #D97706;
+            --warning-light: #FEF3C7;
+            --danger: #DC2626;
+            --danger-light: #FEE2E2;
+            --info: #0284C7;
+            --info-light: #E0F2FE;
+
+            --body-bg: #F4F8FA;
+            --surface: #FFFFFF;
+            --text: #243746;
+            --text-secondary: #64748B;
+            --muted: #94A3B8;
+            --border: #E8EEF2;
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-pill: 100px;
+
+            --shadow-sm: 0 2px 6px rgba(30, 60, 80, .05);
+            --shadow-md: 0 4px 12px rgba(30, 60, 80, .08);
+            --shadow-lg: 0 8px 24px rgba(30, 60, 80, .11);
+            --shadow-hover: 0 12px 28px rgba(30, 60, 80, .14);
+
+            --transition: .25s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--body-bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: -.4px;
+        }
+
+        .text-muted-custom {
+            color: var(--text-secondary) !important;
+        }
+
+        .text-primary-custom {
+            color: var(--primary) !important;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+   2. GENERAL COMPONENTS
+========================================= */
+
+        .page-wrapper {
+            max-width: 1500px;
+            margin: auto;
+            padding: 32px;
+        }
+
+        .surface-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .soft-btn {
+            border: 0;
+            border-radius: var(--radius-pill);
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .soft-btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 3px 8px rgba(13, 148, 136, .18);
+        }
+
+        .soft-btn-primary:hover {
+            background: var(--primary-dark);
+            color: white;
+            transform: scale(1.025);
+        }
+
+        .soft-btn-light {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .soft-btn-light:hover {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border-color: var(--primary-light);
+            transform: scale(1.025);
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 42px;
+            border-radius: var(--radius-sm);
+            border-color: var(--border);
+            font-size: 13px;
+            color: var(--text);
+            box-shadow: none !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, .09) !important;
+        }
+
+        .form-label {
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .section-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================
+   3. HEADER
+========================================= */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* =========================================
+   4. DATE TOOLBAR
+========================================= */
+
+        .date-toolbar {
+            padding: 15px 18px;
+            margin-bottom: 22px;
+        }
+
+        .date-presets {
+            display: flex;
+            gap: 5px;
+            padding: 4px;
+            background: var(--body-bg);
+            border-radius: var(--radius-pill);
+            width: fit-content;
+        }
+
+        .date-preset {
+            border: 0;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px 13px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: var(--radius-pill);
+            white-space: nowrap;
+        }
+
+        .date-preset.active {
+            background: white;
+            color: var(--primary-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .date-display {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================
+   5. STATISTICS
+========================================= */
+
+        .stat-card {
+            padding: 18px;
+            height: 100%;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -.8px;
+            margin: 14px 0 5px;
+        }
+
+        .stat-comparison {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .stat-change {
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .change-positive {
+            color: var(--success);
+        }
+
+        .change-negative {
+            color: var(--danger);
+        }
+
+        .icon-primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .icon-blue {
+            background: var(--secondary-light);
+            color: var(--secondary);
+        }
+
+        .icon-orange {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .icon-green {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        /* =========================================
+   6. CHARTS
+========================================= */
+
+        .chart-card {
+            padding: 20px;
+            height: 100%;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 260px;
+            width: 100%;
+        }
+
+        .chart-container-small {
+            height: 220px;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .chart-select {
+            min-height: 32px;
+            padding: 5px 28px 5px 10px;
+            font-size: 11px;
+            border-radius: 8px;
+        }
+
+        /* =========================================
+   7. APPOINTMENT BREAKDOWN
+========================================= */
+
+        .breakdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .breakdown-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .breakdown-label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .breakdown-value {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .breakdown-track {
+            height: 7px;
+            background: #F0F3F5;
+            border-radius: var(--radius-pill);
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .breakdown-fill {
+            height: 100%;
+            border-radius: var(--radius-pill);
+        }
+
+        /* =========================================
+   8. REPORT CATEGORIES
+========================================= */
+
+        .report-type-card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 16px;
+            height: 100%;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .report-type-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-light);
+        }
+
+        .report-type-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            font-size: 19px;
+        }
+
+        .report-type-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .report-type-description {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* =========================================
+   9. REPORT HISTORY
+========================================= */
+
+        .report-history {
+            overflow: hidden;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th {
+            padding: 13px 18px;
+            background: #FAFCFD;
+            color: var(--text-secondary);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-table td {
+            padding: 15px 18px;
+            font-size: 12px;
+            border-bottom: 1px solid #F0F3F5;
+            vertical-align: middle;
+        }
+
+        .report-table tbody tr:hover {
+            background: #FAFDFC;
+        }
+
+        .report-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .report-file {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .report-file-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 17px;
+        }
+
+        .report-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .report-subtitle {
+            color: var(--text-secondary);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .report-status {
+            padding: 5px 9px;
+            border-radius: var(--radius-pill);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .report-ready {
+            background: var(--success-light);
+            color: #15803D;
+        }
+
+        .report-processing {
+            background: var(--warning-light);
+            color: #B45309;
+        }
+
+        .report-failed {
+            background: var(--danger-light);
+            color: #B91C1C;
+        }
+
+        .action-btn {
+            width: 31px;
+            height: 31px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 9px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            color: var(--primary);
+            background: var(--primary-soft);
+            border-color: var(--primary-light);
+        }
+
+        .dropdown-menu {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 6px;
+            font-size: 12px;
+        }
+
+        .dropdown-item {
+            padding: 9px 11px;
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+   10. MODALS
+========================================= */
+
+        .modal-content {
+            border: 0;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            background: #FAFCFD;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .report-preview-stat {
+            background: var(--primary-soft);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .report-preview-stat strong {
+            display: block;
+            font-size: 21px;
+            margin-top: 7px;
+        }
+
+        .preview-table {
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .preview-table td {
+            padding: 11px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* =========================================
+   11. EMPTY STATE / TOAST
+========================================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            color: var(--muted);
+        }
+
+        /* =========================================
+   12. RESPONSIVE
+========================================= */
+
+        @media (max-width: 991px) {
+            .page-wrapper {
+                padding: 22px;
+            }
+
+            .report-table {
+                min-width: 700px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-wrapper {
+                padding: 16px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .page-header .soft-btn {
+                width: 100%;
+            }
+
+            .date-toolbar .toolbar-content {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+
+            .date-presets {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .date-preset {
+                flex: 1;
+            }
+
+            .chart-card {
+                padding: 16px;
+            }
+
+            .chart-container {
+                height: 220px;
+            }
+
+            .modal-body {
+                padding: 18px;
+            }
+
+            .modal-header {
+                padding: 18px;
+            }
+
+            .modal-footer {
+                padding: 14px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Reports & Analytics</h1>
+                <p class="page-subtitle">Understand your practice performance and track activity.</p>
+            </div>
+
+            <button class="btn soft-btn soft-btn-primary" onclick="openGenerateModal()">
+                <i class="bi bi-plus-lg me-2"></i>Generate report
+            </button>
+        </div>
+
+
+        <!-- DATE TOOLBAR -->
+        <div class="surface-card date-toolbar">
+            <div class="toolbar-content d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <div class="date-presets">
+                        <button class="date-preset" data-range="7">7 days</button>
+                        <button class="date-preset active" data-range="30">30 days</button>
+                        <button class="date-preset" data-range="90">90 days</button>
+                        <button class="date-preset" data-range="365">12 months</button>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="date-display" id="dateRangeLabel">Last 30 days</span>
+
+                    <input type="date" class="form-control" style="width:145px" id="startDate">
+                    <span class="text-muted-custom small">to</span>
+                    <input type="date" class="form-control" style="width:145px" id="endDate">
+
+                    <button class="btn soft-btn soft-btn-light" onclick="applyCustomDates()">
+                        Apply
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- KPI CARDS -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">Consultations</span>
+                        <div class="stat-icon icon-primary"><i class="bi bi-clipboard2-pulse"></i></div>
+                    </div>
+                    <div class="stat-number" id="consultationsValue">248</div>
+                    <div class="stat-comparison">
+                        <span class="stat-change change-positive"><i class="bi bi-arrow-up-short"></i>8.4%</span>
+                        vs previous period
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">New patients</span>
+                        <div class="stat-icon icon-blue"><i class="bi bi-person-plus"></i></div>
+                    </div>
+                    <div class="stat-number" id="patientsValue">42</div>
+                    <div class="stat-comparison">
+                        <span class="stat-change change-positive"><i class="bi bi-arrow-up-short"></i>12.5%</span>
+                        vs previous period
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">Appointments</span>
+                        <div class="stat-icon icon-orange"><i class="bi bi-calendar-check"></i></div>
+                    </div>
+                    <div class="stat-number" id="appointmentsValue">286</div>
+                    <div class="stat-comparison">
+                        <span class="stat-change change-negative"><i class="bi bi-arrow-down-short"></i>2.1%</span>
+                        vs previous period
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">Revenue</span>
+                        <div class="stat-icon icon-green"><i class="bi bi-wallet2"></i></div>
+                    </div>
+                    <div class="stat-number" id="revenueValue">24,850</div>
+                    <div class="stat-comparison">
+                        <span class="stat-change change-positive"><i class="bi bi-arrow-up-short"></i>6.2%</span>
+                        vs previous period · MAD
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- MAIN CHARTS -->
+        <div class="row g-3 mb-4">
+
+            <!-- CONSULTATIONS TREND -->
+            <div class="col-lg-8">
+                <div class="surface-card chart-card">
+
+                    <div class="chart-header">
+                        <div>
+                            <h6 class="section-heading">Consultation activity</h6>
+                            <p class="section-description mb-0">Consultations over the selected period</p>
+                        </div>
+
+                        <select class="form-select chart-select" id="consultationGranularity">
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+
+                    <div class="chart-legend mb-3">
+                        <span><i class="legend-dot" style="background:#0D9488"></i>Consultations</span>
+                        <span><i class="legend-dot" style="background:#93C5FD"></i>New patients</span>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="consultationChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- APPOINTMENT BREAKDOWN -->
+            <div class="col-lg-4">
+                <div class="surface-card chart-card">
+
+                    <div class="chart-header">
+                        <div>
+                            <h6 class="section-heading">Appointment overview</h6>
+                            <p class="section-description mb-0">Appointment distribution</p>
+                        </div>
+                        <i class="bi bi-three-dots text-muted-custom"></i>
+                    </div>
+
+                    <div class="chart-container chart-container-small">
+                        <canvas id="appointmentChart"></canvas>
+                    </div>
+
+                    <div class="mt-3">
+
+                        <div class="breakdown-item">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <span class="breakdown-label">Completed</span>
+                                    <span class="breakdown-value">72%</span>
+                                </div>
+                                <div class="breakdown-track">
+                                    <div class="breakdown-fill" style="width:72%;background:#16A34A"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="breakdown-item">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <span class="breakdown-label">Cancelled</span>
+                                    <span class="breakdown-value">12%</span>
+                                </div>
+                                <div class="breakdown-track">
+                                    <div class="breakdown-fill" style="width:12%;background:#DC2626"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="breakdown-item">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <span class="breakdown-label">No-show</span>
+                                    <span class="breakdown-value">9%</span>
+                                </div>
+                                <div class="breakdown-track">
+                                    <div class="breakdown-fill" style="width:9%;background:#D97706"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="breakdown-item">
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <span class="breakdown-label">Upcoming</span>
+                                    <span class="breakdown-value">7%</span>
+                                </div>
+                                <div class="breakdown-track">
+                                    <div class="breakdown-fill" style="width:7%;background:#2563EB"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- SECONDARY CHARTS -->
+        <div class="row g-3 mb-4">
+
+            <!-- PATIENT GROWTH -->
+            <div class="col-lg-6">
+                <div class="surface-card chart-card">
+
+                    <div class="chart-header">
+                        <div>
+                            <h6 class="section-heading">Patient growth</h6>
+                            <p class="section-description mb-0">New patient registrations</p>
+                        </div>
+                        <span class="badge rounded-pill"
+                            style="background:var(--primary-soft);color:var(--primary-dark)">
+                            +12.5%
+                        </span>
+                    </div>
+
+                    <div class="chart-container chart-container-small">
+                        <canvas id="patientChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- REVENUE -->
+            <div class="col-lg-6">
+                <div class="surface-card chart-card">
+
+                    <div class="chart-header">
+                        <div>
+                            <h6 class="section-heading">Revenue overview</h6>
+                            <p class="section-description mb-0">Collected revenue over time</p>
+                        </div>
+                        <select class="form-select chart-select" id="revenuePeriod">
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+
+                    <div class="chart-container chart-container-small">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                        <div>
+                            <div class="section-description">Total collected</div>
+                            <div class="fw-bold fs-5" id="revenueTotal">24,850 MAD</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="section-description">Average per consultation</div>
+                            <div class="fw-bold" id="averageRevenue">100 MAD</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- REPORT CATEGORIES -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h6 class="section-heading">Explore reports</h6>
+                <p class="section-description mb-0">Generate detailed reports for your practice.</p>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="surface-card report-type-card" onclick="openGenerateModal('clinical')">
+                    <div class="report-type-icon icon-primary">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </div>
+                    <div>
+                        <div class="report-type-title">Clinical activity</div>
+                        <p class="report-type-description">Consultations and clinical records</p>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto text-muted-custom"></i>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="surface-card report-type-card" onclick="openGenerateModal('patients')">
+                    <div class="report-type-icon icon-blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <div class="report-type-title">Patient reports</div>
+                        <p class="report-type-description">Registrations and patient activity</p>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto text-muted-custom"></i>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="surface-card report-type-card" onclick="openGenerateModal('appointments')">
+                    <div class="report-type-icon icon-orange">
+                        <i class="bi bi-calendar-week"></i>
+                    </div>
+                    <div>
+                        <div class="report-type-title">Appointments</div>
+                        <p class="report-type-description">Attendance and scheduling trends</p>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto text-muted-custom"></i>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="surface-card report-type-card" onclick="openGenerateModal('financial')">
+                    <div class="report-type-icon icon-green">
+                        <i class="bi bi-currency-exchange"></i>
+                    </div>
+                    <div>
+                        <div class="report-type-title">Financial reports</div>
+                        <p class="report-type-description">Revenue, payments and outstanding balances</p>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto text-muted-custom"></i>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- REPORT HISTORY -->
+        <div class="surface-card report-history">
+
+            <div class="card-header-custom d-flex justify-content-between align-items-center p-3 border-bottom">
+                <div>
+                    <h6 class="section-heading mb-1">Generated reports</h6>
+                    <p class="section-description mb-0">Your recently generated reports</p>
+                </div>
+
+                <button class="btn soft-btn soft-btn-light" onclick="exportReportHistory()">
+                    <i class="bi bi-download me-1"></i>Export list
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Report</th>
+                            <th>Period</th>
+                            <th>Generated</th>
+                            <th>Format</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportHistoryBody"></tbody>
+                </table>
+            </div>
+
+            <div id="historyEmpty" class="empty-state d-none">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+                <h6 class="mt-3">No reports generated yet</h6>
+                <p class="small">Generate your first report to see it here.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     GENERATE REPORT MODAL
+========================================= -->
+
+    <div class="modal fade" id="generateModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title">Generate a report</h5>
+                        <p class="section-description mb-0">Configure the report you want to generate.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form id="generateForm">
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label class="form-label">Report category</label>
+                            <select class="form-select" id="reportType" required>
+                                <option value="clinical">Clinical activity</option>
+                                <option value="patients">Patient activity</option>
+                                <option value="appointments">Appointments</option>
+                                <option value="financial">Financial report</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Report name</label>
+                            <input type="text" class="form-control" id="reportName"
+                                placeholder="e.g. Monthly practice summary" required>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Start date</label>
+                                <input type="date" class="form-control" id="reportStart" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">End date</label>
+                                <input type="date" class="form-control" id="reportEnd" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Output format</label>
+                            <select class="form-select" id="reportFormat">
+                                <option value="CSV">CSV spreadsheet</option>
+                                <option value="Summary">On-screen summary</option>
+                            </select>
+                        </div>
+
+                        <div class="p-3 rounded-3" style="background:var(--primary-soft)">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-info-circle text-primary-custom"></i>
+                                <p class="small text-muted-custom mb-0">
+                                    This demo generates aggregated sample data.
+                                    Production reports should respect user permissions and data access policies.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn soft-btn soft-btn-light" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn soft-btn soft-btn-primary">
+                            <i class="bi bi-file-earmark-plus me-1"></i>Generate report
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =========================================
+     REPORT PREVIEW MODAL
+========================================= -->
+
+    <div class="modal fade" id="reportPreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="previewTitle">Report preview</h5>
+                        <p class="section-description mb-0" id="previewPeriod"></p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="row g-3 mb-4" id="previewStats"></div>
+
+                    <h6 class="section-heading mb-3">Report breakdown</h6>
+
+                    <div class="table-responsive">
+                        <table class="preview-table">
+                            <tbody id="previewBreakdown"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-3" style="background:var(--info-light)">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-info-circle text-info"></i>
+                            <div class="small text-muted-custom">
+                                Illustrative aggregated data only. This preview is not a clinical assessment.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn soft-btn soft-btn-light" data-bs-dismiss="modal">Close</button>
+                    <button class="btn soft-btn soft-btn-primary" id="previewExportButton">
+                        <i class="bi bi-download me-1"></i>Export CSV
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- TOAST -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+        <div id="appToast" class="toast border-0 shadow" role="status">
+            <div class="d-flex align-items-center p-2">
+                <i class="bi bi-check-circle-fill text-success fs-5 me-2"></i>
+                <div class="toast-body" id="toastMessage">Action completed.</div>
+                <button type="button" class="btn-close ms-auto me-2" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* =========================================
+           1. DEMO DATA
+        ========================================= */
+
+        const reportData = {
+            clinical: {
+                title: 'Clinical activity report',
+                stats: [
+                    ['Consultations', '248'],
+                    ['Medical records', '186'],
+                    ['Prescriptions', '132']
+                ],
+                rows: [
+                    ['Total consultations', '248'],
+                    ['Follow-up consultations', '86'],
+                    ['Initial consultations', '162'],
+                    ['Medical records created', '186'],
+                    ['Prescriptions issued', '132']
+                ]
+            },
+
+            patients: {
+                title: 'Patient activity report',
+                stats: [
+                    ['New patients', '42'],
+                    ['Returning patients', '156'],
+                    ['Total visits', '248']
+                ],
+                rows: [
+                    ['New registrations', '42'],
+                    ['Returning patients', '156'],
+                    ['Total consultations', '248'],
+                    ['Patients with follow-ups', '64'],
+                    ['Archived patient records', '8']
+                ]
+            },
+
+            appointments: {
+                title: 'Appointment report',
+                stats: [
+                    ['Total appointments', '286'],
+                    ['Completed', '206'],
+                    ['Cancelled', '34']
+                ],
+                rows: [
+                    ['Total appointments', '286'],
+                    ['Completed', '206'],
+                    ['Cancelled', '34'],
+                    ['No-show', '26'],
+                    ['Upcoming', '20']
+                ]
+            },
+
+            financial: {
+                title: 'Financial report',
+                stats: [
+                    ['Collected revenue', '24,850 MAD'],
+                    ['Outstanding', '3,200 MAD'],
+                    ['Transactions', '248']
+                ],
+                rows: [
+                    ['Collected revenue', '24,850 MAD'],
+                    ['Outstanding balances', '3,200 MAD'],
+                    ['Refunds', '450 MAD'],
+                    ['Recorded transactions', '248'],
+                    ['Average per consultation', '100 MAD']
+                ]
+            }
+        };
+
+        let reports = [
+            {
+                id: 1,
+                name: 'Monthly practice summary',
+                type: 'clinical',
+                start: '2026-11-01',
+                end: '2026-11-19',
+                generated: '2026-11-19',
+                format: 'CSV',
+                status: 'Ready'
+            },
+            {
+                id: 2,
+                name: 'Patient activity overview',
+                type: 'patients',
+                start: '2026-10-01',
+                end: '2026-10-31',
+                generated: '2026-11-01',
+                format: 'Summary',
+                status: 'Ready'
+            },
+            {
+                id: 3,
+                name: 'Appointment performance',
+                type: 'appointments',
+                start: '2026-10-01',
+                end: '2026-10-31',
+                generated: '2026-11-01',
+                format: 'CSV',
+                status: 'Ready'
+            },
+            {
+                id: 4,
+                name: 'Revenue report',
+                type: 'financial',
+                start: '2026-09-01',
+                end: '2026-09-30',
+                generated: '2026-10-01',
+                format: 'Summary',
+                status: 'Ready'
+            }
+        ];
+
+        let currentRange = 30;
+        let activePreviewId = null;
+
+        const generateModal = new bootstrap.Modal(document.getElementById('generateModal'));
+        const previewModal = new bootstrap.Modal(document.getElementById('reportPreviewModal'));
+        const toast = new bootstrap.Toast(document.getElementById('appToast'));
+
+
+        /* =========================================
+           2. HELPERS
+        ========================================= */
+
+        function escapeHTML(value = '') {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[char]);
+        }
+
+        function formatDate(date) {
+            if (!date) return '—';
+
+            return new Date(date + 'T12:00:00').toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function showToast(message) {
+            document.getElementById('toastMessage').textContent = message;
+            toast.show();
+        }
+
+        function downloadCSV(filename, rows) {
+            const csv = rows.map(row =>
+                row.map(value => '"' + String(value ?? '').replace(/"/g, '""') + '"').join(',')
+            ).join('\n');
+
+            const blob = new Blob(['\uFEFF' + csv], {
+                type: 'text/csv;charset=utf-8;'
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = filename;
+            link.click();
+
+            URL.revokeObjectURL(url);
+        }
+
+        function getReport(id) {
+            return reports.find(report => report.id === Number(id));
+        }
+
+
+        /* =========================================
+           3. DATE RANGE
+        ========================================= */
+
+        function setDateRange(days) {
+            currentRange = days;
+
+            const end = new Date();
+            const start = new Date();
+
+            start.setDate(start.getDate() - days + 1);
+
+            document.getElementById('startDate').value = start.toISOString().slice(0, 10);
+            document.getElementById('endDate').value = end.toISOString().slice(0, 10);
+
+            document.getElementById('dateRangeLabel').textContent =
+                days === 365 ? 'Last 12 months' : `Last ${days} days`;
+
+            document.querySelectorAll('.date-preset').forEach(button => {
+                button.classList.toggle('active', Number(button.dataset.range) === days);
+            });
+
+            updateDashboard(days);
+        }
+
+        function applyCustomDates() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+
+            if (!start || !end || start > end) {
+                showToast('Please select a valid date range.');
+                return;
+            }
+
+            currentRange = Math.max(
+                1,
+                Math.round((new Date(end) - new Date(start)) / 86400000) + 1
+            );
+
+            document.querySelectorAll('.date-preset').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById('dateRangeLabel').textContent =
+                `${formatDate(start)} – ${formatDate(end)}`;
+
+            updateDashboard(currentRange);
+        }
+
+
+        /* =========================================
+           4. CHART CONFIGURATION
+        ========================================= */
+
+        Chart.defaults.font.family = 'Inter';
+        Chart.defaults.font.size = 11;
+        Chart.defaults.color = '#64748B';
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#243746',
+                    padding: 11,
+                    cornerRadius: 8
+                }
+            }
+        };
+
+        let consultationChart;
+        let appointmentChart;
+        let patientChart;
+        let revenueChart;
+
+        function createCharts() {
+
+            consultationChart = new Chart(
+                document.getElementById('consultationChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [
+                        {
+                            label: 'Consultations',
+                            data: [52, 61, 58, 77],
+                            borderColor: '#0D9488',
+                            backgroundColor: 'rgba(13,148,136,.10)',
+                            fill: true,
+                            tension: .4,
+                            borderWidth: 2,
+                            pointRadius: 3
+                        },
+                        {
+                            label: 'New patients',
+                            data: [9, 11, 8, 14],
+                            borderColor: '#93C5FD',
+                            backgroundColor: 'transparent',
+                            tension: .4,
+                            borderWidth: 2,
+                            pointRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#F0F3F5' }
+                        }
+                    }
+                }
+            }
+            );
+
+            appointmentChart = new Chart(
+                document.getElementById('appointmentChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Cancelled', 'No-show', 'Upcoming'],
+                    datasets: [{
+                        data: [72, 12, 9, 7],
+                        backgroundColor: ['#16A34A', '#DC2626', '#D97706', '#2563EB'],
+                        borderWidth: 0,
+                        hoverOffset: 5
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    cutout: '73%',
+                    plugins: {
+                        ...commonOptions.plugins,
+                        legend: { display: false }
+                    }
+                }
+            }
+            );
+
+            patientChart = new Chart(
+                document.getElementById('patientChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        data: [18, 24, 21, 31, 35, 42],
+                        backgroundColor: '#0D9488',
+                        borderRadius: 6,
+                        maxBarThickness: 30
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#F0F3F5' }
+                        }
+                    }
+                }
+            }
+            );
+
+            revenueChart = new Chart(
+                document.getElementById('revenueChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        data: [14500, 16800, 15300, 19200, 21800, 24850],
+                        borderColor: '#2563EB',
+                        backgroundColor: 'rgba(37,99,235,.09)',
+                        fill: true,
+                        tension: .4,
+                        borderWidth: 2,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#F0F3F5' },
+                            ticks: {
+                                callback: value => value.toLocaleString()
+                            }
+                        }
+                    }
+                }
+            }
+            );
+        }
+
+
+        /* =========================================
+           5. DASHBOARD UPDATES
+        ========================================= */
+
+        function updateDashboard(days) {
+            // Illustrative demo values, not live calculations.
+            const factor = days <= 7 ? .28 : days <= 30 ? 1 : days <= 90 ? 2.8 : 10;
+
+            const consultations = Math.round(248 * factor);
+            const patients = Math.round(42 * factor);
+            const appointments = Math.round(286 * factor);
+            const revenue = Math.round(24850 * factor);
+
+            document.getElementById('consultationsValue').textContent = consultations.toLocaleString();
+            document.getElementById('patientsValue').textContent = patients.toLocaleString();
+            document.getElementById('appointmentsValue').textContent = appointments.toLocaleString();
+            document.getElementById('revenueValue').textContent = revenue.toLocaleString();
+
+            document.getElementById('revenueTotal').textContent =
+                revenue.toLocaleString() + ' MAD';
+
+            document.getElementById('averageRevenue').textContent =
+                (consultations ? Math.round(revenue / consultations) : 0) + ' MAD';
+
+            updateConsultationChart(days);
+            updateRevenueChart(days);
+        }
+
+        function updateConsultationChart(days) {
+            let labels;
+            let consultations;
+            let patients;
+
+            if (days <= 7) {
+                labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                consultations = [8, 12, 10, 14, 11, 7, 5];
+                patients = [2, 3, 1, 4, 2, 1, 1];
+            } else if (days <= 30) {
+                labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                consultations = [52, 61, 58, 77];
+                patients = [9, 11, 8, 14];
+            } else if (days <= 90) {
+                labels = ['Month 1', 'Month 2', 'Month 3'];
+                consultations = [210, 226, 248];
+                patients = [34, 38, 42];
+            } else {
+                labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+                consultations = [180, 195, 205, 220, 232, 248];
+                patients = [25, 29, 32, 36, 39, 42];
+            }
+
+            consultationChart.data.labels = labels;
+            consultationChart.data.datasets[0].data = consultations;
+            consultationChart.data.datasets[1].data = patients;
+            consultationChart.update();
+        }
+
+        function updateRevenueChart(days) {
+            if (days <= 7) {
+                revenueChart.data.labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                revenueChart.data.datasets[0].data = [600, 950, 800, 1200, 1050, 700, 500];
+            } else if (days <= 30) {
+                revenueChart.data.labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                revenueChart.data.datasets[0].data = [5200, 6100, 5850, 7700];
+            } else if (days <= 90) {
+                revenueChart.data.labels = ['Month 1', 'Month 2', 'Month 3'];
+                revenueChart.data.datasets[0].data = [19800, 22400, 24850];
+            } else {
+                revenueChart.data.labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+                revenueChart.data.datasets[0].data = [14500, 16800, 15300, 19200, 21800, 24850];
+            }
+
+            revenueChart.update();
+        }
+
+
+        /* =========================================
+           6. REPORT HISTORY
+        ========================================= */
+
+        function renderReportHistory() {
+            const tbody = document.getElementById('reportHistoryBody');
+            const empty = document.getElementById('historyEmpty');
+
+            tbody.innerHTML = '';
+            empty.classList.toggle('d-none', reports.length > 0);
+
+            reports.forEach(report => {
+                const icon = {
+                    clinical: 'bi-clipboard2-pulse',
+                    patients: 'bi-people',
+                    appointments: 'bi-calendar-week',
+                    financial: 'bi-currency-exchange'
+                }[report.type];
+
+                tbody.innerHTML += `
+            <tr>
+                <td>
+                    <div class="report-file">
+                        <div class="report-file-icon"><i class="bi ${icon}"></i></div>
+                        <div>
+                            <div class="report-name">${escapeHTML(report.name)}</div>
+                            <div class="report-subtitle">${escapeHTML(report.id.toString().padStart(4, '0'))} · ${reportData[report.type].title}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <td>
+                    ${formatDate(report.start)}
+                    <div class="text-muted-custom mt-1">to ${formatDate(report.end)}</div>
+                </td>
+
+                <td>${formatDate(report.generated)}</td>
+                <td>${escapeHTML(report.format)}</td>
+
+                <td><span class="report-status report-ready">${escapeHTML(report.status)}</span></td>
+
+                <td class="text-end">
+                    <div class="dropdown">
+                        <button class="action-btn" data-bs-toggle="dropdown" aria-label="Report actions">
+                            <i class="bi bi-three-dots"></i>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <button class="dropdown-item" onclick="previewReport(${report.id})">
+                                    <i class="bi bi-eye me-2"></i>View report
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" onclick="exportReport(${report.id})">
+                                    <i class="bi bi-download me-2"></i>Export CSV
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item text-danger" onclick="deleteReport(${report.id})">
+                                    <i class="bi bi-trash me-2"></i>Remove from history
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+        `;
+            });
+        }
+
+
+        /* =========================================
+           7. GENERATE REPORT
+        ========================================= */
+
+        function openGenerateModal(type = 'clinical') {
+            document.getElementById('reportType').value = type;
+
+            const today = new Date().toISOString().slice(0, 10);
+            const start = new Date();
+            start.setDate(start.getDate() - 29);
+
+            document.getElementById('reportStart').value = start.toISOString().slice(0, 10);
+            document.getElementById('reportEnd').value = today;
+
+            document.getElementById('reportName').value =
+                reportData[type].title;
+
+            generateModal.show();
+        }
+
+        document.getElementById('reportType').addEventListener('change', function () {
+            document.getElementById('reportName').value =
+                reportData[this.value].title;
+        });
+
+        document.getElementById('generateForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const type = document.getElementById('reportType').value;
+            const start = document.getElementById('reportStart').value;
+            const end = document.getElementById('reportEnd').value;
+            const name = document.getElementById('reportName').value.trim();
+
+            if (!start || !end || start > end) {
+                showToast('Please select a valid report period.');
+                return;
+            }
+
+            const report = {
+                id: Date.now(),
+                name,
+                type,
+                start,
+                end,
+                generated: new Date().toISOString().slice(0, 10),
+                format: document.getElementById('reportFormat').value,
+                status: 'Ready'
+            };
+
+            reports.unshift(report);
+
+            generateModal.hide();
+            renderReportHistory();
+
+            showToast('Report generated successfully.');
+
+            if (report.format === 'CSV') {
+                exportReport(report.id);
+            } else {
+                previewReport(report.id);
+            }
+        });
+
+
+        /* =========================================
+           8. PREVIEW
+        ========================================= */
+
+        function previewReport(id) {
+            const report = getReport(id);
+            if (!report) return;
+
+            activePreviewId = report.id;
+
+            const data = reportData[report.type];
+
+            document.getElementById('previewTitle').textContent = report.name;
+
+            document.getElementById('previewPeriod').textContent =
+                `${formatDate(report.start)} – ${formatDate(report.end)}`;
+
+            document.getElementById('previewStats').innerHTML =
+                data.stats.map(([label, value]) => `
+            <div class="col-4">
+                <div class="report-preview-stat h-100">
+                    <div class="section-description">${escapeHTML(label)}</div>
+                    <strong>${escapeHTML(value)}</strong>
+                </div>
+            </div>
+        `).join('');
+
+            document.getElementById('previewBreakdown').innerHTML =
+                data.rows.map(([label, value]) => `
+            <tr>
+                <td class="text-muted-custom">${escapeHTML(label)}</td>
+                <td class="text-end fw-semibold">${escapeHTML(value)}</td>
+            </tr>
+        `).join('');
+
+            previewModal.show();
+        }
+
+        document.getElementById('previewExportButton').addEventListener('click', function () {
+            if (activePreviewId !== null) exportReport(activePreviewId);
+        });
+
+
+        /* =========================================
+           9. EXPORT
+        ========================================= */
+
+        function exportReport(id) {
+            const report = getReport(id);
+            if (!report) return;
+
+            const data = reportData[report.type];
+
+            const rows = [
+                ['Report', report.name],
+                ['Period', `${report.start} to ${report.end}`],
+                ['Generated', report.generated],
+                [],
+                ['Metric', 'Value'],
+                ...data.rows
+            ];
+
+            downloadCSV(
+                `report-${report.id}.csv`,
+                rows
+            );
+
+            showToast('CSV export prepared.');
+        }
+
+        function exportReportHistory() {
+            const rows = [
+                ['Report name', 'Category', 'Start date', 'End date', 'Generated', 'Format', 'Status'],
+                ...reports.map(report => [
+                    report.name,
+                    reportData[report.type].title,
+                    report.start,
+                    report.end,
+                    report.generated,
+                    report.format,
+                    report.status
+                ])
+            ];
+
+            downloadCSV('report-history.csv', rows);
+            showToast('Report history exported.');
+        }
+
+
+        /* =========================================
+           10. DELETE REPORT HISTORY ENTRY
+        ========================================= */
+
+        function deleteReport(id) {
+            if (!confirm('Remove this report from the history?')) return;
+
+            reports = reports.filter(report => report.id !== Number(id));
+
+            renderReportHistory();
+            showToast('Report removed from history.');
+        }
+
+
+        /* =========================================
+           11. CHART CONTROLS
+        ========================================= */
+
+        document.getElementById('consultationGranularity').addEventListener('change', function () {
+            const monthly = this.value === 'monthly';
+
+            consultationChart.data.labels = monthly
+                ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+                : ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+
+            consultationChart.data.datasets[0].data = monthly
+                ? [180, 195, 205, 220, 232, 248]
+                : [52, 61, 58, 77];
+
+            consultationChart.data.datasets[1].data = monthly
+                ? [25, 29, 32, 36, 39, 42]
+                : [9, 11, 8, 14];
+
+            consultationChart.update();
+        });
+
+        document.getElementById('revenuePeriod').addEventListener('change', function () {
+            const weekly = this.value === 'weekly';
+
+            revenueChart.data.labels = weekly
+                ? ['Week 1', 'Week 2', 'Week 3', 'Week 4']
+                : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+
+            revenueChart.data.datasets[0].data = weekly
+                ? [5200, 6100, 5850, 7700]
+                : [14500, 16800, 15300, 19200, 21800, 24850];
+
+            revenueChart.update();
+        });
+
+
+        /* =========================================
+           12. INITIALIZE
+        ========================================= */
+
+        document.querySelectorAll('.date-preset').forEach(button => {
+            button.addEventListener('click', () => {
+                setDateRange(Number(button.dataset.range));
+            });
+        });
+
+        createCharts();
+        renderReportHistory();
+        setDateRange(30);
+
+    </script>
+
+</body>
+
+</html>

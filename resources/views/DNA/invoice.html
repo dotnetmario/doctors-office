@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Billing | Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. DESIGN TOKENS
+        ========================================= */
+
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #CCFBF1;
+            --primary-soft: #F0FDFA;
+
+            --secondary: #2563EB;
+            --secondary-light: #EFF6FF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #D97706;
+            --warning-light: #FEF3C7;
+            --danger: #DC2626;
+            --danger-light: #FEE2E2;
+            --info: #0284C7;
+            --info-light: #E0F2FE;
+
+            --body-bg: #F4F8FA;
+            --surface: #FFFFFF;
+            --text: #243746;
+            --text-secondary: #64748B;
+            --muted: #94A3B8;
+            --border: #E8EEF2;
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-pill: 100px;
+
+            --shadow-sm: 0 2px 6px rgba(30, 60, 80, .05);
+            --shadow-md: 0 4px 12px rgba(30, 60, 80, .08);
+            --shadow-lg: 0 8px 24px rgba(30, 60, 80, .11);
+            --shadow-hover: 0 12px 28px rgba(30, 60, 80, .14);
+
+            --transition: .25s ease-in-out;
+        }
+
+        /* =========================================
+           2. GLOBAL STYLES
+        ========================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--body-bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: -.4px;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        .text-muted-custom {
+            color: var(--text-secondary) !important;
+        }
+
+        .text-primary-custom {
+            color: var(--primary) !important;
+        }
+
+        /* =========================================
+           3. LAYOUT
+        ========================================= */
+
+        .billing-app {
+            min-height: 100vh;
+        }
+
+        .billing-sidebar {
+            width: 245px;
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 26px 18px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .billing-main {
+            margin-left: 245px;
+            padding: 30px 34px;
+            max-width: 1700px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--text);
+            margin: 0 8px 38px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: var(--primary);
+            border-radius: 12px;
+            font-size: 19px;
+            box-shadow: 0 5px 12px rgba(13, 148, 136, .22);
+        }
+
+        .sidebar-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            padding: 0 12px;
+            margin: 24px 0 10px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            border-radius: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 5px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .sidebar-link i {
+            font-size: 17px;
+        }
+
+        .sidebar-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+            transform: translateX(2px);
+        }
+
+        .sidebar-link.active {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 22px;
+            left: 18px;
+            right: 18px;
+        }
+
+        .practice-profile {
+            padding: 13px;
+            background: var(--body-bg);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        /* =========================================
+           4. HEADER
+        ========================================= */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            display: grid;
+            place-items: center;
+            transition: var(--transition);
+        }
+
+        .icon-button:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: var(--primary-light);
+        }
+
+        /* =========================================
+           5. BUTTONS
+        ========================================= */
+
+        .btn {
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 17px;
+            transition: var(--transition);
+        }
+
+        .btn-primary-custom {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(13, 148, 136, .18);
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-soft {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid var(--primary-light);
+        }
+
+        .btn-soft:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-neutral {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-neutral:hover {
+            background: var(--body-bg);
+            color: var(--text);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================
+           6. CARDS
+        ========================================= */
+
+        .billing-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 21px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .billing-card.hoverable:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .section-heading {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        /* =========================================
+           7. KPI CARDS
+        ========================================= */
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .stat-icon.teal {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .stat-icon.blue {
+            color: var(--secondary);
+            background: var(--secondary-light);
+        }
+
+        .stat-icon.green {
+            color: var(--success);
+            background: var(--success-light);
+        }
+
+        .stat-icon.orange {
+            color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-change {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 8px;
+            border-radius: var(--radius-pill);
+        }
+
+        .change-positive {
+            color: var(--success);
+            background: var(--success-light);
+        }
+
+        .change-negative {
+            color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        /* =========================================
+           8. CHART
+        ========================================= */
+
+        .chart-bars {
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            gap: 12px;
+            height: 190px;
+            padding-top: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chart-column {
+            flex: 1;
+            max-width: 55px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: end;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-bar {
+            width: 100%;
+            min-height: 5px;
+            background: #BFE9E4;
+            border-radius: 7px 7px 3px 3px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .chart-bar:hover {
+            background: var(--primary);
+        }
+
+        .chart-bar.current {
+            background: var(--primary);
+        }
+
+        .chart-month {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        /* =========================================
+           9. STATUS BADGES
+        ========================================= */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: var(--radius-pill);
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-paid {
+            color: var(--success);
+            background: var(--success-light);
+        }
+
+        .status-pending {
+            color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        .status-overdue {
+            color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        .status-draft {
+            color: var(--text-secondary);
+            background: #F1F5F9;
+        }
+
+        .status-partial {
+            color: var(--info);
+            background: var(--info-light);
+        }
+
+        /* =========================================
+           10. TABLES
+        ========================================= */
+
+        .table {
+            margin: 0;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .table thead th {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding: 13px 12px;
+            background: #FAFCFD;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody td {
+            padding: 14px 12px;
+            border-color: #F0F3F5;
+            font-size: 12px;
+        }
+
+        .table tbody tr:hover {
+            background: #FAFDFC;
+        }
+
+        .table-responsive {
+            border-radius: 12px;
+        }
+
+        .patient-name {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .table-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .table-action {
+            width: 32px;
+            height: 32px;
+            display: inline-grid;
+            place-items: center;
+            border: 0;
+            border-radius: 9px;
+            color: var(--text-secondary);
+            background: transparent;
+        }
+
+        .table-action:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* =========================================
+           11. FORMS
+        ========================================= */
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border-color: var(--border);
+            padding: 10px 12px;
+            font-size: 12px;
+            color: var(--text);
+            box-shadow: none !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+        }
+
+        .input-group-text {
+            border-color: var(--border);
+            background: #F8FAFB;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* =========================================
+           12. FILTERS & TABS
+        ========================================= */
+
+        .filter-input {
+            max-width: 240px;
+        }
+
+        .billing-tabs {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 22px;
+            scrollbar-width: none;
+        }
+
+        .billing-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .billing-tab {
+            border: 0;
+            background: transparent;
+            padding: 11px 15px;
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 12px;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .billing-tab:hover {
+            color: var(--primary);
+        }
+
+        .billing-tab.active {
+            color: var(--primary-dark);
+            border-bottom-color: var(--primary);
+        }
+
+        .billing-view {
+            display: none;
+        }
+
+        .billing-view.active {
+            display: block;
+            animation: fadeIn .25s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================================
+           13. INVOICE LINE ITEMS
+        ========================================= */
+
+        .invoice-line {
+            display: grid;
+            grid-template-columns: 2fr 75px 110px 100px 35px;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+        }
+
+        .invoice-line input {
+            min-width: 0;
+        }
+
+        .invoice-total {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-light);
+            border-radius: 13px;
+            padding: 16px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 9px;
+            font-size: 12px;
+        }
+
+        .total-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .total-final {
+            border-top: 1px solid var(--primary-light);
+            padding-top: 12px;
+            margin-top: 12px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        /* =========================================
+           14. EXPENSES
+        ========================================= */
+
+        .expense-category {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: var(--secondary-light);
+            color: var(--secondary);
+            font-size: 16px;
+        }
+
+        /* =========================================
+           15. EMPTY STATES
+        ========================================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* =========================================
+           16. MODALS
+        ========================================= */
+
+        .modal-content {
+            border: 0;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 22px 24px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+        }
+
+        .modal-footer {
+            padding: 15px 24px 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-close {
+            box-shadow: none !important;
+        }
+
+        /* =========================================
+           17. RESPONSIVE
+        ========================================= */
+
+        @media (max-width: 1100px) {
+            .billing-sidebar {
+                width: 205px;
+            }
+
+            .billing-main {
+                margin-left: 205px;
+                padding: 25px 22px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .billing-sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                padding: 13px 15px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                margin: 0 0 12px;
+            }
+
+            .sidebar-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar-navigation {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .sidebar-link {
+                flex-shrink: 0;
+                margin: 0;
+                padding: 9px 12px;
+                font-size: 11px;
+            }
+
+            .sidebar-link i {
+                font-size: 14px;
+            }
+
+            .billing-main {
+                margin-left: 0;
+                padding: 23px 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .invoice-line {
+                grid-template-columns: 1fr 65px;
+            }
+
+            .invoice-line .line-price,
+            .invoice-line .line-total {
+                grid-column: span 1;
+            }
+
+            .invoice-line .line-delete {
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            .filter-input {
+                max-width: none;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar-actions .btn {
+                padding: 9px 12px;
+                font-size: 11px;
+            }
+
+            .billing-card {
+                padding: 16px;
+            }
+
+            .section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="billing-app">
+
+        <!-- =========================================
+         SIDEBAR
+    ========================================= -->
+
+        <aside class="billing-sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <span>MedPractice</span>
+            </div>
+
+            <div class="sidebar-label">Workspace</div>
+
+            <nav class="sidebar-navigation">
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-grid"></i>
+                    Dashboard
+                </a>
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-calendar3"></i>
+                    Appointments
+                </a>
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-people"></i>
+                    Patients
+                </a>
+
+            </nav>
+
+            <div class="sidebar-label">Finance</div>
+
+            <nav class="sidebar-navigation">
+
+                <a class="sidebar-link active" data-view="overview" href="#">
+                    <i class="bi bi-wallet2"></i>
+                    Billing overview
+                </a>
+
+                <a class="sidebar-link" data-view="invoices" href="#">
+                    <i class="bi bi-receipt"></i>
+                    Invoices
+                </a>
+
+                <a class="sidebar-link" data-view="payments" href="#">
+                    <i class="bi bi-credit-card"></i>
+                    Payments
+                </a>
+
+                <a class="sidebar-link" data-view="expenses" href="#">
+                    <i class="bi bi-cash-stack"></i>
+                    Expenses
+                </a>
+
+                <a class="sidebar-link" data-view="reports" href="#">
+                    <i class="bi bi-bar-chart-line"></i>
+                    Reports
+                </a>
+
+            </nav>
+
+            <div class="sidebar-label">Configuration</div>
+
+            <nav class="sidebar-navigation">
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-gear"></i>
+                    Billing settings
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="practice-profile">
+                    <div class="profile-avatar">DR</div>
+
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="fw-bold text-truncate" style="font-size:12px;">
+                            Dr. Demo
+                        </div>
+                        <div class="text-muted-custom" style="font-size:10px;">
+                            Medical practice
+                        </div>
+                    </div>
+
+                    <i class="bi bi-three-dots text-muted-custom"></i>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =========================================
+         MAIN CONTENT
+    ========================================= -->
+
+        <main class="billing-main">
+
+            <!-- HEADER -->
+
+            <header class="topbar">
+
+                <div>
+                    <div class="text-muted-custom small mb-1">
+                        Workspace / Finance
+                    </div>
+
+                    <h1 class="page-title">Billing & Finance</h1>
+
+                    <p class="text-muted-custom mb-0" style="font-size:12px;">
+                        Manage your practice's invoices, payments and expenses.
+                    </p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button class="icon-button" title="Notifications">
+                        <i class="bi bi-bell"></i>
+                    </button>
+
+                    <button class="btn btn-primary-custom" id="quickInvoiceBtn">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        New invoice
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- =========================================
+             VIEW NAVIGATION
+        ========================================= -->
+
+            <div class="billing-tabs">
+
+                <button class="billing-tab active" data-view="overview">
+                    Overview
+                </button>
+
+                <button class="billing-tab" data-view="invoices">
+                    Invoices
+                </button>
+
+                <button class="billing-tab" data-view="payments">
+                    Payments
+                </button>
+
+                <button class="billing-tab" data-view="expenses">
+                    Expenses
+                </button>
+
+                <button class="billing-tab" data-view="reports">
+                    Reports
+                </button>
+
+            </div>
+
+
+            <!-- =========================================
+             1. OVERVIEW
+        ========================================= -->
+
+            <section class="billing-view active" id="view-overview">
+
+                <!-- KPI CARDS -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+
+                        <div class="billing-card stat-card hoverable">
+
+                            <div class="stat-top">
+                                <div class="stat-icon teal">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+
+                                <span class="stat-change change-positive">
+                                    <i class="bi bi-arrow-up-short"></i>
+                                    12.5%
+                                </span>
+                            </div>
+
+                            <div class="stat-value">42,850 MAD</div>
+
+                            <div class="stat-label">Collected this month</div>
+
+                            <div class="text-muted-custom mt-2" style="font-size:10px;">
+                                Compared with previous month
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+
+                        <div class="billing-card stat-card hoverable">
+
+                            <div class="stat-top">
+                                <div class="stat-icon orange">
+                                    <i class="bi bi-hourglass-split"></i>
+                                </div>
+
+                                <span class="stat-change change-negative">
+                                    Needs attention
+                                </span>
+                            </div>
+
+                            <div class="stat-value">8,400 MAD</div>
+
+                            <div class="stat-label">Outstanding balance</div>
+
+                            <div class="text-muted-custom mt-2" style="font-size:10px;">
+                                7 invoices awaiting payment
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+
+                        <div class="billing-card stat-card hoverable">
+
+                            <div class="stat-top">
+                                <div class="stat-icon green">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+
+                                <span class="stat-change change-positive">
+                                    +8.2%
+                                </span>
+                            </div>
+
+                            <div class="stat-value">29,300 MAD</div>
+
+                            <div class="stat-label">Net operating balance</div>
+
+                            <div class="text-muted-custom mt-2" style="font-size:10px;">
+                                Collected minus recorded expenses
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+
+                        <div class="billing-card stat-card hoverable">
+
+                            <div class="stat-top">
+                                <div class="stat-icon blue">
+                                    <i class="bi bi-receipt"></i>
+                                </div>
+
+                                <span class="stat-change change-positive">
+                                    This month
+                                </span>
+                            </div>
+
+                            <div class="stat-value">56</div>
+
+                            <div class="stat-label">Invoices issued</div>
+
+                            <div class="text-muted-custom mt-2" style="font-size:10px;">
+                                49 paid · 7 outstanding
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REVENUE CHART + PAYMENT BREAKDOWN -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-12 col-xl-8">
+
+                        <div class="billing-card">
+
+                            <div class="section-header">
+
+                                <div>
+                                    <h5 class="section-heading">Revenue overview</h5>
+                                    <p class="section-description">
+                                        Collected payments over the last 6 months
+                                    </p>
+                                </div>
+
+                                <select class="form-select" style="width:130px;">
+                                    <option>Last 6 months</option>
+                                    <option>This year</option>
+                                    <option>Last year</option>
+                                </select>
+
+                            </div>
+
+                            <div class="d-flex align-items-end gap-2 mb-2">
+                                <h3 class="mb-0">42,850 MAD</h3>
+                                <span class="text-success fw-bold" style="font-size:11px;">
+                                    <i class="bi bi-arrow-up"></i> 12.5%
+                                </span>
+                            </div>
+
+                            <div class="chart-bars">
+
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height:45%;"></div>
+                                    <span class="chart-month">Jun</span>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height:65%;"></div>
+                                    <span class="chart-month">Jul</span>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height:52%;"></div>
+                                    <span class="chart-month">Aug</span>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height:78%;"></div>
+                                    <span class="chart-month">Sep</span>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height:60%;"></div>
+                                    <span class="chart-month">Oct</span>
+                                </div>
+
+                                <div class="chart-column">
+                                    <div class="chart-bar current" style="height:90%;"></div>
+                                    <span class="chart-month">Nov</span>
+                                </div>
+
+                            </div>
+
+                            <div class="chart-legend">
+                                <span>
+                                    <span class="legend-dot" style="background:var(--primary);"></span>
+                                    Current month
+                                </span>
+
+                                <span>
+                                    <span class="legend-dot" style="background:#BFE9E4;"></span>
+                                    Previous months
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-12 col-xl-4">
+
+                        <div class="billing-card">
+
+                            <div class="section-header">
+                                <div>
+                                    <h5 class="section-heading">Payment methods</h5>
+                                    <p class="section-description">
+                                        Collected amount by method
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="fw-semibold">Cash</span>
+                                    <span class="fw-bold">22,000 MAD</span>
+                                </div>
+
+                                <div class="progress" style="height:8px; background:#F0F3F5;">
+                                    <div class="progress-bar"
+                                        style="width:51%; background:var(--primary); border-radius:10px;"></div>
+                                </div>
+
+                            </div>
+
+                            <div class="mb-4">
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="fw-semibold">Card</span>
+                                    <span class="fw-bold">13,850 MAD</span>
+                                </div>
+
+                                <div class="progress" style="height:8px; background:#F0F3F5;">
+                                    <div class="progress-bar"
+                                        style="width:32%; background:var(--secondary); border-radius:10px;"></div>
+                                </div>
+
+                            </div>
+
+                            <div class="mb-4">
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="fw-semibold">Bank transfer</span>
+                                    <span class="fw-bold">7,000 MAD</span>
+                                </div>
+
+                                <div class="progress" style="height:8px; background:#F0F3F5;">
+                                    <div class="progress-bar"
+                                        style="width:17%; background:var(--warning); border-radius:10px;"></div>
+                                </div>
+
+                            </div>
+
+                            <div class="p-3 rounded-3" style="background:var(--primary-soft);">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-info-circle text-primary-custom"></i>
+                                    <span style="font-size:11px;">
+                                        Payment methods help you understand how patients settle their bills.
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RECENT INVOICES -->
+
+                <div class="billing-card mb-4">
+
+                    <div class="section-header">
+
+                        <div>
+                            <h5 class="section-heading">Recent invoices</h5>
+                            <p class="section-description">
+                                Latest billing activity in your practice
+                            </p>
+                        </div>
+
+                        <button class="btn btn-soft btn-sm" onclick="switchView('invoices')">
+                            View all invoices
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table">
+
+                            <thead>
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Patient</th>
+                                    <th>Issue date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+                                    <td class="fw-bold">INV-2026-056</td>
+                                    <td>
+                                        <div class="patient-name">Amine B.</div>
+                                        <div class="table-subtitle">Patient #1002</div>
+                                    </td>
+                                    <td>19 Nov 2026</td>
+                                    <td class="fw-bold">350 MAD</td>
+                                    <td><span class="status status-paid">Paid</span></td>
+                                    <td><button class="table-action"><i class="bi bi-three-dots"></i></button></td>
+                                </tr>
+
+                                <tr>
+                                    <td class="fw-bold">INV-2026-055</td>
+                                    <td>
+                                        <div class="patient-name">Sara M.</div>
+                                        <div class="table-subtitle">Patient #1003</div>
+                                    </td>
+                                    <td>18 Nov 2026</td>
+                                    <td class="fw-bold">500 MAD</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td><button class="table-action"><i class="bi bi-three-dots"></i></button></td>
+                                </tr>
+
+                                <tr>
+                                    <td class="fw-bold">INV-2026-054</td>
+                                    <td>
+                                        <div class="patient-name">Youssef A.</div>
+                                        <div class="table-subtitle">Patient #1004</div>
+                                    </td>
+                                    <td>16 Nov 2026</td>
+                                    <td class="fw-bold">250 MAD</td>
+                                    <td><span class="status status-partial">Partially paid</span></td>
+                                    <td><button class="table-action"><i class="bi bi-three-dots"></i></button></td>
+                                </tr>
+
+                                <tr>
+                                    <td class="fw-bold">INV-2026-053</td>
+                                    <td>
+                                        <div class="patient-name">Nadia R.</div>
+                                        <div class="table-subtitle">Patient #1005</div>
+                                    </td>
+                                    <td>12 Nov 2026</td>
+                                    <td class="fw-bold">400 MAD</td>
+                                    <td><span class="status status-overdue">Overdue</span></td>
+                                    <td><button class="table-action"><i class="bi bi-three-dots"></i></button></td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ATTENTION NEEDED -->
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-lg-6">
+
+                        <div class="billing-card">
+
+                            <div class="section-header">
+                                <div>
+                                    <h5 class="section-heading">Outstanding invoices</h5>
+                                    <p class="section-description">
+                                        Invoices that still need payment
+                                    </p>
+                                </div>
+
+                                <span class="status status-pending">7 unpaid</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
+                                <div>
+                                    <div class="fw-bold">Sara M.</div>
+                                    <div class="table-subtitle">INV-2026-055 · Due 25 Nov</div>
+                                </div>
+                                <div class="fw-bold">500 MAD</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
+                                <div>
+                                    <div class="fw-bold">Nadia R.</div>
+                                    <div class="table-subtitle">INV-2026-053 · Due 12 Nov</div>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-danger">400 MAD</div>
+                                    <div class="text-danger" style="font-size:10px;">Overdue</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <div class="fw-bold">Youssef A.</div>
+                                    <div class="table-subtitle">INV-2026-054 · Remaining</div>
+                                </div>
+                                <div class="fw-bold">100 MAD</div>
+                            </div>
+
+                            <button class="btn btn-soft btn-sm w-100" onclick="switchView('invoices')">
+                                Manage outstanding invoices
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-12 col-lg-6">
+
+                        <div class="billing-card">
+
+                            <div class="section-header">
+                                <div>
+                                    <h5 class="section-heading">Quick actions</h5>
+                                    <p class="section-description">
+                                        Common billing operations
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="row g-2">
+
+                                <div class="col-6">
+                                    <button class="btn btn-soft w-100 py-3" data-bs-toggle="modal"
+                                        data-bs-target="#invoiceModal">
+                                        <i class="bi bi-file-earmark-plus d-block fs-4 mb-2"></i>
+                                        New invoice
+                                    </button>
+                                </div>
+
+                                <div class="col-6">
+                                    <button class="btn btn-neutral w-100 py-3" data-bs-toggle="modal"
+                                        data-bs-target="#paymentModal">
+                                        <i class="bi bi-credit-card d-block fs-4 mb-2"></i>
+                                        Record payment
+                                    </button>
+                                </div>
+
+                                <div class="col-6">
+                                    <button class="btn btn-neutral w-100 py-3" onclick="switchView('expenses')">
+                                        <i class="bi bi-receipt d-block fs-4 mb-2"></i>
+                                        Add expense
+                                    </button>
+                                </div>
+
+                                <div class="col-6">
+                                    <button class="btn btn-neutral w-100 py-3" onclick="switchView('reports')">
+                                        <i class="bi bi-file-earmark-bar-graph d-block fs-4 mb-2"></i>
+                                        View reports
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+             2. INVOICES
+        ========================================= -->
+
+            <section class="billing-view" id="view-invoices">
+
+                <div class="section-header">
+
+                    <div>
+                        <h4 class="section-heading">Invoices</h4>
+                        <p class="section-description">
+                            Create, manage and track patient invoices.
+                        </p>
+                    </div>
+
+                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#invoiceModal">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Create invoice
+                    </button>
+
+                </div>
+
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Total invoiced</div>
+                            <div class="stat-value">68,450 MAD</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Paid</div>
+                            <div class="stat-value text-success">60,050 MAD</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Remaining</div>
+                            <div class="stat-value text-warning">8,400 MAD</div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="billing-card">
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+
+                        <div class="input-group filter-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="search" id="invoiceSearch" class="form-control"
+                                placeholder="Search invoice or patient...">
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <select class="form-select" id="invoiceStatusFilter" style="width:150px;">
+                                <option value="">All statuses</option>
+                                <option value="paid">Paid</option>
+                                <option value="pending">Pending</option>
+                                <option value="partial">Partially paid</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+
+                            <button class="btn btn-neutral" onclick="exportTable('invoiceTable', 'invoices.csv')">
+                                <i class="bi bi-download me-1"></i>
+                                Export
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="table" id="invoiceTable">
+
+                            <thead>
+                                <tr>
+                                    <th>Invoice number</th>
+                                    <th>Patient</th>
+                                    <th>Issue date</th>
+                                    <th>Due date</th>
+                                    <th>Total</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="invoiceTableBody">
+
+                                <tr data-status="paid">
+                                    <td class="fw-bold">INV-2026-056</td>
+                                    <td>Amine B.</td>
+                                    <td>19 Nov 2026</td>
+                                    <td>19 Nov 2026</td>
+                                    <td>350 MAD</td>
+                                    <td>350 MAD</td>
+                                    <td>0 MAD</td>
+                                    <td><span class="status status-paid">Paid</span></td>
+                                    <td><button class="table-action" title="View"><i class="bi bi-eye"></i></button>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="pending">
+                                    <td class="fw-bold">INV-2026-055</td>
+                                    <td>Sara M.</td>
+                                    <td>18 Nov 2026</td>
+                                    <td>25 Nov 2026</td>
+                                    <td>500 MAD</td>
+                                    <td>0 MAD</td>
+                                    <td>500 MAD</td>
+                                    <td><span class="status status-pending">Pending</span></td>
+                                    <td><button class="table-action" title="View"><i class="bi bi-eye"></i></button>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="partial">
+                                    <td class="fw-bold">INV-2026-054</td>
+                                    <td>Youssef A.</td>
+                                    <td>16 Nov 2026</td>
+                                    <td>23 Nov 2026</td>
+                                    <td>250 MAD</td>
+                                    <td>150 MAD</td>
+                                    <td>100 MAD</td>
+                                    <td><span class="status status-partial">Partial</span></td>
+                                    <td><button class="table-action" title="View"><i class="bi bi-eye"></i></button>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="overdue">
+                                    <td class="fw-bold">INV-2026-053</td>
+                                    <td>Nadia R.</td>
+                                    <td>05 Nov 2026</td>
+                                    <td>12 Nov 2026</td>
+                                    <td>400 MAD</td>
+                                    <td>0 MAD</td>
+                                    <td>400 MAD</td>
+                                    <td><span class="status status-overdue">Overdue</span></td>
+                                    <td><button class="table-action" title="View"><i class="bi bi-eye"></i></button>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="text-muted-custom mt-3" style="font-size:11px;">
+                        Showing demo invoice records.
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+             3. PAYMENTS
+        ========================================= -->
+
+            <section class="billing-view" id="view-payments">
+
+                <div class="section-header">
+
+                    <div>
+                        <h4 class="section-heading">Payments</h4>
+                        <p class="section-description">
+                            Track money received from patients and other payers.
+                        </p>
+                    </div>
+
+                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Record payment
+                    </button>
+
+                </div>
+
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Payments received</div>
+                            <div class="stat-value">42,850 MAD</div>
+                            <div class="text-muted-custom" style="font-size:10px;">This month</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Cash transactions</div>
+                            <div class="stat-value">22,000 MAD</div>
+                            <div class="text-muted-custom" style="font-size:10px;">This month</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Recorded transactions</div>
+                            <div class="stat-value">49</div>
+                            <div class="text-muted-custom" style="font-size:10px;">This month</div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="billing-card">
+
+                    <div class="section-header">
+                        <div>
+                            <h5 class="section-heading">Payment history</h5>
+                            <p class="section-description">All recorded transactions</p>
+                        </div>
+
+                        <button class="btn btn-neutral btn-sm" onclick="exportTable('paymentTable', 'payments.csv')">
+                            <i class="bi bi-download me-1"></i>
+                            Export
+                        </button>
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="table" id="paymentTable">
+
+                            <thead>
+                                <tr>
+                                    <th>Payment reference</th>
+                                    <th>Patient</th>
+                                    <th>Invoice</th>
+                                    <th>Date</th>
+                                    <th>Method</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="paymentTableBody">
+
+                                <tr>
+                                    <td class="fw-bold">PAY-2026-049</td>
+                                    <td>Amine B.</td>
+                                    <td>INV-2026-056</td>
+                                    <td>19 Nov 2026</td>
+                                    <td><i class="bi bi-cash me-1 text-success"></i> Cash</td>
+                                    <td class="fw-bold">350 MAD</td>
+                                    <td><button class="table-action" title="Receipt"><i
+                                                class="bi bi-receipt"></i></button></td>
+                                </tr>
+
+                                <tr>
+                                    <td class="fw-bold">PAY-2026-048</td>
+                                    <td>Youssef A.</td>
+                                    <td>INV-2026-054</td>
+                                    <td>18 Nov 2026</td>
+                                    <td><i class="bi bi-credit-card me-1 text-primary"></i> Card</td>
+                                    <td class="fw-bold">150 MAD</td>
+                                    <td><button class="table-action" title="Receipt"><i
+                                                class="bi bi-receipt"></i></button></td>
+                                </tr>
+
+                                <tr>
+                                    <td class="fw-bold">PAY-2026-047</td>
+                                    <td>Karim T.</td>
+                                    <td>INV-2026-052</td>
+                                    <td>17 Nov 2026</td>
+                                    <td><i class="bi bi-bank me-1 text-warning"></i> Bank transfer</td>
+                                    <td class="fw-bold">700 MAD</td>
+                                    <td><button class="table-action" title="Receipt"><i
+                                                class="bi bi-receipt"></i></button></td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+             4. EXPENSES
+        ========================================= -->
+
+            <section class="billing-view" id="view-expenses">
+
+                <div class="section-header">
+
+                    <div>
+                        <h4 class="section-heading">Practice expenses</h4>
+                        <p class="section-description">
+                            Record and categorize the costs of running your practice.
+                        </p>
+                    </div>
+
+                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#expenseModal">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add expense
+                    </button>
+
+                </div>
+
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Total expenses</div>
+                            <div class="stat-value">13,550 MAD</div>
+                            <div class="text-muted-custom" style="font-size:10px;">This month</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Largest category</div>
+                            <div class="stat-value">5,000 MAD</div>
+                            <div class="text-muted-custom" style="font-size:10px;">Rent & utilities</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Recorded expenses</div>
+                            <div class="stat-value">18</div>
+                            <div class="text-muted-custom" style="font-size:10px;">This month</div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="billing-card">
+
+                    <div class="section-header">
+                        <div>
+                            <h5 class="section-heading">Expense history</h5>
+                            <p class="section-description">
+                                Keep track of the costs associated with your practice.
+                            </p>
+                        </div>
+
+                        <button class="btn btn-neutral btn-sm" onclick="exportTable('expenseTable', 'expenses.csv')">
+                            <i class="bi bi-download me-1"></i>
+                            Export
+                        </button>
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="table" id="expenseTable">
+
+                            <thead>
+                                <tr>
+                                    <th>Expense</th>
+                                    <th>Category</th>
+                                    <th>Date</th>
+                                    <th>Payment method</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="expenseTableBody">
+
+                                <tr>
+                                    <td>
+                                        <div class="patient-name">Clinic rent</div>
+                                        <div class="table-subtitle">Monthly office rent</div>
+                                    </td>
+                                    <td>Rent & utilities</td>
+                                    <td>01 Nov 2026</td>
+                                    <td>Bank transfer</td>
+                                    <td class="fw-bold">5,000 MAD</td>
+                                    <td><span class="status status-paid">Paid</span></td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <div class="patient-name">Medical supplies</div>
+                                        <div class="table-subtitle">Consumables and materials</div>
+                                    </td>
+                                    <td>Medical supplies</td>
+                                    <td>08 Nov 2026</td>
+                                    <td>Card</td>
+                                    <td class="fw-bold">2,500 MAD</td>
+                                    <td><span class="status status-paid">Paid</span></td>
+                                </tr>
+
+                                <tr>
+                                    <td>
+                                        <div class="patient-name">Internet subscription</div>
+                                        <div class="table-subtitle">Monthly internet service</div>
+                                    </td>
+                                    <td>Utilities</td>
+                                    <td>10 Nov 2026</td>
+                                    <td>Card</td>
+                                    <td class="fw-bold">350 MAD</td>
+                                    <td><span class="status status-paid">Paid</span></td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================================
+             5. REPORTS
+        ========================================= -->
+
+            <section class="billing-view" id="view-reports">
+
+                <div class="section-header">
+
+                    <div>
+                        <h4 class="section-heading">Financial reports</h4>
+                        <p class="section-description">
+                            Understand your practice's financial activity.
+                        </p>
+                    </div>
+
+                    <select class="form-select" style="width:150px;">
+                        <option>November 2026</option>
+                        <option>October 2026</option>
+                        <option>September 2026</option>
+                    </select>
+
+                </div>
+
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Collected revenue</div>
+                            <div class="stat-value text-primary-custom">42,850 MAD</div>
+                            <div class="text-muted-custom" style="font-size:10px;">Actual recorded receipts</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Recorded expenses</div>
+                            <div class="stat-value text-danger">13,550 MAD</div>
+                            <div class="text-muted-custom" style="font-size:10px;">Actual recorded expenses</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="billing-card">
+                            <div class="stat-label mb-2">Operating balance</div>
+                            <div class="stat-value text-success">29,300 MAD</div>
+                            <div class="text-muted-custom" style="font-size:10px;">Revenue minus recorded expenses</div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-lg-6">
+
+                        <div class="billing-card">
+
+                            <h5 class="section-heading mb-1">Revenue by service</h5>
+                            <p class="section-description mb-4">
+                                Which services generate the most revenue?
+                            </p>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Consultations</span>
+                                    <strong>28,000 MAD</strong>
+                                </div>
+                                <div class="progress" style="height:8px;">
+                                    <div class="progress-bar" style="width:65%;background:var(--primary);"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Follow-up visits</span>
+                                    <strong>9,850 MAD</strong>
+                                </div>
+                                <div class="progress" style="height:8px;">
+                                    <div class="progress-bar" style="width:23%;background:var(--secondary);"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Medical procedures</span>
+                                    <strong>5,000 MAD</strong>
+                                </div>
+                                <div class="progress" style="height:8px;">
+                                    <div class="progress-bar" style="width:12%;background:var(--warning);"></div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-12 col-lg-6">
+
+                        <div class="billing-card">
+
+                            <h5 class="section-heading mb-1">Expense breakdown</h5>
+                            <p class="section-description mb-4">
+                                Where is your practice spending money?
+                            </p>
+
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="expense-category"><i class="bi bi-building"></i></div>
+                                    <div>
+                                        <div class="fw-bold">Rent & utilities</div>
+                                        <div class="text-muted-custom" style="font-size:10px;">Office costs</div>
+                                    </div>
+                                </div>
+                                <strong>5,000 MAD</strong>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="expense-category"><i class="bi bi-capsule"></i></div>
+                                    <div>
+                                        <div class="fw-bold">Medical supplies</div>
+                                        <div class="text-muted-custom" style="font-size:10px;">Consumables</div>
+                                    </div>
+                                </div>
+                                <strong>2,500 MAD</strong>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="expense-category"><i class="bi bi-people"></i></div>
+                                    <div>
+                                        <div class="fw-bold">Staff & services</div>
+                                        <div class="text-muted-custom" style="font-size:10px;">Operating costs</div>
+                                    </div>
+                                </div>
+                                <strong>6,050 MAD</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="billing-card mt-3">
+
+                    <div class="section-header">
+                        <div>
+                            <h5 class="section-heading">Useful reports to add</h5>
+                            <p class="section-description">
+                                These are valuable when the practice has enough financial history.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-3" style="background:var(--primary-soft);">
+                                <i class="bi bi-calendar-check text-primary-custom fs-4"></i>
+                                <div class="fw-bold mt-2">Monthly revenue</div>
+                                <div class="text-muted-custom" style="font-size:11px;">
+                                    Compare collections across months.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-3" style="background:var(--secondary-light);">
+                                <i class="bi bi-hourglass-split text-primary fs-4"></i>
+                                <div class="fw-bold mt-2">Unpaid invoices</div>
+                                <div class="text-muted-custom" style="font-size:11px;">
+                                    See outstanding balances and overdue amounts.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-3" style="background:var(--warning-light);">
+                                <i class="bi bi-clipboard-data text-warning fs-4"></i>
+                                <div class="fw-bold mt-2">Service performance</div>
+                                <div class="text-muted-custom" style="font-size:11px;">
+                                    Compare revenue by consultation or service type.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- =========================================
+     CREATE INVOICE MODAL
+========================================= -->
+
+    <div class="modal fade" id="invoiceModal" tabindex="-1">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title fw-bold">Create invoice</h5>
+                        <div class="text-muted-custom" style="font-size:11px;">
+                            Generate a bill for a patient.
+                        </div>
+                    </div>
+
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+
+                </div>
+
+
+                <form id="invoiceForm">
+
+                    <div class="modal-body">
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-12 col-md-6">
+
+                                <label class="form-label">Patient</label>
+
+                                <select class="form-select" required>
+                                    <option value="">Select patient</option>
+                                    <option>Amine B.</option>
+                                    <option>Sara M.</option>
+                                    <option>Youssef A.</option>
+                                    <option>Nadia R.</option>
+                                    <option>Karim T.</option>
+                                </select>
+
+                            </div>
+
+                            <div class="col-12 col-md-3">
+
+                                <label class="form-label">Issue date</label>
+                                <input type="date" class="form-control" id="invoiceIssueDate" required>
+
+                            </div>
+
+                            <div class="col-12 col-md-3">
+
+                                <label class="form-label">Due date</label>
+                                <input type="date" class="form-control" id="invoiceDueDate">
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <div>
+                                <h6 class="fw-bold mb-1">Invoice items</h6>
+                                <p class="section-description">
+                                    Add consultations, procedures or other billable services.
+                                </p>
+                            </div>
+
+                            <button type="button" class="btn btn-soft btn-sm" id="addInvoiceLine">
+                                <i class="bi bi-plus-lg me-1"></i>
+                                Add item
+                            </button>
+
+                        </div>
+
+
+                        <div class="d-none d-md-grid invoice-line mb-2">
+                            <div class="text-muted-custom fw-bold" style="font-size:10px;">DESCRIPTION</div>
+                            <div class="text-muted-custom fw-bold" style="font-size:10px;">QTY</div>
+                            <div class="text-muted-custom fw-bold" style="font-size:10px;">UNIT PRICE</div>
+                            <div class="text-muted-custom fw-bold" style="font-size:10px;">TOTAL</div>
+                            <div></div>
+                        </div>
+
+
+                        <div id="invoiceLines">
+
+                            <div class="invoice-line">
+
+                                <input class="form-control line-description" placeholder="Consultation" required>
+
+                                <input class="form-control line-quantity" type="number" min="1" value="1" required>
+
+                                <input class="form-control line-price" type="number" min="0" step="0.01" value="350"
+                                    required>
+
+                                <input class="form-control line-total" value="350.00" readonly>
+
+                                <button type="button" class="table-action line-delete" title="Remove item">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="row justify-content-end mt-4">
+
+                            <div class="col-12 col-md-6">
+
+                                <div class="invoice-total">
+
+                                    <div class="total-row">
+                                        <span class="text-muted-custom">Subtotal</span>
+                                        <strong id="invoiceSubtotal">350.00 MAD</strong>
+                                    </div>
+
+                                    <div class="total-row">
+                                        <span class="text-muted-custom">Tax</span>
+                                        <strong>Configured separately</strong>
+                                    </div>
+
+                                    <div class="total-row total-final">
+                                        <span>Total</span>
+                                        <span id="invoiceGrandTotal">350.00 MAD</span>
+                                    </div>
+
+                                </div>
+
+                                <p class="text-muted-custom mt-2" style="font-size:10px;">
+                                    Demo calculation excludes tax. Configure applicable tax and invoice rules before
+                                    production use.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="mt-3">
+
+                            <label class="form-label">Internal note (optional)</label>
+
+                            <textarea class="form-control" rows="2"
+                                placeholder="Optional administrative note. Avoid entering unnecessary medical details."></textarea>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-neutral" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="bi bi-check2 me-1"></i>
+                            Create invoice
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     RECORD PAYMENT MODAL
+========================================= -->
+
+    <div class="modal fade" id="paymentModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title fw-bold">Record payment</h5>
+                        <div class="text-muted-custom" style="font-size:11px;">
+                            Record money received from a patient.
+                        </div>
+                    </div>
+
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+
+                </div>
+
+
+                <form id="paymentForm">
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label class="form-label">Patient</label>
+                            <select class="form-select" required>
+                                <option value="">Select patient</option>
+                                <option>Amine B.</option>
+                                <option>Sara M.</option>
+                                <option>Youssef A.</option>
+                                <option>Nadia R.</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Invoice</label>
+                            <select class="form-select">
+                                <option value="">Select invoice (optional)</option>
+                                <option>INV-2026-055 · 500 MAD</option>
+                                <option>INV-2026-054 · 100 MAD remaining</option>
+                                <option>INV-2026-053 · 400 MAD</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Amount received</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" min="0.01" step="0.01" required
+                                    placeholder="0.00">
+                                <span class="input-group-text">MAD</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-6">
+                                <label class="form-label">Payment date</label>
+                                <input type="date" class="form-control" id="paymentDate" required>
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label">Payment method</label>
+                                <select class="form-select" required>
+                                    <option value="">Select method</option>
+                                    <option>Cash</option>
+                                    <option>Card</option>
+                                    <option>Bank transfer</option>
+                                    <option>Insurance / third-party payer</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Transaction reference (optional)</label>
+                            <input class="form-control" placeholder="Reference or receipt number">
+                        </div>
+
+                        <div class="p-3 rounded-3 mt-3" style="background:var(--primary-soft);">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-info-circle text-primary-custom"></i>
+                                <div style="font-size:11px;">
+                                    A payment should be recorded as a separate transaction. This makes partial payments
+                                    and payment history easier to manage.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-neutral" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary-custom">
+                            Record payment
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     ADD EXPENSE MODAL
+========================================= -->
+
+    <div class="modal fade" id="expenseModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title fw-bold">Add expense</h5>
+                        <div class="text-muted-custom" style="font-size:11px;">
+                            Record an operating cost for your practice.
+                        </div>
+                    </div>
+
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+
+                </div>
+
+
+                <form id="expenseForm">
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label class="form-label">Expense description</label>
+                            <input class="form-control" required placeholder="e.g. Clinic rent">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" required>
+                                <option value="">Select category</option>
+                                <option>Rent & utilities</option>
+                                <option>Medical supplies</option>
+                                <option>Equipment</option>
+                                <option>Staff & services</option>
+                                <option>Maintenance</option>
+                                <option>Insurance</option>
+                                <option>Software & subscriptions</option>
+                                <option>Marketing</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-6">
+                                <label class="form-label">Amount</label>
+                                <div class="input-group">
+                                    <input type="number" min="0.01" step="0.01" class="form-control" required>
+                                    <span class="input-group-text">MAD</span>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label">Expense date</label>
+                                <input type="date" class="form-control" id="expenseDate" required>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Payment method</label>
+                            <select class="form-select">
+                                <option>Cash</option>
+                                <option>Card</option>
+                                <option>Bank transfer</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Reference / notes</label>
+                            <textarea class="form-control" rows="2" placeholder="Optional expense reference"></textarea>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Receipt attachment</label>
+                            <input type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                            <div class="text-muted-custom mt-1" style="font-size:10px;">
+                                Attach a receipt or supporting document.
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-neutral" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary-custom">
+                            Save expense
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     TOAST
+========================================= -->
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+
+        <div id="billingToast" class="toast border-0 shadow" role="alert">
+
+            <div class="toast-body d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                <span id="toastMessage">Operation completed.</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="toast"></button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     JAVASCRIPT
+========================================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        /* =========================================
+           NAVIGATION
+        ========================================= */
+
+        function switchView(viewName) {
+
+            document.querySelectorAll('.billing-view').forEach(view => {
+                view.classList.remove('active');
+            });
+
+            document.querySelectorAll('.billing-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            const targetView = document.getElementById('view-' + viewName);
+
+            if (targetView) {
+                targetView.classList.add('active');
+            }
+
+            document.querySelectorAll(`[data-view="${viewName}"]`).forEach(element => {
+                element.classList.add('active');
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        document.querySelectorAll('[data-view]').forEach(element => {
+
+            element.addEventListener('click', function (event) {
+
+                event.preventDefault();
+
+                switchView(this.dataset.view);
+
+            });
+
+        });
+
+
+        /* =========================================
+           TOAST HELPER
+        ========================================= */
+
+        function showToast(message) {
+
+            document.getElementById('toastMessage').textContent = message;
+
+            const toastElement = document.getElementById('billingToast');
+
+            bootstrap.Toast.getOrCreateInstance(toastElement).show();
+
+        }
+
+
+        /* =========================================
+           DATE DEFAULTS
+        ========================================= */
+
+        function setToday(inputId) {
+
+            const input = document.getElementById(inputId);
+
+            if (input) {
+                input.value = new Date().toISOString().split('T')[0];
+            }
+
+        }
+
+        ['invoiceIssueDate', 'paymentDate', 'expenseDate'].forEach(setToday);
+
+
+        /* =========================================
+           INVOICE LINE ITEMS
+        ========================================= */
+
+        const invoiceLines = document.getElementById('invoiceLines');
+
+        const addInvoiceLine = document.getElementById('addInvoiceLine');
+
+
+        function calculateInvoiceTotal() {
+
+            let subtotal = 0;
+
+            document.querySelectorAll('.invoice-line').forEach(line => {
+
+                const quantity = Number(line.querySelector('.line-quantity').value) || 0;
+
+                const price = Number(line.querySelector('.line-price').value) || 0;
+
+                const total = quantity * price;
+
+                line.querySelector('.line-total').value = total.toFixed(2);
+
+                subtotal += total;
+
+            });
+
+            document.getElementById('invoiceSubtotal').textContent =
+                subtotal.toFixed(2) + ' MAD';
+
+            document.getElementById('invoiceGrandTotal').textContent =
+                subtotal.toFixed(2) + ' MAD';
+
+        }
+
+
+        function createInvoiceLine() {
+
+            const line = document.createElement('div');
+
+            line.className = 'invoice-line';
+
+            line.innerHTML = `
+            <input class="form-control line-description"
+                   placeholder="Service description" required>
+
+            <input class="form-control line-quantity"
+                   type="number" min="1" value="1" required>
+
+            <input class="form-control line-price"
+                   type="number" min="0" step="0.01" value="0" required>
+
+            <input class="form-control line-total"
+                   value="0.00" readonly>
+
+            <button type="button" class="table-action line-delete">
+                <i class="bi bi-trash"></i>
+            </button>
+        `;
+
+            invoiceLines.appendChild(line);
+
+            calculateInvoiceTotal();
+
+        }
+
+
+        addInvoiceLine.addEventListener('click', createInvoiceLine);
+
+
+        invoiceLines.addEventListener('input', function (event) {
+
+            if (
+                event.target.classList.contains('line-quantity') ||
+                event.target.classList.contains('line-price')
+            ) {
+                calculateInvoiceTotal();
+            }
+
+        });
+
+
+        invoiceLines.addEventListener('click', function (event) {
+
+            const deleteButton = event.target.closest('.line-delete');
+
+            if (!deleteButton) return;
+
+            const lines = invoiceLines.querySelectorAll('.invoice-line');
+
+            if (lines.length <= 1) {
+                showToast('An invoice must have at least one item.');
+                return;
+            }
+
+            deleteButton.closest('.invoice-line').remove();
+
+            calculateInvoiceTotal();
+
+        });
+
+
+        calculateInvoiceTotal();
+
+
+        /* =========================================
+           INVOICE SEARCH AND FILTER
+        ========================================= */
+
+        const invoiceSearch = document.getElementById('invoiceSearch');
+
+        const invoiceStatusFilter = document.getElementById('invoiceStatusFilter');
+
+
+        function filterInvoices() {
+
+            const search = invoiceSearch.value.toLowerCase();
+
+            const status = invoiceStatusFilter.value;
+
+            document.querySelectorAll('#invoiceTableBody tr').forEach(row => {
+
+                const text = row.textContent.toLowerCase();
+
+                const matchesSearch = text.includes(search);
+
+                const matchesStatus = !status || row.dataset.status === status;
+
+                row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+
+            });
+
+        }
+
+
+        invoiceSearch.addEventListener('input', filterInvoices);
+
+        invoiceStatusFilter.addEventListener('change', filterInvoices);
+
+
+        /* =========================================
+           CREATE INVOICE - DEMO
+        ========================================= */
+
+        document.getElementById('invoiceForm').addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            const patient = this.querySelector('select').value;
+
+            if (!patient) return;
+
+            const invoiceNumber = 'INV-2026-' +
+                String(document.querySelectorAll('#invoiceTableBody tr').length + 57).padStart(3, '0');
+
+            const total = document.getElementById('invoiceGrandTotal').textContent;
+
+            const issueDate = document.getElementById('invoiceIssueDate').value;
+
+            const formattedDate = issueDate
+                ? new Date(issueDate + 'T12:00:00').toLocaleDateString('en-GB')
+                : 'Today';
+
+            const row = document.createElement('tr');
+
+            row.dataset.status = 'pending';
+
+            const cells = [
+                invoiceNumber,
+                patient,
+                formattedDate,
+                document.getElementById('invoiceDueDate').value || '—',
+                total,
+                '0 MAD',
+                total,
+                'Pending',
+                ''
+            ];
+
+            cells.forEach((value, index) => {
+
+                const td = document.createElement('td');
+
+                if (index === 0) {
+                    td.className = 'fw-bold';
+                }
+
+                if (index === 7) {
+                    const badge = document.createElement('span');
+                    badge.className = 'status status-pending';
+                    badge.textContent = value;
+                    td.appendChild(badge);
+                } else {
+                    td.textContent = value;
+                }
+
+                row.appendChild(td);
+
+            });
+
+            const actionCell = row.lastElementChild;
+
+            actionCell.innerHTML = '<button class="table-action"><i class="bi bi-eye"></i></button>';
+
+            document.getElementById('invoiceTableBody').prepend(row);
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('invoiceModal')
+            ).hide();
+
+            this.reset();
+
+            invoiceLines.innerHTML = '';
+
+            createInvoiceLine();
+
+            setToday('invoiceIssueDate');
+
+            showToast('Demo invoice created: ' + invoiceNumber);
+
+            switchView('invoices');
+
+        });
+
+
+        /* =========================================
+           RECORD PAYMENT - DEMO
+        ========================================= */
+
+        document.getElementById('paymentForm').addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            const paymentNumber = 'PAY-2026-' +
+                String(document.querySelectorAll('#paymentTableBody tr').length + 50).padStart(3, '0');
+
+            const patient = this.querySelectorAll('select')[0].value;
+
+            const invoice = this.querySelectorAll('select')[1].value || 'Unallocated';
+
+            const amount = this.querySelector('input[type="number"]').value;
+
+            const method = this.querySelectorAll('select')[2].value;
+
+            const date = document.getElementById('paymentDate').value;
+
+            const row = document.createElement('tr');
+
+            const values = [
+                paymentNumber,
+                patient,
+                invoice,
+                date,
+                method,
+                Number(amount).toFixed(2) + ' MAD',
+                ''
+            ];
+
+            values.forEach((value, index) => {
+
+                const td = document.createElement('td');
+
+                if (index === 0 || index === 5) {
+                    td.className = 'fw-bold';
+                }
+
+                td.textContent = value;
+
+                row.appendChild(td);
+
+            });
+
+            document.getElementById('paymentTableBody').prepend(row);
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('paymentModal')
+            ).hide();
+
+            this.reset();
+
+            setToday('paymentDate');
+
+            showToast('Demo payment recorded: ' + paymentNumber);
+
+        });
+
+
+        /* =========================================
+           ADD EXPENSE - DEMO
+        ========================================= */
+
+        document.getElementById('expenseForm').addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            const description = this.querySelector('input').value;
+
+            const category = this.querySelector('select').value;
+
+            const amount = this.querySelector('input[type="number"]').value;
+
+            const date = document.getElementById('expenseDate').value;
+
+            const method = this.querySelectorAll('select')[1].value;
+
+            const row = document.createElement('tr');
+
+            const values = [
+                description,
+                category,
+                date,
+                method,
+                Number(amount).toFixed(2) + ' MAD',
+                'Paid'
+            ];
+
+            values.forEach((value, index) => {
+
+                const td = document.createElement('td');
+
+                if (index === 4) {
+                    td.className = 'fw-bold';
+                }
+
+                if (index === 5) {
+                    const badge = document.createElement('span');
+                    badge.className = 'status status-paid';
+                    badge.textContent = value;
+                    td.appendChild(badge);
+                } else {
+                    td.textContent = value;
+                }
+
+                row.appendChild(td);
+
+            });
+
+            document.getElementById('expenseTableBody').prepend(row);
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('expenseModal')
+            ).hide();
+
+            this.reset();
+
+            setToday('expenseDate');
+
+            showToast('Demo expense recorded.');
+
+        });
+
+
+        /* =========================================
+           CSV EXPORT
+        ========================================= */
+
+        function exportTable(tableId, filename) {
+
+            const table = document.getElementById(tableId);
+
+            const rows = Array.from(table.querySelectorAll('tr'));
+
+            const csv = rows.map(row => {
+
+                return Array.from(row.querySelectorAll('th, td')).map(cell => {
+
+                    const value = cell.innerText.replace(/\s+/g, ' ').trim();
+
+                    return '"' + value.replace(/"/g, '""') + '"';
+
+                }).join(',');
+
+            }).join('\n');
+
+            const blob = new Blob(['\uFEFF' + csv], {
+                type: 'text/csv;charset=utf-8;'
+            });
+
+            const link = document.createElement('a');
+
+            link.href = URL.createObjectURL(blob);
+
+            link.download = filename;
+
+            link.click();
+
+            URL.revokeObjectURL(link.href);
+
+            showToast('CSV export generated.');
+
+        }
+
+
+        /* =========================================
+           QUICK INVOICE
+        ========================================= */
+
+        document.getElementById('quickInvoiceBtn').addEventListener('click', function () {
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('invoiceModal')
+            ).show();
+
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescriptions | Doctor SaaS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+   1. DESIGN TOKENS
+========================================= */
+
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #CCFBF1;
+            --primary-soft: #F0FDFA;
+
+            --secondary: #2563EB;
+            --secondary-light: #EFF6FF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #D97706;
+            --warning-light: #FEF3C7;
+            --danger: #DC2626;
+            --danger-light: #FEE2E2;
+            --info: #0284C7;
+            --info-light: #E0F2FE;
+
+            --body-bg: #F4F8FA;
+            --surface: #FFFFFF;
+            --text: #243746;
+            --text-secondary: #64748B;
+            --muted: #94A3B8;
+            --border: #E8EEF2;
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-pill: 100px;
+
+            --shadow-sm: 0 2px 6px rgba(30, 60, 80, .05);
+            --shadow-md: 0 4px 12px rgba(30, 60, 80, .08);
+            --shadow-lg: 0 8px 24px rgba(30, 60, 80, .11);
+            --shadow-hover: 0 12px 28px rgba(30, 60, 80, .14);
+
+            --transition: .25s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--body-bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: -.4px;
+        }
+
+        .text-muted-custom {
+            color: var(--text-secondary) !important;
+        }
+
+        .text-primary-custom {
+            color: var(--primary) !important;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+   2. GENERAL COMPONENTS
+========================================= */
+
+        .page-wrapper {
+            max-width: 1500px;
+            margin: auto;
+            padding: 32px;
+        }
+
+        .surface-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .soft-btn {
+            border: 0;
+            border-radius: var(--radius-pill);
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .soft-btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 3px 8px rgba(13, 148, 136, .18);
+        }
+
+        .soft-btn-primary:hover {
+            background: var(--primary-dark);
+            color: white;
+            transform: scale(1.025);
+        }
+
+        .soft-btn-light {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .soft-btn-light:hover {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border-color: var(--primary-light);
+            transform: scale(1.025);
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 42px;
+            border-radius: var(--radius-sm);
+            border-color: var(--border);
+            font-size: 13px;
+            color: var(--text);
+            box-shadow: none !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, .09) !important;
+        }
+
+        .form-label {
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .section-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================
+   3. HEADER
+========================================= */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* =========================================
+   4. STATISTICS
+========================================= */
+
+        .stat-card {
+            padding: 19px;
+            height: 100%;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 18px;
+        }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: 700;
+            margin: 15px 0 3px;
+            letter-spacing: -.7px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .stat-footnote {
+            font-size: 11px;
+            margin-top: 12px;
+            color: var(--text-secondary);
+        }
+
+        .icon-primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .icon-blue {
+            background: var(--secondary-light);
+            color: var(--secondary);
+        }
+
+        .icon-orange {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .icon-green {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        /* =========================================
+   5. FILTERS
+========================================= */
+
+        .filter-panel {
+            padding: 18px;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        .search-wrapper input {
+            padding-left: 39px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 4px;
+            background: var(--body-bg);
+            border-radius: var(--radius-pill);
+            width: fit-content;
+        }
+
+        .filter-tab {
+            border: 0;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: var(--radius-pill);
+            transition: var(--transition);
+        }
+
+        .filter-tab.active {
+            background: white;
+            color: var(--primary-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* =========================================
+   6. PRESCRIPTION TABLE
+========================================= */
+
+        .prescriptions-card {
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .prescriptions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .prescriptions-table th {
+            padding: 13px 18px;
+            background: #FAFCFD;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .prescriptions-table td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #F0F3F5;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+
+        .prescriptions-table tbody tr:hover {
+            background: #FAFDFC;
+        }
+
+        .prescriptions-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .patient-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 170px;
+        }
+
+        .patient-avatar {
+            width: 37px;
+            height: 37px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .patient-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .patient-id {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-issued {
+            background: var(--success-light);
+            color: #15803D;
+        }
+
+        .status-draft {
+            background: var(--warning-light);
+            color: #B45309;
+        }
+
+        .status-completed {
+            background: var(--secondary-light);
+            color: var(--secondary);
+        }
+
+        .status-cancelled {
+            background: var(--danger-light);
+            color: #B91C1C;
+        }
+
+        .status-expired {
+            background: #F1F5F9;
+            color: #64748B;
+        }
+
+        .action-btn {
+            width: 31px;
+            height: 31px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 9px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            color: var(--primary);
+            background: var(--primary-soft);
+            border-color: var(--primary-light);
+        }
+
+        .dropdown-menu {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 6px;
+            font-size: 12px;
+        }
+
+        .dropdown-item {
+            padding: 9px 11px;
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .pagination-info {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .pagination .page-link {
+            border: 0;
+            border-radius: 8px !important;
+            margin: 0 2px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .pagination .page-item.active .page-link {
+            background: var(--primary);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            color: var(--muted);
+        }
+
+        /* =========================================
+   7. MODALS AND FORM
+========================================= */
+
+        .modal-content {
+            border: 0;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            background: #FAFCFD;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .form-section {
+            padding-bottom: 21px;
+            margin-bottom: 21px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-section:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        .form-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .form-hint {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        textarea.form-control {
+            min-height: 75px;
+        }
+
+        /* =========================================
+   8. MEDICATION BUILDER
+========================================= */
+
+        .medication-card {
+            background: #FAFCFD;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .medication-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .medication-number {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .medication-number span {
+            width: 25px;
+            height: 25px;
+            border-radius: 8px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .remove-medication {
+            border: 0;
+            background: var(--danger-light);
+            color: var(--danger);
+            width: 29px;
+            height: 29px;
+            border-radius: 8px;
+        }
+
+        .add-medication {
+            width: 100%;
+            border: 1px dashed #9CCFC9;
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: var(--transition);
+        }
+
+        .add-medication:hover {
+            background: var(--primary-light);
+        }
+
+        /* =========================================
+   9. PRESCRIPTION PREVIEW
+========================================= */
+
+        .prescription-paper {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            max-width: 750px;
+            margin: auto;
+            color: #243746;
+        }
+
+        .paper-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+        }
+
+        .paper-doctor {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .paper-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .paper-patient {
+            background: var(--primary-soft);
+            border-radius: 10px;
+            padding: 13px;
+            margin-bottom: 22px;
+        }
+
+        .paper-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .paper-medication {
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .paper-medication:last-child {
+            border-bottom: 0;
+        }
+
+        .paper-medication-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .paper-medication-details {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            line-height: 1.7;
+        }
+
+        .paper-footer {
+            margin-top: 35px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .preview-empty {
+            padding: 35px 10px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        /* =========================================
+   10. RESPONSIVE AND PRINT
+========================================= */
+
+        @media (max-width: 991px) {
+            .page-wrapper {
+                padding: 22px;
+            }
+
+            .prescriptions-table {
+                min-width: 850px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-wrapper {
+                padding: 16px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .page-header .soft-btn {
+                width: 100%;
+            }
+
+            .filter-tabs {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .filter-tab {
+                flex: 1;
+                white-space: nowrap;
+            }
+
+            .modal-body {
+                padding: 18px;
+            }
+
+            .modal-header {
+                padding: 18px;
+            }
+
+            .modal-footer {
+                padding: 14px 18px;
+            }
+
+            .prescription-paper {
+                padding: 18px;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+
+            #prescriptionPaper,
+            #prescriptionPaper * {
+                visibility: visible !important;
+            }
+
+            #prescriptionPaper {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: none;
+                border: 0;
+                box-shadow: none;
+                padding: 15mm;
+            }
+
+            .modal,
+            .modal-backdrop {
+                display: none !important;
+            }
+
+            @page {
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Prescriptions</h1>
+                <p class="page-subtitle">Create, issue and manage patient prescriptions.</p>
+            </div>
+
+            <button class="btn soft-btn soft-btn-primary" onclick="openCreateModal()">
+                <i class="bi bi-plus-lg me-2"></i>New prescription
+            </button>
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">Total prescriptions</span>
+                        <div class="stat-icon icon-primary"><i class="bi bi-prescription2"></i></div>
+                    </div>
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-footnote">Active and historical records</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">Issued</span>
+                        <div class="stat-icon icon-green"><i class="bi bi-check-circle"></i></div>
+                    </div>
+                    <div class="stat-number" id="issuedCount">0</div>
+                    <div class="stat-footnote">Issued prescriptions</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">Drafts</span>
+                        <div class="stat-icon icon-orange"><i class="bi bi-pencil-square"></i></div>
+                    </div>
+                    <div class="stat-number" id="draftCount">0</div>
+                    <div class="stat-footnote">Awaiting review and issue</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="surface-card stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="stat-label">Expired</span>
+                        <div class="stat-icon icon-blue"><i class="bi bi-calendar-x"></i></div>
+                    </div>
+                    <div class="stat-number" id="expiredCount">0</div>
+                    <div class="stat-footnote">Past their validity date</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FILTERS -->
+        <div class="surface-card filter-panel mb-3">
+
+            <div class="row g-3 align-items-center">
+
+                <div class="col-lg-5">
+                    <div class="search-wrapper">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="searchInput"
+                            placeholder="Search patient or prescription ID...">
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <select class="form-select" id="dateFilter">
+                        <option value="">All dates</option>
+                        <option value="month">This month</option>
+                        <option value="year">This year</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <select class="form-select" id="patientFilter">
+                        <option value="">All patients</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <button class="btn soft-btn soft-btn-light w-100" onclick="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-status="all">All</button>
+                    <button class="filter-tab" data-status="Issued">Issued</button>
+                    <button class="filter-tab" data-status="Draft">Drafts</button>
+                    <button class="filter-tab" data-status="Completed">Completed</button>
+                    <button class="filter-tab" data-status="Cancelled">Cancelled</button>
+                </div>
+
+                <span class="text-muted-custom small" id="resultCount">0 prescriptions</span>
+
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="surface-card prescriptions-card">
+
+            <div class="card-header-custom">
+                <div>
+                    <h6 class="section-heading mb-1">Prescription history</h6>
+                    <p class="section-description mb-0">Prescriptions created for your patients</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="prescriptions-table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Prescription ID</th>
+                            <th>Issue date</th>
+                            <th>Consultation</th>
+                            <th>Items</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prescriptionTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="empty-state d-none">
+                <i class="bi bi-prescription2"></i>
+                <h6 class="mt-3 mb-1">No prescriptions found</h6>
+                <p class="small mb-3">Try changing your filters or create a new prescription.</p>
+                <button class="btn soft-btn soft-btn-primary" onclick="openCreateModal()">
+                    <i class="bi bi-plus-lg me-1"></i>Create prescription
+                </button>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 border-top">
+                <span class="pagination-info" id="paginationInfo">Showing 0 prescriptions</span>
+                <nav>
+                    <ul class="pagination mb-0" id="pagination"></ul>
+                </nav>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     CREATE / EDIT PRESCRIPTION MODAL
+========================================= -->
+
+    <div class="modal fade" id="prescriptionModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="formTitle">New prescription</h5>
+                        <p class="section-description mb-0">Prepare a prescription for a patient.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form id="prescriptionForm">
+
+                    <div class="modal-body">
+
+                        <input type="hidden" id="editPrescriptionId">
+
+                        <!-- PATIENT -->
+                        <div class="form-section">
+
+                            <h6 class="form-section-title">
+                                <i class="bi bi-person-circle text-primary-custom me-2"></i>
+                                Patient and consultation
+                            </h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Patient <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="patientSelect" required>
+                                        <option value="">Select a patient</option>
+                                        <option value="Lina Amrani">Lina Amrani</option>
+                                        <option value="Youssef Bennani">Youssef Bennani</option>
+                                        <option value="Sara El Idrissi">Sara El Idrissi</option>
+                                        <option value="Adam Tazi">Adam Tazi</option>
+                                        <option value="Nour Alaoui">Nour Alaoui</option>
+                                    </select>
+                                    <div class="form-hint">The prescription will be associated with this patient.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Related consultation</label>
+                                    <select class="form-select" id="consultationSelect">
+                                        <option value="">No linked consultation</option>
+                                        <option value="MR-2026-001">MR-2026-001 · Lina Amrani</option>
+                                        <option value="MR-2026-002">MR-2026-002 · Youssef Bennani</option>
+                                        <option value="MR-2026-003">MR-2026-003 · Sara El Idrissi</option>
+                                        <option value="MR-2026-004">MR-2026-004 · Adam Tazi</option>
+                                    </select>
+                                    <div class="form-hint">Optional: link this prescription to the consultation that
+                                        generated it.</div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Issue date <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="issueDate" required>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Valid until</label>
+                                    <input type="date" class="form-control" id="validUntil">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Prescription type</label>
+                                    <select class="form-select" id="prescriptionType">
+                                        <option value="Standard">Standard</option>
+                                        <option value="Follow-up">Follow-up</option>
+                                        <option value="Renewal">Renewal</option>
+                                    </select>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- MEDICATIONS -->
+                        <div class="form-section">
+
+                            <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                                <div>
+                                    <h6 class="form-section-title mb-1">
+                                        <i class="bi bi-capsule text-primary-custom me-2"></i>
+                                        Medication items
+                                    </h6>
+                                    <p class="section-description mb-0">Add the prescribed items and their instructions.
+                                    </p>
+                                </div>
+                                <span class="badge rounded-pill text-bg-light" id="itemCount">0 items</span>
+                            </div>
+
+                            <div id="medicationList"></div>
+
+                            <button type="button" class="add-medication" onclick="addMedication()">
+                                <i class="bi bi-plus-circle me-2"></i>Add medication
+                            </button>
+
+                            <div class="alert mt-3 mb-0 py-2 px-3"
+                                style="background:var(--info-light);border:0;border-radius:12px">
+                                <div class="d-flex gap-2">
+                                    <i class="bi bi-info-circle text-info mt-1"></i>
+                                    <div class="small text-muted-custom">
+                                        Medication selection and dosing must be verified by the prescribing clinician.
+                                        This demo does not validate drug interactions, contraindications or dosage
+                                        safety.
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- ADDITIONAL INSTRUCTIONS -->
+                        <div class="form-section">
+
+                            <h6 class="form-section-title">
+                                <i class="bi bi-chat-left-text text-primary-custom me-2"></i>
+                                Additional instructions
+                            </h6>
+
+                            <div class="mb-3">
+                                <label class="form-label">Instructions for the patient</label>
+                                <textarea class="form-control" id="generalInstructions"
+                                    placeholder="Additional instructions or recommendations..."></textarea>
+                            </div>
+
+                            <div>
+                                <label class="form-label">Internal notes</label>
+                                <textarea class="form-control" id="internalNotes"
+                                    placeholder="Private notes for the practice (not printed on the prescription)..."></textarea>
+                                <div class="form-hint">Internal notes are not included in the printed prescription.
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn soft-btn soft-btn-light" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="button" class="btn soft-btn soft-btn-light" onclick="savePrescription('Draft')">
+                            <i class="bi bi-file-earmark me-1"></i>Save draft
+                        </button>
+
+                        <button type="submit" class="btn soft-btn soft-btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Issue prescription
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =========================================
+     PREVIEW MODAL
+========================================= -->
+
+    <div class="modal fade" id="previewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title">Prescription preview</h5>
+                        <p class="section-description mb-0" id="previewSubtitle">Review prescription details</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="prescription-paper" id="prescriptionPaper">
+
+                        <div class="paper-header">
+                            <div>
+                                <div class="paper-doctor">Dr. [Doctor name]</div>
+                                <div class="paper-label">Medical practice</div>
+                                <div class="paper-label">Professional registration details</div>
+                                <div class="paper-label">Practice contact information</div>
+                            </div>
+
+                            <div class="text-end">
+                                <div class="fw-bold text-primary-custom">PRESCRIPTION</div>
+                                <div class="paper-label mt-1" id="paperPrescriptionId"></div>
+                                <div class="paper-label" id="paperDate"></div>
+                            </div>
+                        </div>
+
+                        <div class="paper-patient">
+                            <div class="paper-label mb-1">PRESCRIBED FOR</div>
+                            <div class="fw-bold" id="paperPatient"></div>
+                            <div class="paper-label mt-1" id="paperPatientId"></div>
+                        </div>
+
+                        <div class="paper-section-title">Prescription items</div>
+                        <div id="paperMedications"></div>
+
+                        <div class="mt-4">
+                            <div class="paper-section-title">Additional instructions</div>
+                            <div class="small" id="paperInstructions">—</div>
+                        </div>
+
+                        <div class="paper-footer">
+                            <div>
+                                <div>Validity: <span id="paperValidity">Not specified</span></div>
+                                <div class="mt-2">Consultation: <span id="paperConsultation">Not linked</span></div>
+                            </div>
+                            <div class="text-end">
+                                <div>Doctor's signature</div>
+                                <div class="mt-4">________________________</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn soft-btn soft-btn-light" data-bs-dismiss="modal">Close</button>
+                    <button class="btn soft-btn soft-btn-light" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- TOAST -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+        <div id="appToast" class="toast border-0 shadow" role="status">
+            <div class="d-flex align-items-center p-2">
+                <i class="bi bi-check-circle-fill text-success fs-5 me-2"></i>
+                <div class="toast-body" id="toastMessage">Action completed.</div>
+                <button type="button" class="btn-close ms-auto me-2" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* =========================================
+           1. DEMO DATA
+        ========================================= */
+
+        let prescriptions = [
+            {
+                id: 'RX-2026-001',
+                patient: 'Lina Amrani',
+                patientId: 'PT-2026-001',
+                consultation: 'MR-2026-001',
+                date: '2026-11-18',
+                validUntil: '2026-12-18',
+                type: 'Standard',
+                medications: [],
+                instructions: 'Demo instructions for the patient.',
+                notes: '',
+                status: 'Issued'
+            },
+            {
+                id: 'RX-2026-002',
+                patient: 'Youssef Bennani',
+                patientId: 'PT-2026-002',
+                consultation: 'MR-2026-002',
+                date: '2026-11-17',
+                validUntil: '2026-12-17',
+                type: 'Follow-up',
+                medications: [],
+                instructions: '',
+                notes: '',
+                status: 'Issued'
+            },
+            {
+                id: 'RX-2026-003',
+                patient: 'Sara El Idrissi',
+                patientId: 'PT-2026-003',
+                consultation: 'MR-2026-003',
+                date: '2026-11-16',
+                validUntil: '',
+                type: 'Standard',
+                medications: [],
+                instructions: '',
+                notes: '',
+                status: 'Draft'
+            },
+            {
+                id: 'RX-2026-004',
+                patient: 'Adam Tazi',
+                patientId: 'PT-2026-004',
+                consultation: '',
+                date: '2026-10-10',
+                validUntil: '2026-10-20',
+                type: 'Renewal',
+                medications: [],
+                instructions: '',
+                notes: '',
+                status: 'Completed'
+            },
+            {
+                id: 'RX-2026-005',
+                patient: 'Nour Alaoui',
+                patientId: 'PT-2026-005',
+                consultation: '',
+                date: '2026-11-10',
+                validUntil: '',
+                type: 'Standard',
+                medications: [],
+                instructions: '',
+                notes: '',
+                status: 'Cancelled'
+            }
+        ];
+
+        const patients = [
+            { name: 'Lina Amrani', id: 'PT-2026-001' },
+            { name: 'Youssef Bennani', id: 'PT-2026-002' },
+            { name: 'Sara El Idrissi', id: 'PT-2026-003' },
+            { name: 'Adam Tazi', id: 'PT-2026-004' },
+            { name: 'Nour Alaoui', id: 'PT-2026-005' }
+        ];
+
+        const pageSize = 5;
+        let currentPage = 1;
+        let activeStatus = 'all';
+        let editingPrescriptionId = null;
+
+        const prescriptionModal = new bootstrap.Modal(document.getElementById('prescriptionModal'));
+        const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+        const toast = new bootstrap.Toast(document.getElementById('appToast'));
+
+
+        /* =========================================
+           2. HELPERS
+        ========================================= */
+
+        function escapeHTML(value = '') {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[char]);
+        }
+
+        function initials(name) {
+            return name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase();
+        }
+
+        function formatDate(date) {
+            if (!date) return '—';
+
+            return new Date(date + 'T12:00:00').toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function showToast(message) {
+            document.getElementById('toastMessage').textContent = message;
+            toast.show();
+        }
+
+        function getPrescription(id) {
+            return prescriptions.find(item => item.id === id);
+        }
+
+        function nextPrescriptionId() {
+            return 'RX-' + new Date().getFullYear() + '-' +
+                String(prescriptions.length + 1).padStart(3, '0');
+        }
+
+        function effectiveStatus(item) {
+            if (item.status === 'Issued' && item.validUntil &&
+                item.validUntil < new Date().toISOString().slice(0, 10)) {
+                return 'Expired';
+            }
+
+            return item.status;
+        }
+
+
+        /* =========================================
+           3. PATIENT FILTER
+        ========================================= */
+
+        function populatePatientFilter() {
+            const select = document.getElementById('patientFilter');
+
+            select.innerHTML = '<option value="">All patients</option>' +
+                patients.map(patient =>
+                    `<option value="${escapeHTML(patient.name)}">${escapeHTML(patient.name)}</option>`
+                ).join('');
+        }
+
+
+        /* =========================================
+           4. STATISTICS
+        ========================================= */
+
+        function updateStats() {
+            const visible = prescriptions.filter(p => p.status !== 'Cancelled');
+
+            document.getElementById('totalCount').textContent = visible.length;
+            document.getElementById('issuedCount').textContent =
+                visible.filter(p => effectiveStatus(p) === 'Issued').length;
+            document.getElementById('draftCount').textContent =
+                visible.filter(p => p.status === 'Draft').length;
+            document.getElementById('expiredCount').textContent =
+                visible.filter(p => effectiveStatus(p) === 'Expired').length;
+        }
+
+
+        /* =========================================
+           5. FILTER AND TABLE
+        ========================================= */
+
+        function getFilteredPrescriptions() {
+            const search = document.getElementById('searchInput').value.toLowerCase().trim();
+            const dateFilter = document.getElementById('dateFilter').value;
+            const patientFilter = document.getElementById('patientFilter').value;
+
+            const now = new Date();
+
+            return prescriptions.filter(item => {
+
+                const status = effectiveStatus(item);
+
+                const matchesStatus =
+                    activeStatus === 'all' ||
+                    status === activeStatus;
+
+                const matchesSearch =
+                    item.patient.toLowerCase().includes(search) ||
+                    item.id.toLowerCase().includes(search);
+
+                const matchesPatient =
+                    !patientFilter || item.patient === patientFilter;
+
+                const d = new Date(item.date + 'T12:00:00');
+
+                const matchesDate =
+                    !dateFilter ||
+                    (dateFilter === 'month' &&
+                        d.getMonth() === now.getMonth() &&
+                        d.getFullYear() === now.getFullYear()) ||
+                    (dateFilter === 'year' &&
+                        d.getFullYear() === now.getFullYear());
+
+                return matchesStatus && matchesSearch && matchesPatient && matchesDate;
+            }).sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        function renderPrescriptions() {
+            const filtered = getFilteredPrescriptions();
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+
+            currentPage = Math.min(currentPage, totalPages);
+
+            const start = (currentPage - 1) * pageSize;
+            const visible = filtered.slice(start, start + pageSize);
+
+            const tbody = document.getElementById('prescriptionTableBody');
+            const empty = document.getElementById('emptyState');
+
+            document.getElementById('resultCount').textContent =
+                filtered.length + (filtered.length === 1 ? ' prescription' : ' prescriptions');
+
+            document.getElementById('paginationInfo').textContent =
+                filtered.length
+                    ? `Showing ${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length}`
+                    : 'Showing 0 prescriptions';
+
+            empty.classList.toggle('d-none', filtered.length !== 0);
+            tbody.innerHTML = '';
+
+            visible.forEach(item => {
+                const status = effectiveStatus(item);
+
+                const badgeClass = {
+                    Issued: 'status-issued',
+                    Draft: 'status-draft',
+                    Completed: 'status-completed',
+                    Cancelled: 'status-cancelled',
+                    Expired: 'status-expired'
+                }[status];
+
+                tbody.innerHTML += `
+            <tr>
+                <td>
+                    <div class="patient-cell">
+                        <div class="patient-avatar">${escapeHTML(initials(item.patient))}</div>
+                        <div>
+                            <div class="patient-name">${escapeHTML(item.patient)}</div>
+                            <div class="patient-id">${escapeHTML(item.patientId || '')}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <td class="fw-semibold">${escapeHTML(item.id)}</td>
+
+                <td>
+                    <div class="fw-semibold">${formatDate(item.date)}</div>
+                    <div class="text-muted-custom mt-1">
+                        ${item.validUntil ? 'Valid until ' + formatDate(item.validUntil) : 'No end date'}
+                    </div>
+                </td>
+
+                <td>${escapeHTML(item.consultation || '—')}</td>
+
+                <td>
+                    <span class="fw-semibold">${item.medications.length}</span>
+                    <span class="text-muted-custom"> item(s)</span>
+                </td>
+
+                <td>
+                    <span class="status-badge ${badgeClass}">
+                        <i class="bi bi-circle-fill" style="font-size:6px"></i>
+                        ${status}
+                    </span>
+                </td>
+
+                <td class="text-end">
+                    <div class="dropdown">
+                        <button class="action-btn" data-bs-toggle="dropdown" aria-label="Prescription actions">
+                            <i class="bi bi-three-dots"></i>
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+
+                            <li>
+                                <button class="dropdown-item" onclick="previewPrescription('${item.id}')">
+                                    <i class="bi bi-eye me-2"></i>Preview
+                                </button>
+                            </li>
+
+                            ${item.status === 'Draft' ? `
+                            <li>
+                                <button class="dropdown-item" onclick="editPrescription('${item.id}')">
+                                    <i class="bi bi-pencil me-2"></i>Edit draft
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" onclick="issuePrescription('${item.id}')">
+                                    <i class="bi bi-check-circle me-2"></i>Issue prescription
+                                </button>
+                            </li>` : ''}
+
+                            ${item.status === 'Issued' ? `
+                            <li>
+                                <button class="dropdown-item" onclick="showToast('For changes, create a new prescription or amendment.')">
+                                    <i class="bi bi-arrow-repeat me-2"></i>Create amendment
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item text-danger" onclick="cancelPrescription('${item.id}')">
+                                    <i class="bi bi-x-circle me-2"></i>Cancel prescription
+                                </button>
+                            </li>` : ''}
+
+                            ${item.status === 'Cancelled' ? `
+                            <li>
+                                <button class="dropdown-item" onclick="showToast('Cancelled prescriptions remain in the history.')">
+                                    <i class="bi bi-info-circle me-2"></i>View cancellation history
+                                </button>
+                            </li>` : ''}
+
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+        `;
+            });
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            function addButton(label, page, disabled, active = false) {
+                const li = document.createElement('li');
+                li.className = `page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}`;
+
+                const button = document.createElement('button');
+                button.className = 'page-link';
+                button.textContent = label;
+                button.disabled = disabled;
+                button.addEventListener('click', () => {
+                    currentPage = page;
+                    renderPrescriptions();
+                });
+
+                li.appendChild(button);
+                pagination.appendChild(li);
+            }
+
+            addButton('‹', currentPage - 1, currentPage === 1);
+
+            for (let i = 1; i <= totalPages; i++) {
+                addButton(i, i, false, currentPage === i);
+            }
+
+            addButton('›', currentPage + 1, currentPage === totalPages);
+        }
+
+
+        /* =========================================
+           6. MEDICATION BUILDER
+        ========================================= */
+
+        let medicationCounter = 0;
+
+        function addMedication(data = {}) {
+            medicationCounter++;
+
+            const id = medicationCounter;
+            const container = document.getElementById('medicationList');
+
+            const div = document.createElement('div');
+            div.className = 'medication-card';
+            div.dataset.medication = id;
+
+            div.innerHTML = `
+        <div class="medication-card-header">
+            <div class="medication-number">
+                <span class="medication-index">${container.children.length + 1}</span>
+                Medication item
+            </div>
+
+            <button type="button" class="remove-medication"
+                    onclick="removeMedication(${id})" aria-label="Remove medication">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Medication name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control med-name"
+                       placeholder="Enter medication name"
+                       value="${escapeHTML(data.name || '')}" required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Strength</label>
+                <input type="text" class="form-control med-strength"
+                       placeholder="e.g. Strength"
+                       value="${escapeHTML(data.strength || '')}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Dosage form</label>
+                <select class="form-select med-form">
+                    <option value="">Select form</option>
+                    ${['Tablet', 'Capsule', 'Liquid', 'Cream', 'Drops', 'Injection', 'Other'].map(option =>
+                `<option value="${option}" ${data.form === option ? 'selected' : ''}>${option}</option>`
+            ).join('')}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Dosage instructions</label>
+                <input type="text" class="form-control med-dosage"
+                       placeholder="As prescribed"
+                       value="${escapeHTML(data.dosage || '')}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Frequency</label>
+                <input type="text" class="form-control med-frequency"
+                       placeholder="Enter frequency"
+                       value="${escapeHTML(data.frequency || '')}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Duration</label>
+                <input type="text" class="form-control med-duration"
+                       placeholder="Enter duration"
+                       value="${escapeHTML(data.duration || '')}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Quantity</label>
+                <input type="text" class="form-control med-quantity"
+                       placeholder="Enter quantity"
+                       value="${escapeHTML(data.quantity || '')}">
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Additional instructions</label>
+                <input type="text" class="form-control med-instructions"
+                       placeholder="Optional instructions for this item"
+                       value="${escapeHTML(data.instructions || '')}">
+            </div>
+
+        </div>
+    `;
+
+            container.appendChild(div);
+            updateMedicationCount();
+        }
+
+        function removeMedication(id) {
+            const element = document.querySelector(`[data-medication="${id}"]`);
+            if (element) element.remove();
+
+            updateMedicationCount();
+        }
+
+        function updateMedicationCount() {
+            const cards = document.querySelectorAll('.medication-card');
+
+            document.getElementById('itemCount').textContent =
+                cards.length + (cards.length === 1 ? ' item' : ' items');
+
+            cards.forEach((card, index) => {
+                card.querySelector('.medication-index').textContent = index + 1;
+            });
+        }
+
+        function collectMedications() {
+            return [...document.querySelectorAll('.medication-card')].map(card => ({
+                name: card.querySelector('.med-name').value.trim(),
+                strength: card.querySelector('.med-strength').value.trim(),
+                form: card.querySelector('.med-form').value,
+                dosage: card.querySelector('.med-dosage').value.trim(),
+                frequency: card.querySelector('.med-frequency').value.trim(),
+                duration: card.querySelector('.med-duration').value.trim(),
+                quantity: card.querySelector('.med-quantity').value.trim(),
+                instructions: card.querySelector('.med-instructions').value.trim()
+            }));
+        }
+
+
+        /* =========================================
+           7. CREATE / EDIT
+        ========================================= */
+
+        function resetForm() {
+            document.getElementById('prescriptionForm').reset();
+            document.getElementById('editPrescriptionId').value = '';
+            document.getElementById('medicationList').innerHTML = '';
+            document.getElementById('consultationSelect').value = '';
+
+            document.getElementById('issueDate').value =
+                new Date().toISOString().slice(0, 10);
+
+            document.getElementById('validUntil').value = '';
+
+            updateMedicationCount();
+        }
+
+        function openCreateModal() {
+            resetForm();
+            editingPrescriptionId = null;
+
+            document.getElementById('formTitle').textContent = 'New prescription';
+
+            addMedication();
+
+            prescriptionModal.show();
+        }
+
+        function fillForm(item) {
+            document.getElementById('editPrescriptionId').value = item.id;
+            document.getElementById('patientSelect').value = item.patient;
+            document.getElementById('consultationSelect').value = item.consultation || '';
+            document.getElementById('issueDate').value = item.date;
+            document.getElementById('validUntil').value = item.validUntil || '';
+            document.getElementById('prescriptionType').value = item.type;
+            document.getElementById('generalInstructions').value = item.instructions || '';
+            document.getElementById('internalNotes').value = item.notes || '';
+
+            document.getElementById('medicationList').innerHTML = '';
+
+            if (item.medications.length) {
+                item.medications.forEach(med => addMedication(med));
+            } else {
+                addMedication();
+            }
+        }
+
+        function editPrescription(id) {
+            const item = getPrescription(id);
+            if (!item || item.status !== 'Draft') return;
+
+            resetForm();
+            editingPrescriptionId = id;
+            fillForm(item);
+
+            document.getElementById('formTitle').textContent = 'Edit prescription';
+
+            prescriptionModal.show();
+        }
+
+        function getFormData() {
+            const patientName = document.getElementById('patientSelect').value;
+            const patient = patients.find(p => p.name === patientName);
+
+            return {
+                patient: patientName,
+                patientId: patient ? patient.id : '',
+                consultation: document.getElementById('consultationSelect').value,
+                date: document.getElementById('issueDate').value,
+                validUntil: document.getElementById('validUntil').value,
+                type: document.getElementById('prescriptionType').value,
+                medications: collectMedications(),
+                instructions: document.getElementById('generalInstructions').value.trim(),
+                notes: document.getElementById('internalNotes').value.trim()
+            };
+        }
+
+        function savePrescription(status) {
+            const form = document.getElementById('prescriptionForm');
+
+            if (!form.reportValidity()) return;
+
+            const data = getFormData();
+
+            if (status === 'Issued' && data.medications.length === 0) {
+                showToast('Add at least one medication item before issuing.');
+                return;
+            }
+
+            if (data.validUntil && data.validUntil < data.date) {
+                showToast('The validity date cannot be earlier than the issue date.');
+                return;
+            }
+
+            const id = document.getElementById('editPrescriptionId').value;
+
+            if (id) {
+                const item = getPrescription(id);
+                if (!item || item.status !== 'Draft') return;
+
+                Object.assign(item, data);
+                item.status = status;
+            } else {
+                prescriptions.unshift({
+                    id: nextPrescriptionId(),
+                    ...data,
+                    status
+                });
+            }
+
+            prescriptionModal.hide();
+            currentPage = 1;
+
+            updateStats();
+            renderPrescriptions();
+
+            showToast(status === 'Draft'
+                ? 'Prescription saved as draft.'
+                : 'Prescription issued successfully.');
+        }
+
+        document.getElementById('prescriptionForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            savePrescription('Issued');
+        });
+
+
+        /* =========================================
+           8. ISSUE AND CANCEL
+        ========================================= */
+
+        function issuePrescription(id) {
+            const item = getPrescription(id);
+            if (!item) return;
+
+            if (!item.medications.length) {
+                showToast('Edit the draft and add medication items before issuing.');
+                return;
+            }
+
+            if (!confirm('Issue this prescription? Review all details before continuing.')) return;
+
+            item.status = 'Issued';
+
+            updateStats();
+            renderPrescriptions();
+            showToast('Prescription issued.');
+        }
+
+        function cancelPrescription(id) {
+            const item = getPrescription(id);
+            if (!item || item.status !== 'Issued') return;
+
+            if (!confirm('Cancel this prescription? The cancellation will remain in its history.')) return;
+
+            item.status = 'Cancelled';
+
+            updateStats();
+            renderPrescriptions();
+            showToast('Prescription cancelled.');
+        }
+
+
+        /* =========================================
+           9. PREVIEW
+        ========================================= */
+
+        function previewPrescription(id) {
+            const item = getPrescription(id);
+            if (!item) return;
+
+            document.getElementById('previewSubtitle').textContent = item.id;
+
+            document.getElementById('paperPrescriptionId').textContent = item.id;
+            document.getElementById('paperDate').textContent = formatDate(item.date);
+            document.getElementById('paperPatient').textContent = item.patient;
+            document.getElementById('paperPatientId').textContent = item.patientId || '';
+            document.getElementById('paperValidity').textContent =
+                item.validUntil ? formatDate(item.validUntil) : 'Not specified';
+            document.getElementById('paperConsultation').textContent =
+                item.consultation || 'Not linked';
+            document.getElementById('paperInstructions').textContent =
+                item.instructions || '—';
+
+            const medicationContainer = document.getElementById('paperMedications');
+
+            medicationContainer.innerHTML = item.medications.length
+                ? item.medications.map((med, index) => `
+            <div class="paper-medication">
+                <div class="paper-medication-name">
+                    ${index + 1}. ${escapeHTML(med.name)}
+                    ${med.strength ? ' · ' + escapeHTML(med.strength) : ''}
+                </div>
+                <div class="paper-medication-details">
+                    ${med.form ? 'Form: ' + escapeHTML(med.form) + '<br>' : ''}
+                    ${med.dosage ? 'Dosage: ' + escapeHTML(med.dosage) + '<br>' : ''}
+                    ${med.frequency ? 'Frequency: ' + escapeHTML(med.frequency) + '<br>' : ''}
+                    ${med.duration ? 'Duration: ' + escapeHTML(med.duration) + '<br>' : ''}
+                    ${med.quantity ? 'Quantity: ' + escapeHTML(med.quantity) + '<br>' : ''}
+                    ${med.instructions ? 'Instructions: ' + escapeHTML(med.instructions) : ''}
+                </div>
+            </div>
+        `).join('')
+                : '<div class="preview-empty">No medication items have been added.</div>';
+
+            previewModal.show();
+        }
+
+
+        /* =========================================
+           10. FILTER EVENTS
+        ========================================= */
+
+        document.getElementById('searchInput').addEventListener('input', () => {
+            currentPage = 1;
+            renderPrescriptions();
+        });
+
+        document.getElementById('dateFilter').addEventListener('change', () => {
+            currentPage = 1;
+            renderPrescriptions();
+        });
+
+        document.getElementById('patientFilter').addEventListener('change', () => {
+            currentPage = 1;
+            renderPrescriptions();
+        });
+
+        document.querySelectorAll('.filter-tab').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelector('.filter-tab.active').classList.remove('active');
+                button.classList.add('active');
+
+                activeStatus = button.dataset.status;
+                currentPage = 1;
+                renderPrescriptions();
+            });
+        });
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('dateFilter').value = '';
+            document.getElementById('patientFilter').value = '';
+
+            activeStatus = 'all';
+            currentPage = 1;
+
+            document.querySelectorAll('.filter-tab').forEach(button => {
+                button.classList.toggle('active', button.dataset.status === 'all');
+            });
+
+            renderPrescriptions();
+        }
+
+
+        /* =========================================
+           11. CONSULTATION / PATIENT LINKING
+        ========================================= */
+
+        document.getElementById('consultationSelect').addEventListener('change', function () {
+            const selected = this.options[this.selectedIndex].text;
+            const patientName = selected.split(' · ')[1];
+
+            if (!patientName) return;
+
+            const patientSelect = document.getElementById('patientSelect');
+            patientSelect.value = patientName;
+
+            showToast('Patient selected from the linked consultation.');
+        });
+
+
+        /* =========================================
+           12. INITIALIZE
+        ========================================= */
+
+        populatePatientFilter();
+        updateStats();
+        renderPrescriptions();
+
+    </script>
+
+</body>
+
+</html>

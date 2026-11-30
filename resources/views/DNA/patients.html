@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients | MedPractice</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. DESIGN TOKENS
+        ========================================= */
+
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #CCFBF1;
+            --primary-soft: #F0FDFA;
+
+            --secondary: #2563EB;
+            --secondary-light: #EFF6FF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #D97706;
+            --warning-light: #FEF3C7;
+            --danger: #DC2626;
+            --danger-light: #FEE2E2;
+            --info: #0284C7;
+            --info-light: #E0F2FE;
+
+            --body-bg: #F4F8FA;
+            --surface: #FFFFFF;
+            --text: #243746;
+            --text-secondary: #64748B;
+            --muted: #94A3B8;
+            --border: #E8EEF2;
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-pill: 100px;
+
+            --shadow-sm: 0 2px 6px rgba(30, 60, 80, .05);
+            --shadow-md: 0 4px 12px rgba(30, 60, 80, .08);
+            --shadow-lg: 0 8px 24px rgba(30, 60, 80, .11);
+            --shadow-hover: 0 12px 28px rgba(30, 60, 80, .14);
+
+            --transition: .25s ease-in-out;
+        }
+
+        /* =========================================
+           2. GLOBAL STYLES
+        ========================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--body-bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: -.4px;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        .text-muted-custom {
+            color: var(--text-secondary) !important;
+        }
+
+        .text-primary-custom {
+            color: var(--primary) !important;
+        }
+
+        /* =========================================
+           3. LAYOUT
+        ========================================= */
+
+        .app-sidebar {
+            width: 245px;
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 26px 18px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .main-content {
+            margin-left: 245px;
+            padding: 30px 34px;
+            max-width: 1700px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text);
+            margin: 0 8px 38px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: var(--primary);
+            color: white;
+            border-radius: 12px;
+            font-size: 19px;
+            box-shadow: 0 5px 12px rgba(13, 148, 136, .22);
+        }
+
+        .sidebar-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            padding: 0 12px;
+            margin: 24px 0 10px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            border-radius: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 5px;
+            transition: var(--transition);
+        }
+
+        .sidebar-link i {
+            font-size: 17px;
+        }
+
+        .sidebar-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+            transform: translateX(2px);
+        }
+
+        .sidebar-link.active {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 22px;
+            left: 18px;
+            right: 18px;
+        }
+
+        .practice-profile {
+            padding: 13px;
+            background: var(--body-bg);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        /* =========================================
+           4. HEADER
+        ========================================= */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            display: grid;
+            place-items: center;
+            transition: var(--transition);
+        }
+
+        .icon-button:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* =========================================
+           5. BUTTONS
+        ========================================= */
+
+        .btn {
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 17px;
+            transition: var(--transition);
+        }
+
+        .btn-primary-custom {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(13, 148, 136, .18);
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-soft {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid var(--primary-light);
+        }
+
+        .btn-soft:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-neutral {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-neutral:hover {
+            background: var(--body-bg);
+            color: var(--text);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================
+           6. CARDS
+        ========================================= */
+
+        .patient-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .patient-card.hoverable:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .section-heading {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        /* =========================================
+           7. STATISTICS
+        ========================================= */
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .stat-icon.teal {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .stat-icon.blue {
+            color: var(--secondary);
+            background: var(--secondary-light);
+        }
+
+        .stat-icon.green {
+            color: var(--success);
+            background: var(--success-light);
+        }
+
+        .stat-icon.orange {
+            color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .stat-caption {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        /* =========================================
+           8. SEARCH & FILTERS
+        ========================================= */
+
+        .search-box {
+            max-width: 340px;
+            min-width: 220px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border-color: var(--border);
+            padding: 10px 12px;
+            font-size: 12px;
+            color: var(--text);
+            box-shadow: none !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+        }
+
+        .input-group-text {
+            border-color: var(--border);
+            background: #F8FAFB;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        /* =========================================
+           9. PATIENT TABLE
+        ========================================= */
+
+        .table {
+            margin: 0;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .table thead th {
+            background: #FAFCFD;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody td {
+            padding: 13px 12px;
+            font-size: 12px;
+            border-color: #F0F3F5;
+        }
+
+        .table tbody tr:hover {
+            background: #FAFDFC;
+        }
+
+        .patient-avatar {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .avatar-teal {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .avatar-blue {
+            background: var(--secondary-light);
+            color: var(--secondary);
+        }
+
+        .avatar-orange {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .avatar-purple {
+            background: #F3E8FF;
+            color: #9333EA;
+        }
+
+        .avatar-green {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .patient-name {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .patient-meta {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .patient-id {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================
+           10. STATUS
+        ========================================= */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: var(--radius-pill);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status-active {
+            color: var(--success);
+            background: var(--success-light);
+        }
+
+        .status-inactive {
+            color: var(--text-secondary);
+            background: #F1F5F9;
+        }
+
+        .status-new {
+            color: var(--info);
+            background: var(--info-light);
+        }
+
+        .status-attention {
+            color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        /* =========================================
+           11. ACTION BUTTONS
+        ========================================= */
+
+        .table-action {
+            width: 32px;
+            height: 32px;
+            border: 0;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 9px;
+            display: inline-grid;
+            place-items: center;
+            transition: var(--transition);
+        }
+
+        .table-action:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        /* =========================================
+           12. DETAIL MODAL
+        ========================================= */
+
+        .modal-content {
+            border: 0;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 22px 24px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+        }
+
+        .modal-footer {
+            padding: 15px 24px 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        .patient-detail-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .detail-label {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .detail-box {
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            height: 100%;
+        }
+
+        .detail-section {
+            padding-bottom: 19px;
+            margin-bottom: 19px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-section:last-child {
+            border-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        /* =========================================
+           13. EMPTY STATE
+        ========================================= */
+
+        .empty-state {
+            padding: 45px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 36px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        /* =========================================
+           14. MODAL TABS
+        ========================================= */
+
+        .detail-tabs {
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .detail-tab {
+            background: transparent;
+            border: 0;
+            padding: 11px 3px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+        }
+
+        .detail-tab.active {
+            color: var(--primary-dark);
+            border-color: var(--primary);
+        }
+
+        .detail-tab-content {
+            display: none;
+            padding-top: 20px;
+        }
+
+        .detail-tab-content.active {
+            display: block;
+        }
+
+        /* =========================================
+           15. TOAST
+        ========================================= */
+
+        .toast {
+            border: 0;
+            border-radius: 13px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* =========================================
+           16. RESPONSIVE
+        ========================================= */
+
+        @media(max-width: 1100px) {
+            .app-sidebar {
+                width: 205px;
+            }
+
+            .main-content {
+                margin-left: 205px;
+                padding: 25px 22px;
+            }
+        }
+
+        @media(max-width: 768px) {
+            .app-sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+                padding: 13px 15px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                margin: 0 0 12px;
+            }
+
+            .sidebar-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar-navigation {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .sidebar-link {
+                flex-shrink: 0;
+                padding: 9px 12px;
+                font-size: 11px;
+                margin: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 23px 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .search-box {
+                max-width: none;
+                width: 100%;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .topbar-actions .btn {
+                padding: 9px 12px;
+                font-size: 11px;
+            }
+
+            .patient-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-wrapper">
+
+        <!-- =========================================
+         SIDEBAR
+    ========================================= -->
+
+        <aside class="app-sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <span>MedPractice</span>
+            </div>
+
+            <div class="sidebar-label">Workspace</div>
+
+            <nav class="sidebar-navigation">
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-grid"></i>
+                    Dashboard
+                </a>
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-calendar3"></i>
+                    Appointments
+                </a>
+
+                <a class="sidebar-link active" href="#">
+                    <i class="bi bi-people"></i>
+                    Patients
+                </a>
+
+            </nav>
+
+            <div class="sidebar-label">Practice</div>
+
+            <nav class="sidebar-navigation">
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-receipt"></i>
+                    Billing
+                </a>
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-file-earmark-medical"></i>
+                    Medical records
+                </a>
+
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-bar-chart-line"></i>
+                    Reports
+                </a>
+
+            </nav>
+
+            <div class="sidebar-label">Configuration</div>
+
+            <nav class="sidebar-navigation">
+                <a class="sidebar-link" href="#">
+                    <i class="bi bi-gear"></i>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="practice-profile">
+                    <div class="profile-avatar">DR</div>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="fw-bold text-truncate" style="font-size:12px;">
+                            Dr. Demo
+                        </div>
+                        <div class="text-muted-custom" style="font-size:10px;">
+                            Medical practice
+                        </div>
+                    </div>
+                    <i class="bi bi-three-dots text-muted-custom"></i>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =========================================
+         MAIN CONTENT
+    ========================================= -->
+
+        <main class="main-content">
+
+            <!-- HEADER -->
+
+            <header class="topbar">
+
+                <div>
+                    <div class="text-muted-custom small mb-1">
+                        Workspace / Patients
+                    </div>
+
+                    <h1 class="page-title">Patients</h1>
+
+                    <p class="text-muted-custom mb-0" style="font-size:12px;">
+                        Manage your patient directory and their information.
+                    </p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button class="icon-button" title="Notifications">
+                        <i class="bi bi-bell"></i>
+                    </button>
+
+                    <button class="btn btn-primary-custom" id="openCreatePatient">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add patient
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- =========================================
+             STATISTICS
+        ========================================= -->
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-6 col-xl-3">
+                    <div class="patient-card hoverable">
+                        <div class="stat-top">
+                            <div class="stat-icon teal">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalPatients">1,248</div>
+                        <div class="stat-label">Total patients</div>
+                        <div class="stat-caption">All registered patients</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="patient-card hoverable">
+                        <div class="stat-top">
+                            <div class="stat-icon green">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="activePatients">1,102</div>
+                        <div class="stat-label">Active patients</div>
+                        <div class="stat-caption">Patients with ongoing activity</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="patient-card hoverable">
+                        <div class="stat-top">
+                            <div class="stat-icon blue">
+                                <i class="bi bi-person-plus"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="newPatients">32</div>
+                        <div class="stat-label">New patients</div>
+                        <div class="stat-caption">Registered this month</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="patient-card hoverable">
+                        <div class="stat-top">
+                            <div class="stat-icon orange">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">18</div>
+                        <div class="stat-label">Appointments today</div>
+                        <div class="stat-caption">Scheduled patient visits</div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+             PATIENT DIRECTORY
+        ========================================= -->
+
+            <div class="patient-card">
+
+                <div class="section-header">
+
+                    <div>
+                        <h5 class="section-heading">Patient directory</h5>
+                        <p class="section-description">
+                            Search, filter and manage registered patients.
+                        </p>
+                    </div>
+
+                    <button class="btn btn-neutral btn-sm" onclick="exportPatients()">
+                        <i class="bi bi-download me-1"></i>
+                        Export
+                    </button>
+
+                </div>
+
+
+                <!-- SEARCH AND FILTERS -->
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+
+                    <div class="input-group search-box">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="search" id="patientSearch" class="form-control"
+                            placeholder="Search name, ID or phone...">
+
+                    </div>
+
+
+                    <select class="form-select" id="statusFilter" style="width:145px;">
+                        <option value="">All statuses</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="new">New</option>
+                    </select>
+
+
+                    <select class="form-select" id="genderFilter" style="width:145px;">
+                        <option value="">All genders</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="other">Other / not specified</option>
+                    </select>
+
+
+                    <button class="btn btn-neutral" id="resetFilters">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Reset
+                    </button>
+
+                </div>
+
+
+                <!-- RESULTS SUMMARY -->
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+
+                    <div class="text-muted-custom" style="font-size:11px;">
+                        Showing <strong id="visibleCount">6</strong> patients
+                    </div>
+
+                    <select class="form-select" id="sortPatients" style="width:155px;">
+                        <option value="name">Sort by name</option>
+                        <option value="recent">Recently added</option>
+                        <option value="oldest">Oldest added</option>
+                    </select>
+
+                </div>
+
+
+                <!-- TABLE -->
+
+                <div class="table-responsive">
+
+                    <table class="table" id="patientsTable">
+
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Contact</th>
+                                <th>Age</th>
+                                <th>Last visit</th>
+                                <th>Next appointment</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="patientsTableBody">
+
+                            <!-- DEMO PATIENT 1 -->
+
+                            <tr data-id="PAT-1001" data-name="Amine Benali" data-phone="0612345678"
+                                data-email="amine@example.test" data-age="34" data-gender="male" data-status="active"
+                                data-created="2026-11-10" data-last="2026-11-19" data-next="2026-11-25"
+                                data-city="Rabat">
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar avatar-teal">AB</div>
+                                        <div>
+                                            <div class="patient-name">Amine Benali</div>
+                                            <div class="patient-meta">PAT-1001</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div>06 12 34 56 78</div>
+                                    <div class="patient-meta">amine@example.test</div>
+                                </td>
+
+                                <td>34 years</td>
+                                <td>19 Nov 2026</td>
+                                <td>25 Nov 2026</td>
+                                <td><span class="status status-active">Active</span></td>
+
+                                <td>
+                                    <button class="table-action view-patient" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="table-action edit-patient" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="table-action archive-patient" title="Archive">
+                                        <i class="bi bi-archive"></i>
+                                    </button>
+                                </td>
+
+                            </tr>
+
+
+                            <!-- DEMO PATIENT 2 -->
+
+                            <tr data-id="PAT-1002" data-name="Sara Mansouri" data-phone="0622334455"
+                                data-email="sara@example.test" data-age="28" data-gender="female" data-status="active"
+                                data-created="2026-11-08" data-last="2026-11-18" data-next="2026-11-22"
+                                data-city="Salé">
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar avatar-blue">SM</div>
+                                        <div>
+                                            <div class="patient-name">Sara Mansouri</div>
+                                            <div class="patient-meta">PAT-1002</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div>06 22 33 44 55</div>
+                                    <div class="patient-meta">sara@example.test</div>
+                                </td>
+
+                                <td>28 years</td>
+                                <td>18 Nov 2026</td>
+                                <td>22 Nov 2026</td>
+                                <td><span class="status status-active">Active</span></td>
+
+                                <td>
+                                    <button class="table-action view-patient"><i class="bi bi-eye"></i></button>
+                                    <button class="table-action edit-patient"><i class="bi bi-pencil"></i></button>
+                                    <button class="table-action archive-patient"><i class="bi bi-archive"></i></button>
+                                </td>
+
+                            </tr>
+
+
+                            <!-- DEMO PATIENT 3 -->
+
+                            <tr data-id="PAT-1003" data-name="Youssef Amrani" data-phone="0655667788"
+                                data-email="youssef@example.test" data-age="45" data-gender="male"
+                                data-status="inactive" data-created="2026-08-12" data-last="2026-08-12" data-next=""
+                                data-city="Kénitra">
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar avatar-orange">YA</div>
+                                        <div>
+                                            <div class="patient-name">Youssef Amrani</div>
+                                            <div class="patient-meta">PAT-1003</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div>06 55 66 77 88</div>
+                                    <div class="patient-meta">youssef@example.test</div>
+                                </td>
+
+                                <td>45 years</td>
+                                <td>12 Aug 2026</td>
+                                <td>—</td>
+                                <td><span class="status status-inactive">Inactive</span></td>
+
+                                <td>
+                                    <button class="table-action view-patient"><i class="bi bi-eye"></i></button>
+                                    <button class="table-action edit-patient"><i class="bi bi-pencil"></i></button>
+                                    <button class="table-action archive-patient"><i class="bi bi-archive"></i></button>
+                                </td>
+
+                            </tr>
+
+
+                            <!-- DEMO PATIENT 4 -->
+
+                            <tr data-id="PAT-1004" data-name="Nadia Rahmani" data-phone="0677889900"
+                                data-email="nadia@example.test" data-age="39" data-gender="female" data-status="active"
+                                data-created="2026-10-15" data-last="2026-11-15" data-next="2026-11-28"
+                                data-city="Rabat">
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar avatar-purple">NR</div>
+                                        <div>
+                                            <div class="patient-name">Nadia Rahmani</div>
+                                            <div class="patient-meta">PAT-1004</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div>06 77 88 99 00</div>
+                                    <div class="patient-meta">nadia@example.test</div>
+                                </td>
+
+                                <td>39 years</td>
+                                <td>15 Nov 2026</td>
+                                <td>28 Nov 2026</td>
+                                <td><span class="status status-active">Active</span></td>
+
+                                <td>
+                                    <button class="table-action view-patient"><i class="bi bi-eye"></i></button>
+                                    <button class="table-action edit-patient"><i class="bi bi-pencil"></i></button>
+                                    <button class="table-action archive-patient"><i class="bi bi-archive"></i></button>
+                                </td>
+
+                            </tr>
+
+
+                            <!-- DEMO PATIENT 5 -->
+
+                            <tr data-id="PAT-1005" data-name="Karim Tazi" data-phone="0600112233"
+                                data-email="karim@example.test" data-age="52" data-gender="male" data-status="new"
+                                data-created="2026-11-19" data-last="" data-next="2026-11-21" data-city="Salé">
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar avatar-green">KT</div>
+                                        <div>
+                                            <div class="patient-name">Karim Tazi</div>
+                                            <div class="patient-meta">PAT-1005</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div>06 00 11 22 33</div>
+                                    <div class="patient-meta">karim@example.test</div>
+                                </td>
+
+                                <td>52 years</td>
+                                <td>—</td>
+                                <td>21 Nov 2026</td>
+                                <td><span class="status status-new">New patient</span></td>
+
+                                <td>
+                                    <button class="table-action view-patient"><i class="bi bi-eye"></i></button>
+                                    <button class="table-action edit-patient"><i class="bi bi-pencil"></i></button>
+                                    <button class="table-action archive-patient"><i class="bi bi-archive"></i></button>
+                                </td>
+
+                            </tr>
+
+
+                            <!-- DEMO PATIENT 6 -->
+
+                            <tr data-id="PAT-1006" data-name="Salma Idrissi" data-phone="0644556677"
+                                data-email="salma@example.test" data-age="31" data-gender="female" data-status="active"
+                                data-created="2026-09-01" data-last="2026-11-17" data-next="" data-city="Rabat">
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="patient-avatar avatar-blue">SI</div>
+                                        <div>
+                                            <div class="patient-name">Salma Idrissi</div>
+                                            <div class="patient-meta">PAT-1006</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div>06 44 55 66 77</div>
+                                    <div class="patient-meta">salma@example.test</div>
+                                </td>
+
+                                <td>31 years</td>
+                                <td>17 Nov 2026</td>
+                                <td>—</td>
+                                <td><span class="status status-active">Active</span></td>
+
+                                <td>
+                                    <button class="table-action view-patient"><i class="bi bi-eye"></i></button>
+                                    <button class="table-action edit-patient"><i class="bi bi-pencil"></i></button>
+                                    <button class="table-action archive-patient"><i class="bi bi-archive"></i></button>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <div class="empty-state d-none" id="emptyPatients">
+                        <i class="bi bi-people"></i>
+                        <h6 class="fw-bold">No patients found</h6>
+                        <p class="small mb-0">Try changing your search or filters.</p>
+                    </div>
+
+                </div>
+
+
+                <!-- PAGINATION -->
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+
+                    <div class="text-muted-custom" style="font-size:11px;">
+                        Showing 1–6 of 1,248 patients
+                    </div>
+
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#">Previous</a>
+                            </li>
+
+                            <li class="page-item active">
+                                <a class="page-link" href="#">1</a>
+                            </li>
+
+                            <li class="page-item">
+                                <a class="page-link" href="#">2</a>
+                            </li>
+
+                            <li class="page-item">
+                                <a class="page-link" href="#">3</a>
+                            </li>
+
+                            <li class="page-item">
+                                <a class="page-link" href="#">Next</a>
+                            </li>
+
+                        </ul>
+                    </nav>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- =========================================
+     CREATE / EDIT PATIENT MODAL
+========================================= -->
+
+    <div class="modal fade" id="patientModal" tabindex="-1">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title fw-bold" id="patientModalTitle">
+                            Add new patient
+                        </h5>
+
+                        <p class="section-description mb-0">
+                            Enter the patient's basic information.
+                        </p>
+                    </div>
+
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+
+                </div>
+
+
+                <form id="patientForm">
+
+                    <div class="modal-body">
+
+                        <input type="hidden" id="editingPatientId">
+
+                        <!-- BASIC INFORMATION -->
+
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-person text-primary-custom me-2"></i>
+                                Personal information
+                            </h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">First name *</label>
+
+                                    <input type="text" class="form-control" id="firstName" required
+                                        placeholder="First name">
+
+                                </div>
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Last name *</label>
+
+                                    <input type="text" class="form-control" id="lastName" required
+                                        placeholder="Last name">
+
+                                </div>
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Date of birth</label>
+
+                                    <input type="date" class="form-control" id="dateOfBirth">
+
+                                </div>
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Gender</label>
+
+                                    <select class="form-select" id="patientGender">
+                                        <option value="">Not specified</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other / prefer not to say</option>
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CONTACT -->
+
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-telephone text-primary-custom me-2"></i>
+                                Contact information
+                            </h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Phone number *</label>
+
+                                    <input type="tel" class="form-control" id="patientPhone" required
+                                        placeholder="+212 6XX XX XX XX">
+
+                                </div>
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Email address</label>
+
+                                    <input type="email" class="form-control" id="patientEmail"
+                                        placeholder="patient@example.com">
+
+                                </div>
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">City</label>
+
+                                    <input type="text" class="form-control" id="patientCity" placeholder="City">
+
+                                </div>
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Preferred contact method</label>
+
+                                    <select class="form-select" id="contactMethod">
+                                        <option value="phone">Phone</option>
+                                        <option value="sms">SMS</option>
+                                        <option value="email">Email</option>
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ADMINISTRATIVE -->
+
+                        <div class="mb-3">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-clipboard-check text-primary-custom me-2"></i>
+                                Administrative information
+                            </h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Patient source</label>
+
+                                    <select class="form-select" id="patientSource">
+                                        <option value="">Not specified</option>
+                                        <option>Referral</option>
+                                        <option>Online search</option>
+                                        <option>Social media</option>
+                                        <option>Existing patient</option>
+                                        <option>Other</option>
+                                    </select>
+
+                                </div>
+
+                                <div class="col-12 col-md-6">
+
+                                    <label class="form-label">Insurance provider (optional)</label>
+
+                                    <input type="text" class="form-control" id="patientInsurance"
+                                        placeholder="Insurance organization">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="p-3 rounded-3" style="background:var(--primary-soft);">
+
+                            <div class="d-flex gap-2">
+
+                                <i class="bi bi-shield-check text-primary-custom fs-5"></i>
+
+                                <div>
+                                    <div class="fw-bold" style="font-size:11px;">
+                                        Patient privacy
+                                    </div>
+
+                                    <div class="text-muted-custom" style="font-size:10px;">
+                                        Only collect information needed for the practice. Detailed medical history
+                                        belongs in the patient's protected medical record, not this registration form.
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-neutral" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="bi bi-check2 me-1"></i>
+                            Save patient
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     PATIENT QUICK VIEW MODAL
+========================================= -->
+
+    <div class="modal fade" id="patientDetailsModal" tabindex="-1">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="patient-detail-avatar" id="detailAvatar">
+                            AB
+                        </div>
+
+                        <div>
+                            <h5 class="modal-title fw-bold mb-1" id="detailName">
+                                Amine Benali
+                            </h5>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-muted-custom" id="detailId" style="font-size:10px;">
+                                    PAT-1001
+                                </span>
+
+                                <span class="status status-active" id="detailStatus">
+                                    Active
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    <!-- QUICK ACTIONS -->
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+
+                        <button class="btn btn-soft btn-sm" id="detailEditButton">
+                            <i class="bi bi-pencil me-1"></i>
+                            Edit patient
+                        </button>
+
+                        <button class="btn btn-neutral btn-sm">
+                            <i class="bi bi-calendar-plus me-1"></i>
+                            New appointment
+                        </button>
+
+                        <button class="btn btn-neutral btn-sm">
+                            <i class="bi bi-receipt me-1"></i>
+                            Create invoice
+                        </button>
+
+                    </div>
+
+
+                    <!-- DETAIL TABS -->
+
+                    <div class="detail-tabs">
+
+                        <button class="detail-tab active" data-detail-tab="overview">
+                            Overview
+                        </button>
+
+                        <button class="detail-tab" data-detail-tab="appointments">
+                            Appointments
+                        </button>
+
+                        <button class="detail-tab" data-detail-tab="billing">
+                            Billing
+                        </button>
+
+                    </div>
+
+
+                    <!-- OVERVIEW -->
+
+                    <div class="detail-tab-content active" id="detail-overview">
+
+                        <div class="detail-section">
+
+                            <h6 class="fw-bold mb-3">Personal information</h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-6 col-md-3">
+                                    <div class="detail-box">
+                                        <div class="detail-label">Age</div>
+                                        <div class="detail-value" id="detailAge">34 years</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-md-3">
+                                    <div class="detail-box">
+                                        <div class="detail-label">Gender</div>
+                                        <div class="detail-value" id="detailGender">Male</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-md-3">
+                                    <div class="detail-box">
+                                        <div class="detail-label">City</div>
+                                        <div class="detail-value" id="detailCity">Rabat</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-md-3">
+                                    <div class="detail-box">
+                                        <div class="detail-label">Registered</div>
+                                        <div class="detail-value" id="detailCreated">10 Nov 2026</div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="detail-section">
+
+                            <h6 class="fw-bold mb-3">Contact information</h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-12 col-md-6">
+                                    <div class="detail-label">Phone number</div>
+                                    <div class="detail-value" id="detailPhone">06 12 34 56 78</div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="detail-label">Email address</div>
+                                    <div class="detail-value" id="detailEmail">amine@example.test</div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="detail-section">
+
+                            <h6 class="fw-bold mb-3">Visit summary</h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-6">
+                                    <div class="detail-box">
+                                        <div class="detail-label">Last visit</div>
+                                        <div class="detail-value" id="detailLastVisit">19 Nov 2026</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="detail-box">
+                                        <div class="detail-label">Next appointment</div>
+                                        <div class="detail-value" id="detailNextVisit">25 Nov 2026</div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="detail-section">
+
+                            <h6 class="fw-bold mb-3">Administrative information</h6>
+
+                            <div class="row g-3">
+
+                                <div class="col-12 col-md-6">
+                                    <div class="detail-label">Preferred contact</div>
+                                    <div class="detail-value">Phone</div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="detail-label">Insurance</div>
+                                    <div class="detail-value">Not specified</div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- APPOINTMENTS -->
+
+                    <div class="detail-tab-content" id="detail-appointments">
+
+                        <h6 class="fw-bold mb-3">Appointment history</h6>
+
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-2"
+                            style="background:var(--primary-soft);">
+
+                            <div>
+                                <div class="fw-bold" style="font-size:12px;">Consultation</div>
+                                <div class="text-muted-custom" style="font-size:10px;">19 Nov 2026 · 10:00</div>
+                            </div>
+
+                            <span class="status status-active">Completed</span>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-2"
+                            style="background:#FAFCFD;">
+
+                            <div>
+                                <div class="fw-bold" style="font-size:12px;">Follow-up</div>
+                                <div class="text-muted-custom" style="font-size:10px;">25 Nov 2026 · 11:30</div>
+                            </div>
+
+                            <span class="status status-info" style="background:var(--info-light);color:var(--info);">
+                                Upcoming
+                            </span>
+
+                        </div>
+
+                        <button class="btn btn-soft btn-sm mt-2">
+                            <i class="bi bi-calendar-plus me-1"></i>
+                            Schedule appointment
+                        </button>
+
+                    </div>
+
+
+                    <!-- BILLING -->
+
+                    <div class="detail-tab-content" id="detail-billing">
+
+                        <h6 class="fw-bold mb-3">Billing summary</h6>
+
+                        <div class="row g-3 mb-3">
+
+                            <div class="col-4">
+                                <div class="detail-box">
+                                    <div class="detail-label">Invoiced</div>
+                                    <div class="detail-value">1,200 MAD</div>
+                                </div>
+                            </div>
+
+                            <div class="col-4">
+                                <div class="detail-box">
+                                    <div class="detail-label">Paid</div>
+                                    <div class="detail-value text-success">900 MAD</div>
+                                </div>
+                            </div>
+
+                            <div class="col-4">
+                                <div class="detail-box">
+                                    <div class="detail-label">Balance</div>
+                                    <div class="detail-value text-warning">300 MAD</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="text-muted-custom" style="font-size:11px;">
+                            Billing information is a demonstration. Connect this section to the actual invoice and
+                            payment records.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-neutral" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     ARCHIVE CONFIRMATION MODAL
+========================================= -->
+
+    <div class="modal fade" id="archiveModal" tabindex="-1">
+
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-body text-center p-4">
+
+                    <div class="stat-icon orange mx-auto mb-3">
+                        <i class="bi bi-archive"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Archive patient?</h5>
+
+                    <p class="text-muted-custom" style="font-size:12px;">
+                        The patient will no longer appear in the active directory. Their historical records should
+                        remain preserved.
+                    </p>
+
+                    <div class="d-flex gap-2 mt-4">
+
+                        <button class="btn btn-neutral flex-grow-1" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button class="btn btn-primary-custom flex-grow-1" id="confirmArchive">
+                            Archive
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOAST -->
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+
+        <div class="toast" id="patientToast">
+
+            <div class="toast-body d-flex align-items-center gap-2">
+
+                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+
+                <span id="toastMessage">Operation completed.</span>
+
+                <button class="btn-close ms-auto" data-bs-dismiss="toast"></button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+     JAVASCRIPT
+========================================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        /* =========================================
+           HELPERS
+        ========================================= */
+
+        const patientModalElement = document.getElementById('patientModal');
+
+        const patientModal = bootstrap.Modal.getOrCreateInstance(patientModalElement);
+
+        const detailsModal = bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('patientDetailsModal')
+        );
+
+        const archiveModal = bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('archiveModal')
+        );
+
+        let selectedPatientRow = null;
+
+        let nextPatientNumber = 1007;
+
+
+        function showToast(message) {
+
+            document.getElementById('toastMessage').textContent = message;
+
+            bootstrap.Toast.getOrCreateInstance(
+                document.getElementById('patientToast')
+            ).show();
+
+        }
+
+
+        function formatDate(date) {
+
+            if (!date) return '—';
+
+            const parsed = new Date(date + 'T12:00:00');
+
+            return parsed.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+
+        }
+
+
+        function getInitials(name) {
+
+            return name.trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part[0])
+                .join('')
+                .toUpperCase();
+
+        }
+
+
+        function calculateAge(dateOfBirth) {
+
+            if (!dateOfBirth) return '';
+
+            const birth = new Date(dateOfBirth + 'T12:00:00');
+
+            const today = new Date();
+
+            let age = today.getFullYear() - birth.getFullYear();
+
+            const monthDifference = today.getMonth() - birth.getMonth();
+
+            if (
+                monthDifference < 0 ||
+                (monthDifference === 0 && today.getDate() < birth.getDate())
+            ) {
+                age--;
+            }
+
+            return age >= 0 ? age : '';
+
+        }
+
+
+        function getStatusBadge(status) {
+
+            const labels = {
+                active: 'Active',
+                inactive: 'Inactive',
+                new: 'New patient'
+            };
+
+            const classes = {
+                active: 'status-active',
+                inactive: 'status-inactive',
+                new: 'status-new'
+            };
+
+            return `
+            <span class="status ${classes[status] || 'status-inactive'}">
+                ${labels[status] || 'Inactive'}
+            </span>
+        `;
+
+        }
+
+
+        function getRows() {
+
+            return Array.from(
+                document.querySelectorAll('#patientsTableBody tr')
+            );
+
+        }
+
+
+        /* =========================================
+           CREATE PATIENT
+        ========================================= */
+
+        document.getElementById('openCreatePatient').addEventListener('click', function () {
+
+            openCreatePatient();
+
+        });
+
+
+        function openCreatePatient() {
+
+            document.getElementById('patientForm').reset();
+
+            document.getElementById('editingPatientId').value = '';
+
+            document.getElementById('patientModalTitle').textContent = 'Add new patient';
+
+            patientModal.show();
+
+        }
+
+
+        /* =========================================
+           SAVE PATIENT
+        ========================================= */
+
+        document.getElementById('patientForm').addEventListener('submit', function (event) {
+
+            event.preventDefault();
+
+            const editingId = document.getElementById('editingPatientId').value;
+
+            const firstName = document.getElementById('firstName').value.trim();
+
+            const lastName = document.getElementById('lastName').value.trim();
+
+            const name = firstName + ' ' + lastName;
+
+            const phone = document.getElementById('patientPhone').value.trim();
+
+            const email = document.getElementById('patientEmail').value.trim();
+
+            const dob = document.getElementById('dateOfBirth').value;
+
+            const gender = document.getElementById('patientGender').value || 'other';
+
+            const city = document.getElementById('patientCity').value.trim();
+
+            const age = calculateAge(dob);
+
+            if (editingId) {
+
+                const row = getRows().find(item => item.dataset.id === editingId);
+
+                if (row) {
+
+                    row.dataset.name = name;
+                    row.dataset.phone = phone;
+                    row.dataset.email = email;
+                    row.dataset.age = age;
+                    row.dataset.gender = gender;
+                    row.dataset.city = city;
+
+                    row.querySelector('.patient-name').textContent = name;
+
+                    row.querySelector('.patient-meta').textContent = editingId;
+
+                    const contact = row.children[1];
+
+                    contact.children[0].textContent = phone;
+                    contact.children[1].textContent = email || 'No email';
+
+                    row.children[2].textContent = age ? age + ' years' : '—';
+
+                }
+
+                showToast('Patient information updated.');
+
+            } else {
+
+                const id = 'PAT-' + nextPatientNumber++;
+
+                const row = document.createElement('tr');
+
+                row.dataset.id = id;
+                row.dataset.name = name;
+                row.dataset.phone = phone;
+                row.dataset.email = email;
+                row.dataset.age = age;
+                row.dataset.gender = gender;
+                row.dataset.status = 'new';
+                row.dataset.created = new Date().toISOString().split('T')[0];
+                row.dataset.last = '';
+                row.dataset.next = '';
+                row.dataset.city = city;
+
+                const cells = document.createElement('td');
+
+                cells.innerHTML = `
+                <div class="d-flex align-items-center gap-2">
+                    <div class="patient-avatar avatar-teal">
+                        ${getInitials(name)}
+                    </div>
+                    <div>
+                        <div class="patient-name"></div>
+                        <div class="patient-meta"></div>
+                    </div>
+                </div>
+            `;
+
+                cells.querySelector('.patient-name').textContent = name;
+                cells.querySelector('.patient-meta').textContent = id;
+
+                row.appendChild(cells);
+
+                const contactCell = document.createElement('td');
+
+                const phoneText = document.createElement('div');
+                phoneText.textContent = phone;
+
+                const emailText = document.createElement('div');
+                emailText.className = 'patient-meta';
+                emailText.textContent = email || 'No email';
+
+                contactCell.append(phoneText, emailText);
+
+                row.appendChild(contactCell);
+
+                const ageCell = document.createElement('td');
+                ageCell.textContent = age ? age + ' years' : '—';
+                row.appendChild(ageCell);
+
+                const lastVisitCell = document.createElement('td');
+                lastVisitCell.textContent = '—';
+                row.appendChild(lastVisitCell);
+
+                const nextVisitCell = document.createElement('td');
+                nextVisitCell.textContent = '—';
+                row.appendChild(nextVisitCell);
+
+                const statusCell = document.createElement('td');
+                statusCell.innerHTML = getStatusBadge('new');
+                row.appendChild(statusCell);
+
+                const actionsCell = document.createElement('td');
+
+                actionsCell.innerHTML = `
+                <button class="table-action view-patient" title="View">
+                    <i class="bi bi-eye"></i>
+                </button>
+                <button class="table-action edit-patient" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="table-action archive-patient" title="Archive">
+                    <i class="bi bi-archive"></i>
+                </button>
+            `;
+
+                row.appendChild(actionsCell);
+
+                document.getElementById('patientsTableBody').prepend(row);
+
+                showToast('New patient added: ' + id);
+
+            }
+
+            patientModal.hide();
+
+            this.reset();
+
+            updateStatistics();
+
+            filterPatients();
+
+        });
+
+
+        /* =========================================
+           EDIT PATIENT
+        ========================================= */
+
+        function editPatient(row) {
+
+            document.getElementById('patientForm').reset();
+
+            document.getElementById('editingPatientId').value = row.dataset.id;
+
+            const nameParts = row.dataset.name.split(' ');
+
+            document.getElementById('firstName').value = nameParts.shift() || '';
+
+            document.getElementById('lastName').value = nameParts.join(' ');
+
+            document.getElementById('patientPhone').value = row.dataset.phone || '';
+
+            document.getElementById('patientEmail').value = row.dataset.email || '';
+
+            document.getElementById('patientGender').value = row.dataset.gender || '';
+
+            document.getElementById('patientCity').value = row.dataset.city || '';
+
+            document.getElementById('patientModalTitle').textContent = 'Edit patient';
+
+            patientModal.show();
+
+        }
+
+
+        /* =========================================
+           VIEW PATIENT
+        ========================================= */
+
+        function viewPatient(row) {
+
+            selectedPatientRow = row;
+
+            const data = row.dataset;
+
+            document.getElementById('detailName').textContent = data.name;
+
+            document.getElementById('detailId').textContent = data.id;
+
+            document.getElementById('detailAvatar').textContent = getInitials(data.name);
+
+            document.getElementById('detailStatus').className =
+                'status ' + ({
+                    active: 'status-active',
+                    inactive: 'status-inactive',
+                    new: 'status-new'
+                }[data.status] || 'status-inactive');
+
+            document.getElementById('detailStatus').textContent =
+                ({
+                    active: 'Active',
+                    inactive: 'Inactive',
+                    new: 'New patient'
+                }[data.status] || 'Inactive');
+
+            document.getElementById('detailAge').textContent =
+                data.age ? data.age + ' years' : '—';
+
+            document.getElementById('detailGender').textContent =
+                data.gender === 'male' ? 'Male' :
+                    data.gender === 'female' ? 'Female' : 'Not specified';
+
+            document.getElementById('detailCity').textContent = data.city || '—';
+
+            document.getElementById('detailCreated').textContent =
+                formatDate(data.created);
+
+            document.getElementById('detailPhone').textContent = data.phone || '—';
+
+            document.getElementById('detailEmail').textContent = data.email || '—';
+
+            document.getElementById('detailLastVisit').textContent =
+                formatDate(data.last);
+
+            document.getElementById('detailNextVisit').textContent =
+                formatDate(data.next);
+
+            document.querySelectorAll('.detail-tab').forEach(tab => {
+                tab.classList.toggle(
+                    'active',
+                    tab.dataset.detailTab === 'overview'
+                );
+            });
+
+            document.querySelectorAll('.detail-tab-content').forEach(content => {
+                content.classList.toggle(
+                    'active',
+                    content.id === 'detail-overview'
+                );
+            });
+
+            detailsModal.show();
+
+        }
+
+
+        document.getElementById('detailEditButton').addEventListener('click', function () {
+
+            if (!selectedPatientRow) return;
+
+            detailsModal.hide();
+
+            editPatient(selectedPatientRow);
+
+        });
+
+
+        /* =========================================
+           EVENT DELEGATION
+        ========================================= */
+
+        document.getElementById('patientsTableBody').addEventListener('click', function (event) {
+
+            const row = event.target.closest('tr');
+
+            if (!row) return;
+
+            if (event.target.closest('.view-patient')) {
+
+                viewPatient(row);
+
+            }
+
+            if (event.target.closest('.edit-patient')) {
+
+                editPatient(row);
+
+            }
+
+            if (event.target.closest('.archive-patient')) {
+
+                selectedPatientRow = row;
+
+                archiveModal.show();
+
+            }
+
+        });
+
+
+        /* =========================================
+           ARCHIVE PATIENT
+        ========================================= */
+
+        document.getElementById('confirmArchive').addEventListener('click', function () {
+
+            if (!selectedPatientRow) return;
+
+            selectedPatientRow.dataset.status = 'inactive';
+
+            const statusCell = selectedPatientRow.children[5];
+
+            statusCell.innerHTML = getStatusBadge('inactive');
+
+            archiveModal.hide();
+
+            selectedPatientRow = null;
+
+            updateStatistics();
+
+            filterPatients();
+
+            showToast('Patient archived. Historical records are preserved.');
+
+        });
+
+
+        /* =========================================
+           DETAIL TABS
+        ========================================= */
+
+        document.querySelectorAll('.detail-tab').forEach(tab => {
+
+            tab.addEventListener('click', function () {
+
+                document.querySelectorAll('.detail-tab').forEach(item => {
+                    item.classList.remove('active');
+                });
+
+                document.querySelectorAll('.detail-tab-content').forEach(item => {
+                    item.classList.remove('active');
+                });
+
+                this.classList.add('active');
+
+                document.getElementById(
+                    'detail-' + this.dataset.detailTab
+                ).classList.add('active');
+
+            });
+
+        });
+
+
+        /* =========================================
+           SEARCH AND FILTERS
+        ========================================= */
+
+        const patientSearch = document.getElementById('patientSearch');
+
+        const statusFilter = document.getElementById('statusFilter');
+
+        const genderFilter = document.getElementById('genderFilter');
+
+        const sortPatients = document.getElementById('sortPatients');
+
+
+        function filterPatients() {
+
+            const search = patientSearch.value.toLowerCase().trim();
+
+            const status = statusFilter.value;
+
+            const gender = genderFilter.value;
+
+            let rows = getRows();
+
+            if (sortPatients.value === 'name') {
+
+                rows.sort((a, b) =>
+                    a.dataset.name.localeCompare(b.dataset.name)
+                );
+
+            } else if (sortPatients.value === 'recent') {
+
+                rows.sort((a, b) =>
+                    b.dataset.created.localeCompare(a.dataset.created)
+                );
+
+            } else if (sortPatients.value === 'oldest') {
+
+                rows.sort((a, b) =>
+                    a.dataset.created.localeCompare(b.dataset.created)
+                );
+
+            }
+
+            const tbody = document.getElementById('patientsTableBody');
+
+            rows.forEach(row => tbody.appendChild(row));
+
+            let visible = 0;
+
+            rows.forEach(row => {
+
+                const matchesSearch = (
+                    row.dataset.name.toLowerCase().includes(search) ||
+                    row.dataset.id.toLowerCase().includes(search) ||
+                    row.dataset.phone.toLowerCase().includes(search)
+                );
+
+                const matchesStatus = !status || row.dataset.status === status;
+
+                const matchesGender = !gender || row.dataset.gender === gender;
+
+                const show = matchesSearch && matchesStatus && matchesGender;
+
+                row.style.display = show ? '' : 'none';
+
+                if (show) visible++;
+
+            });
+
+            document.getElementById('visibleCount').textContent = visible;
+
+            document.getElementById('emptyPatients').classList.toggle(
+                'd-none',
+                visible > 0
+            );
+
+        }
+
+
+        patientSearch.addEventListener('input', filterPatients);
+
+        statusFilter.addEventListener('change', filterPatients);
+
+        genderFilter.addEventListener('change', filterPatients);
+
+        sortPatients.addEventListener('change', filterPatients);
+
+
+        document.getElementById('resetFilters').addEventListener('click', function () {
+
+            patientSearch.value = '';
+
+            statusFilter.value = '';
+
+            genderFilter.value = '';
+
+            sortPatients.value = 'name';
+
+            filterPatients();
+
+        });
+
+
+        /* =========================================
+           STATISTICS
+        ========================================= */
+
+        function updateStatistics() {
+
+            const rows = getRows();
+
+            const active = rows.filter(row =>
+                row.dataset.status === 'active'
+            ).length;
+
+            const total = rows.length;
+
+            document.getElementById('totalPatients').textContent = total;
+
+            document.getElementById('activePatients').textContent = active;
+
+        }
+
+
+        /* =========================================
+           CSV EXPORT
+        ========================================= */
+
+        function exportPatients() {
+
+            const headers = [
+                'Patient ID',
+                'Name',
+                'Phone',
+                'Email',
+                'Age',
+                'Gender',
+                'Status',
+                'City'
+            ];
+
+            const rows = getRows().map(row => [
+
+                row.dataset.id,
+                row.dataset.name,
+                row.dataset.phone,
+                row.dataset.email,
+                row.dataset.age,
+                row.dataset.gender,
+                row.dataset.status,
+                row.dataset.city
+
+            ]);
+
+            const csv = [headers, ...rows].map(row =>
+
+                row.map(value =>
+                    '"' + String(value || '').replace(/"/g, '""') + '"'
+                ).join(',')
+
+            ).join('\n');
+
+            const blob = new Blob(['\uFEFF' + csv], {
+                type: 'text/csv;charset=utf-8;'
+            });
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+
+            link.href = url;
+
+            link.download = 'patients.csv';
+
+            link.click();
+
+            URL.revokeObjectURL(url);
+
+            showToast('Patient directory exported.');
+
+        }
+
+
+        /* =========================================
+           INITIALIZATION
+        ========================================= */
+
+        filterPatients();
+
+    </script>
+
+</body>
+
+</html>
