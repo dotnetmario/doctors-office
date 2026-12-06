@@ -38,7 +38,8 @@
                 <div class="col-12">
                     <label class="form-label">{{ __('auth.email') }}</label>
                     <input type="email" class="form-control @error('email') border border-danger @enderror" name="email"
-                        placeholder="doctor@example.com" autocomplete="email" required value="{{ old('email') ?? 'mario@email.com' }}">
+                        placeholder="doctor@example.com" autocomplete="email" required
+                        value="{{ old('email') ?? 'mario@email.com' }}">
                     @error('email')
                         <span class="text-danger">{{ $message }}</span>
                     @enderror
@@ -52,6 +53,50 @@
                         <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
+
+
+                <div class="col-12">
+                    <div class="mb-3">
+                        <label class="form-label">{{ __('auth.i-am') }}</label>
+                        <select class="form-select" id="registerRole" name="role">
+                            <option value="patient">{{ __('auth.patient') }}</option>
+                            <option value="doctor">{{ __('auth.doctor') }}</option>
+                            <option value="receptionist">{{ __('auth.receptionist') }}</option>
+                            <option value="nurse">{{ __('auth.nurse') }}</option>
+                            {{-- <option value="secretary">{{ __('auth.secretary') }}</option> --}}
+                        </select>
+                    </div>
+                </div>
+                {{-- professional_title license_number --}}
+
+                <div class="col-12 d-none" id="doctorInfo">
+                    <div class="col-12">
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('auth.professional-title') }}</label>
+                            <input type="text"
+                                class="form-control @error('professional_title') border border-danger @enderror"
+                                name="professional_title" placeholder="{{ __('auth.professional-title') }}"
+                                autocomplete="professional-title" value="{{ old('professional_title') ?? 'Cardiologist Specialist' }}">
+                            @error('professional_title')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('auth.license-number') }}</label>
+                            <input type="text"
+                                class="form-control @error('license_number') border border-danger @enderror"
+                                name="license_number" placeholder="{{ __('auth.license-number') }}"
+                                autocomplete="license-number" value="{{ old('license_number') ?? 'AEWRF123' }}">
+                            @error('license_number')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+
 
                 <div class="col-md-6">
                     <label class="form-label">{{ __('auth.password') }}</label>
@@ -81,21 +126,24 @@
                     <span class="text-danger">{{ $message }}</span>
                 @enderror
 
+                <div class="password-strength" id="registerStrength">
+                    <div class="strength-bars">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="strength-label fs-5">{{ __('auth.password-strength') }}:
+                        <strong>
+                            <i class="bi bi-emoji-frown"></i>
+                        </strong>
+                    </div>
+                </div>
+
+
+
             </div>
 
-            <div class="password-strength" id="registerStrength">
-                <div class="strength-bars">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-                <div class="strength-label fs-5">{{ __('auth.password-strength') }}:
-                    <strong>
-                        <i class="bi bi-emoji-frown"></i>
-                    </strong>
-                </div>
-            </div>
 
             <div class="form-check mt-4 mb-4">
                 <input class="form-check-input @error('terms_and_privacy') text-danger @enderror" type="checkbox"

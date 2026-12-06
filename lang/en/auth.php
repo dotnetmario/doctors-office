@@ -63,6 +63,17 @@ return [
     'set-new-password' => 'Set a new password',
     'choose-strong-password' => 'Choose a strong password that you haven\'t used before.',
     'password-hint' => 'Use at least 8 characters, including a mix of letters, numbers and symbols.',
-    'reset-password' => 'Reset password'
+    'reset-password' => 'Reset password',
+    'i-am' => 'I am a...',
+    'patient' => 'Patient',
+    'doctor' => 'Doctor',
+    'secretary' => 'Secretary',
+    'receptionist' => 'Receptionist',
+    'nurse' => 'Nurse',
+    
+    'professional-title' => 'Professional title',
+    'license-number' => 'License number',
+
+    'email-verification-success' => 'Your email address has been successfully verified!'
 
 ];

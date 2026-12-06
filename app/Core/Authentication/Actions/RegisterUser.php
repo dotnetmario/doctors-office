@@ -26,9 +26,12 @@ class RegisterUser implements CreatesNewUsers
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
             'phone' => ['nullable', 'string', 'regex:/^(?:\+212|0)[67](?: ?\d){8}$/', Rule::unique('users', 'phone')],
-            // 'status' => ['required', 'string', Rule::in(['active', 'suspended', 'pending'])],
+            'role' => ['required', 'string', Rule::in(['patient', 'doctor', 'receptionist', 'nurse'])],
             'password' => ['required', 'string', Password::default(), 'confirmed'],
-            'terms_and_privacy' => ['required', 'accepted']
+            'terms_and_privacy' => ['required', 'accepted'],
+            // doctor specofic fields
+            'professional_title' => ['required_if:role,doctor', 'string', 'max:255'],
+            'license_number' => ['required_if:role,doctor', 'string', 'max:255']
         ])->validate();
 
         // normalize the phone number
@@ -41,14 +44,24 @@ class RegisterUser implements CreatesNewUsers
             }
         }
 
-        return User::create([
+        $user = User::create([
             'first_name' => $input['first_name'],
             'last_name' => $input['last_name'],
             'email' => $input['email'],
             'phone' => $phone,
+            'role' => $input['role'] ?? 'patient',
             'status' => $input['status'] ?? 'pending',
             'password' => Hash::make($input['password']),
             'terms_and_privacy' => true
         ]);
+
+        if ($input['role'] === 'doctor') {
+            $doctorProfile = $user->doctorProfile()->create([
+                'professional_title' => $input['professional_title'],
+                'license_number' => $input['license_number']
+            ]);
+        }
+
+        return $user;
     }
 }

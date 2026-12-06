@@ -17,8 +17,8 @@ return new class extends Migration {
 
             $table->string('professional_title'); // Professional title
             $table->string('license_number')->nullable(); // Professional registration number
-            $table->text('biography');
-            $table->smallInteger('years_experience');
+            $table->text('biography')->nullable();
+            $table->smallInteger('years_experience')->nullable();
             $table->enum('verification_status', ['pending', 'verified', 'rejected'])->default('verified');
             $table->timestamp('verified_at')->nullable();
 

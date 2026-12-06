@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->string('last_name');
             $table->string('email')->unique();
             $table->string('phone')->unique()->nullable();
+            $table->enum('role', ['patient', 'doctor', 'receptionist', 'nurse'])->default('patient');
             $table->enum('status', ['active', 'suspended', 'pending'])->default('active');
             $table->enum('preferred_locale', ['ar', 'fr', 'en'])->default('en');
             $table->timestamp('email_verified_at')->nullable();
