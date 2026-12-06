@@ -83,6 +83,8 @@
 
     <main class="main-content">
 
+        @include('notifications.session-notifications')
+
         <!-- TOP NAVBAR -->
 
         <header class="topbar d-flex align-items-center justify-content-between">
@@ -144,6 +146,16 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
                 @yield('title')
             </div>
+{{-- 
+            @if (session('email-verification-success'))
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle me-2"></i>
+
+                    {{ session('email-verification-success') }}
+
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif --}}
 
             @yield('content')
         </div>

@@ -88,6 +88,79 @@ const closeSidebar = () => {
     $sidebarToggle.attr('aria-label', 'Open navigation menu');
 }
 
+
+/* =========================================
+   TOAST NOTIFICATIONS
+========================================= */
+const toastSettings = {
+    success: { icon: 'bi-check-circle-fill', duration: 7000 },
+    error: { icon: 'bi-x-circle-fill', duration: 7000 },
+    warning: { icon: 'bi-exclamation-triangle-fill', duration: 7000 },
+    info: { icon: 'bi-info-circle-fill', duration: 7000 }
+};
+
+function showToast(type, message, duration = null) {
+    const settings = toastSettings[type] || toastSettings.info;
+    const timeout = duration ?? settings.duration;
+
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+
+    toast.className = `custom-toast ${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+    const icon = document.createElement('div');
+    icon.className = 'toast-icon';
+    icon.innerHTML = `<i class="bi ${settings.icon}"></i>`;
+
+    const content = document.createElement('div');
+    content.className = 'toast-content';
+
+    const body = document.createElement('div');
+    body.className = 'toast-message';
+    body.textContent = message;
+
+    content.appendChild(body);
+
+    const close = document.createElement('button');
+    close.className = 'toast-close';
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    close.innerHTML = '&times;';
+
+    const progress = document.createElement('div');
+    progress.className = 'toast-progress';
+
+    toast.append(icon, content, close, progress);
+    container.appendChild(toast);
+
+    let timer;
+
+    function dismiss() {
+        clearTimeout(timer);
+        toast.classList.add('removing');
+
+        setTimeout(() => toast.remove(), 300);
+    }
+
+    close.addEventListener('click', dismiss);
+
+    toast.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        progress.style.animationPlayState = 'paused';
+    });
+
+    toast.addEventListener('mouseleave', () => {
+        progress.style.animationPlayState = 'running';
+        timer = setTimeout(dismiss, timeout);
+    });
+
+    timer = setTimeout(dismiss, timeout);
+
+    console.log(`the timer for : ${type}  is  : ${timeout}`);
+
+    return { dismiss };
+}
 /**
  * ============================================================
  * ============================================================
@@ -166,9 +239,19 @@ $(document).on('keydown', function (event) {
     }
 });
 
+/* =========================================
+REGISTRATION ADDITIONAL INFO, DOCTOR SPECIFIC
+========================================= */
+$(document).on('change', '#registerRole', function () {
+    const role = $(this).val();
+    const doctorInfo = $(document).find('#doctorInfo');
 
-
-
+    if (role === 'doctor') {
+        doctorInfo.removeClass('d-none');
+    } else {
+        doctorInfo.addClass('d-none');
+    }
+});
 
 
 // Footer year

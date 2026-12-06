@@ -2531,20 +2531,9 @@ textarea.form-control {
     }
 }
 
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
-/* ===================================== */
+/* =========================================
+    SIDE MENU RESPONSIVE MOBILE VIEW
+========================================= */
 
 /* Mobile menu button */
 .mobile-menu-toggle {
@@ -2622,5 +2611,168 @@ textarea.form-control {
     /* Prevent background scrolling when menu is open */
     body.sidebar-open {
         overflow: hidden;
+    }
+}
+
+
+/* =========================================
+    14. TOAST NOTIFICATIONS
+========================================= */
+.toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 2000;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.custom-toast {
+    --toast-color: #0D9488;
+    --toast-bg: #CCFBF1;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 16px 42px 16px 16px;
+    background: var(--toast-bg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 28px rgba(30, 60, 80, .13),
+        0 2px 6px rgba(30, 60, 80, .05);
+    pointer-events: auto;
+    animation: toastEnter .35s ease forwards;
+    transition: opacity .25s ease, transform .25s ease;
+}
+
+.custom-toast.success {
+    --toast-color: #166534;
+    --toast-bg: #DCFCE7;
+}
+
+.custom-toast.error {
+    --toast-color: #991B1B;
+    --toast-bg: #FEE2E2;
+}
+
+.custom-toast.warning {
+    --toast-color: #92400E;
+    --toast-bg: #FEF3C7;
+}
+
+.custom-toast.info {
+    --toast-color: #075985;
+    --toast-bg: #E0F2FE;
+}
+
+.toast-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--toast-color);
+    font-size: 20px;
+}
+
+.toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-message {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--toast-color);
+    overflow-wrap: anywhere;
+}
+
+.toast-close {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    width: 27px;
+    height: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--toast-color);
+    opacity: .65;
+    font-size: 19px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.toast-close:hover {
+    background: rgba(0, 0, 0, .07);
+    opacity: 1;
+}
+
+.toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--toast-color);
+    opacity: .35;
+    transform-origin: left;
+    animation: toastProgress 5s linear forwards;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.custom-toast.removing {
+    opacity: 0;
+    transform: translateX(30px);
+}
+
+@keyframes toastEnter {
+    from {
+        opacity: 0;
+        transform: translateX(35px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastProgress {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@media (max-width: 576px) {
+    .toast-container {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .custom-toast,
+    .toast-progress {
+        animation: none;
     }
 }
