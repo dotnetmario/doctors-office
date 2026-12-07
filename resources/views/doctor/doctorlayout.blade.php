@@ -13,6 +13,7 @@
 
     <link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}">
     <link rel="stylesheet" href="{{ asset('css/bootstrap-icons.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,14 +35,14 @@
         <div class="nav-section">{{ __('app.workspace') }}</div>
 
         <nav class="nav flex-column">
-            <a href="#" class="nav-link active">
+            <a href="{{ route('dashboard') }}" class="nav-link {{ Route::is('dashboard') ? 'active' : ''}}">
                 <i class="bi bi-grid"></i> {{ __('app.dashboard') }}
+            </a>
+            <a href="{{ route('patients') }}" class="nav-link {{ Route::is('patients') ? 'active' : ''}}">
+                <i class="bi bi-people"></i> {{ __('app.patients') }}
             </a>
             <a href="#" class="nav-link">
                 <i class="bi bi-calendar3"></i> {{ __('app.appointments') }}
-            </a>
-            <a href="#" class="nav-link">
-                <i class="bi bi-people"></i> {{ __('app.patients') }}
             </a>
             <a href="#" class="nav-link">
                 <i class="bi bi-file-earmark-medical"></i> {{ __('app.medical-records') }}
@@ -139,28 +140,20 @@
 
             </div>
         </header>
-
-
-
+        
+        
+        
         <div class="container-fluid p-3 p-lg-4">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
                 @yield('title')
             </div>
-{{-- 
-            @if (session('email-verification-success'))
-                <div class="alert alert-success alert-dismissible fade show">
-                    <i class="bi bi-check-circle me-2"></i>
 
-                    {{ session('email-verification-success') }}
-
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif --}}
 
             @yield('content')
         </div>
     </main>
 
+    <script src="{{ asset('js/datatables.min.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>
 </body>
 

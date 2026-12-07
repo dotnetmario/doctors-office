@@ -24,4 +24,10 @@ return [
     
     'good-morning' => 'Good morning',
     'my-profile' => 'My profile',
+
+    // patients
+    'workspace-patients' => 'Workspace / Patients',
+    'manage-patients' => 'Manage your patient directory and their information.',
+    'add-patients' => 'Add patient',
+
 ];

@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Doctor\DashboardController;
+use App\Http\Controllers\PatientsController;
 use Illuminate\Support\Facades\Route;
 
 
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/patients', [PatientsController::class, 'index'])->name('patients');
+
 
 
 Route::get('/terms', function () {
