@@ -47,7 +47,7 @@
 
                 <div class="input-group">
                     <input type="password" class="form-control" name="password"
-                        placeholder="{{ __('auth.enter-password') }}" required value="password1">
+                        placeholder="{{ __('auth.enter-password') }}" required value="password">
 
                     <button type="button" class="password-toggle" aria-label="Toggle password visibility">
                         <i class="bi bi-eye"></i>

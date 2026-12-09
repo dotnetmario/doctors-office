@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable([
+    'organization_id',
+    'created_by',
+    'first_name',
+    'last_name',
+    'phone',
+    'gender',
+    'address',
+    'date_of_birth',
+    'email',
+    'reference_number',
+    'status',
+    'first_visit_at',
+    'last_visit_at'
+])]
+class PracticePatient extends Model
+{
+    use SoftDeletes;
+
+    /**
+     * ATTRIBUTES
+     */
+    /**
+     * Return the full name of the user
+     * @return Attribute
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(
+            fn() => trim($this->first_name . ' ' . $this->last_name)
+        );
+    }
+
+    /**
+     * Displays the Html that corresponds to the status
+     * @return Attribute
+     */
+    protected function statusHtml(): Attribute
+    {
+        $html = '<span class="badge-custom ';
+        if ($this->status === 'active') {
+            $html .= 'badge-success-custom">' . trans('app.status-' . $this->status) . '</span>';
+        } else if ($this->status === 'archived') {
+            $html .= 'badge-danger-custom">' . trans('app.status-' . $this->status) . '</span>';
+        }
+
+        return Attribute::get(
+            fn() => $html
+        );
+    }
+
+    /**
+     * Displays an avatar logo based on the user first and last name
+     * with a background color
+     * @return Attribute
+     */
+    protected function avatarHtml(): Attribute
+    {
+        // <div class="patient-avatar avatar-teal">AB</div>
+        $initials = strtoupper(substr($this->first_name, 0, 1) . substr($this->last_name, 0, 1));
+        $color = substr($this->reference_number, strrpos($this->reference_number, '-') + 1);
+        $lightColor = $this->lightBg($color);
+
+        $html = '<div class="patient-avatar text-dark" style="background-color: #' . $lightColor . ';">' . $initials . '</div>';
+        // dump($initials, $color, $lightColor);
+
+        return Attribute::get(
+            fn() => $html
+        );
+    }
+    /**
+     * Returns a lighter color based on a hex color provided
+     * @param string $hex
+     * @return string
+     */
+    private function lightBg(string $hex): string
+    {
+        $hex = ltrim($hex, '#');
+        $r = hexdec(substr($hex, 0, 2)) / 255;
+        $g = hexdec(substr($hex, 2, 2)) / 255;
+        $b = hexdec(substr($hex, 4, 2)) / 255;
+
+        // RGB → HSL
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $l = ($max + $min) / 2;
+
+        if ($max === $min) {
+            $h = $s = 0;
+        } else {
+            $d = $max - $min;
+            $s = $l > 0.5 ? $d / (2 - $max - $min) : $d / ($max + $min);
+            match ($max) {
+                $r => $h = (($g - $b) / $d + ($g < $b ? 6 : 0)),
+                $g => $h = (($b - $r) / $d + 2),
+                $b => $h = (($r - $g) / $d + 4),
+            };
+            $h /= 6;
+        }
+
+        // Clamp lightness to 85–95%, reduce saturation for subtlety
+        $l = max(0.85, min(0.95, $l));
+        $s = min($s, 0.4); // cap saturation so it's not too vivid
+
+        // HSL → RGB
+        $c = (1 - abs(2 * $l - 1)) * $s;
+        $x = $c * (1 - abs(fmod($h * 6, 2) - 1));
+        $m = $l - $c / 2;
+
+        [$r1, $g1, $b1] = match (true) {
+            $h < 1 / 6 => [$c, $x, 0],
+            $h < 2 / 6 => [$x, $c, 0],
+            $h < 3 / 6 => [0, $c, $x],
+            $h < 4 / 6 => [0, $x, $c],
+            $h < 5 / 6 => [$x, 0, $c],
+            default => [$c, 0, $x],
+        };
+
+        return sprintf(
+            '%02x%02x%02x',
+            round(($r1 + $m) * 255),
+            round(($g1 + $m) * 255),
+            round(($b1 + $m) * 255)
+        );
+    }
+
+    /**
+     * RELATIONS
+     */
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+}

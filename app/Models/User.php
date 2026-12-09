@@ -6,7 +6,9 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -47,6 +49,19 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->notify(new VerifyEmailNotification());
     }
 
+    /**
+     * ATTRIBUTES
+     */
+    /**
+     * Return the full name of the user
+     * @return Attribute
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(
+            fn() => trim($this->first_name . ' ' . $this->last_name)
+        );
+    }
 
     /**
      * RELATIONS
@@ -54,5 +69,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function doctorProfile(): HasOne
     {
         return $this->hasOne(DoctorProfile::class);
+    }
+
+    public function organizationMembers(): HasMany
+    {
+        return $this->hasMany(OrganizationMember::class);
     }
 }

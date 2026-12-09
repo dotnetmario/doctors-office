@@ -13,20 +13,28 @@ return new class extends Migration {
         // this represents the relationship between a patient and a particular practice.
         Schema::create('practice_patients', function (Blueprint $table) {
             $table->id();
+            // $table->unsignedBigInteger('patient_profile_id');
             $table->unsignedBigInteger('organization_id');
-            $table->unsignedBigInteger('patient_profile_id');
             $table->unsignedBigInteger('created_by');
+
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('phone');
+            $table->enum('gender', ['male', 'female']);
+            $table->text('address')->nullable();
+            $table->date('date_of_birth')->nullable();
+            $table->string('email')->nullable();
 
             $table->string('reference_number');
             $table->enum('status', ['active', 'archived'])->default('active');
-            $table->timestamp('first_visit_at');
-            $table->timestamp('last_visit_at');
+            $table->timestamp('first_visit_at')->nullable();
+            $table->timestamp('last_visit_at')->nullable();
 
             $table->timestamps();
             $table->softDeletes();
 
+            // $table->foreign('patient_profile_id')->references('id')->on('patient_profiles');
             $table->foreign('organization_id')->references('id')->on('organizations');
-            $table->foreign('patient_profile_id')->references('id')->on('patient_profiles');
             $table->foreign('created_by')->references('id')->on('users');
         });
     }

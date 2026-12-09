@@ -24,9 +24,9 @@
                         <i class="bi bi-people"></i>
                     </div>
                 </div>
-                <div class="stat-value" id="totalPatients">1,248</div>
-                <div class="stat-label">Total patients</div>
-                <div class="stat-caption">All registered patients</div>
+                <div class="stat-value" id="totalPatients">{{ $statistics['total'] ?? '--' }}</div>
+                <div class="stat-label">{{ __('app.total-patients') }}</div>
+                <div class="stat-caption">{{ __('app.registred-patients') }}</div>
             </div>
         </div>
 
@@ -37,9 +37,9 @@
                         <i class="bi bi-person-check"></i>
                     </div>
                 </div>
-                <div class="stat-value" id="activePatients">1,102</div>
-                <div class="stat-label">Active patients</div>
-                <div class="stat-caption">Patients with ongoing activity</div>
+                <div class="stat-value" id="activePatients">{{ $statistics['active'] ?? '--' }}</div>
+                <div class="stat-label">{{ __('app.active-patients') }}</div>
+                <div class="stat-caption">{{ __('app.ongoing-activity-patients') }}</div>
             </div>
         </div>
 
@@ -50,9 +50,9 @@
                         <i class="bi bi-person-plus"></i>
                     </div>
                 </div>
-                <div class="stat-value" id="newPatients">32</div>
-                <div class="stat-label">New patients</div>
-                <div class="stat-caption">Registered this month</div>
+                <div class="stat-value" id="newPatients">{{ $statistics['new'] ?? '--' }}</div>
+                <div class="stat-label">{{ __('app.new-patients') }}</div>
+                <div class="stat-caption">{{ __('app.registred-this-month') }}</div>
             </div>
         </div>
 
@@ -63,11 +63,255 @@
                         <i class="bi bi-calendar-check"></i>
                     </div>
                 </div>
-                <div class="stat-value">18</div>
-                <div class="stat-label">Appointments today</div>
-                <div class="stat-caption">Scheduled patient visits</div>
+                <div class="stat-value">--</div>
+                <div class="stat-label">{{ __('app.appointment-today') }}</div>
+                <div class="stat-caption">{{ __('app.scheduled-patient-visit') }}</div>
             </div>
         </div>
 
+    </div>
+
+
+
+
+    <div class="patient-card-table">
+        <div class="section-header">
+            <div>
+                <h5 class="section-heading">{{ __('app.patient-directory') }}</h5>
+                <p class="section-description">
+                    {{ __('app.patient-directory-info') }}
+                </p>
+            </div>
+
+            <button class="btn btn-outline-custom commingsoon">
+                <i class="bi bi-download me-1"></i>
+                {{ __('app.export') }}
+            </button>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTERS -->
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+
+            <div class="input-group search-box">
+
+                <span class="input-group-text btn btn-outline-custom">
+                    <i class="bi bi-search"></i>
+                </span>
+
+                <input type="search" id="patientSearch" class="form-control search-field-group"
+                    placeholder="{{ __('app.searchable-fields') }}">
+
+            </div>
+
+
+            <select class="form-select" id="statusFilter" style="width:145px;">
+                <option value="">{{ __('app.all-statuses') }}</option>
+                <option value="active">{{ __('app.active') }}</option>
+                <option value="inactive">{{ __('app.archived') }}</option>
+            </select>
+
+
+            <select class="form-select" id="genderFilter" style="width:145px;">
+                <option value="">{{ __('app.all-genders') }}</option>
+                <option value="female">{{ __('app.gender-female') }}</option>
+                <option value="male">{{ __('app.gender-male') }}</option>
+            </select>
+
+
+            <button class="btn btn-outline-custom commingsoon" id="resetFilters">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                {{ __('app.reset') }}
+            </button>
+
+        </div>
+
+
+        <!-- RESULTS SUMMARY -->
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+
+            <div class="text-muted-custom" style="font-size:11px;">
+                {{-- {{ __('app.showing') }} <strong id="visibleCount">15</strong> {{ __('app.patients') }} --}}
+            </div>
+
+            <select class="form-select" id="sortPatients" style="width:155px;">
+                <option value="">{{ __('app.sort-by') }}</option>
+                <option value="first_name">{{ __('app.sort-by') }} {{ __('app.name') }}</option>
+                <option value="last_visit_at">{{ __('app.sort-by') }} {{ __('app.last-visit') }}</option>
+                <option value="next_appointment">{{ __('app.sort-by') }} {{ __('app.next-appointment') }}</option>
+            </select>
+
+        </div>
+
+
+        <!-- TABLE -->
+
+        {{-- <div class="table-responsive">
+
+            <table class="table" id="patientsTable">
+
+                <thead>
+                    <tr>
+                        <th>{{ __('app.patient') }}</th>
+                        <th>{{ __('app.contact') }}</th>
+                        <th>{{ __('app.age') }}</th>
+                        <th>{{ __('app.last-visit') }}</th>
+                        <th>{{ __('app.next-appointment') }}</th>
+                        <th>{{ __('app.status') }}</th>
+                        <th>{{ __('app.actions') }}</th>
+                    </tr>
+                </thead>
+
+                <tbody id="patientsTableBody">
+                    <!-- DEMO PATIENT 2 -->
+
+                    <tr data-id="PAT-1002" data-name="Sara Mansouri" data-phone="0622334455" data-email="sara@example.test"
+                        data-age="28" data-gender="female" data-status="active" data-created="2026-11-08"
+                        data-last="2026-11-18" data-next="2026-11-22" data-city="Salé">
+
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="patient-avatar avatar-blue">SM</div>
+                                <div>
+                                    <div class="patient-name">Sara Mansouri</div>
+                                    <div class="patient-meta">PAT-1002</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div>06 22 33 44 55</div>
+                            <div class="patient-meta">sara@example.test</div>
+                        </td>
+
+                        <td>28 years</td>
+                        <td>18 Nov 2026</td>
+                        <td>22 Nov 2026</td>
+                        <td><span class="status status-active">Active</span></td>
+
+                        <td>
+                            <button class="table-action view-patient"><i class="bi bi-eye"></i></button>
+                            <button class="table-action edit-patient"><i class="bi bi-pencil"></i></button>
+                            <button class="table-action archive-patient"><i class="bi bi-archive"></i></button>
+                        </td>
+
+                    </tr>
+
+
+                </tbody>
+
+            </table>
+
+            <div class="empty-state d-none" id="emptyPatients">
+                <i class="bi bi-people"></i>
+                <h6 class="fw-bold">No patients found</h6>
+                <p class="small mb-0">Try changing your search or filters.</p>
+            </div>
+
+        </div> --}}
+
+        <div class="table-responsive">
+            <table class="table align-middle custom-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('app.patient') }}</th>
+                        <th>{{ __('app.contact') }}</th>
+                        <th>{{ __('app.age') }}</th>
+                        <th>{{ __('app.status') }}</th>
+                        <th>{{ __('app.actions') }}</th>
+                        <th class="text-end">{{ __('app.details') }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach ($patients as $key => $patient)
+                        <tr class="expandable-row" data-bs-toggle="collapse" data-bs-target="#patientDetails-{{ $key }}"
+                            aria-expanded="false" aria-controls="patientDetails-{{ $key }}">
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {!! $patient->avatarHtml !!}
+                                    <div>
+                                        <div class="fw-semibold fs-6">{{ $patient->first_name }} {{ $patient->last_name }}</div>
+                                        <small class="text-muted-custom fs-6">{{ $patient->reference_number }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold fs-6">{{ $patient->phone }}</div>
+                                <small class="text-muted-custom fs-6">{{ $patient->email }}</small>
+                            </td>
+                            <td>
+                                <div class="fw-semibold fs-6">{{ \Carbon\Carbon::parse($patient->date_of_birth)->age }}</div>
+                                <small class="text-muted-custom fs-6">{{ __('app.gender-' . $patient->gender) }}</small>
+                            </td>
+                            <td>
+                                {!! $patient->statusHtml !!}
+                            </td>
+
+                            <td>
+                                <button class="btn btn-soft btn-icon view-patient" title="{{ __('app.view') }}">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-soft btn-icon text-warning edit-patient" title="{{ __('app.edit') }}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-soft btn-icon text-danger archive-patient" title="{{ __('app.archive') }}">
+                                    <i class="bi bi-archive"></i>
+                                </button>
+                            </td>
+
+                            <td class="text-end">
+                                <button class="expand-btn" type="button" aria-label="Expand patient details">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </td>
+                        </tr>
+
+                        <!-- Hidden details row -->
+                        <tr class="details-row">
+                            <td colspan="6" class="p-0 border-0">
+                                <div class="collapse" id="patientDetails-{{ $key }}">
+                                    <div class="details-content">
+                                        <div class="details-heading">
+                                            <i class="bi bi-person-lines-fill"></i>
+                                            {{ __('app.additional-patient-info') }}
+                                        </div>
+                                        
+
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <div class="detail-label fs-6">{{ __('app.establishment') }}</div>
+                                                <div class="detail-value fs-6">{{ $patient->organization->name }}</div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="detail-label fs-6">{{ __('app.first-visit') }}</div>
+                                                <div class="detail-value fs-6">{{ \Carbon\Carbon::parse($patient->first_visit_at)->format('d M Y | H:i') }}</div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="detail-label fs-6">{{ __('app.last-visit') }}</div>
+                                                <div class="detail-value fs-6">{{ \Carbon\Carbon::parse($patient->last_visit_at)->format('d M Y | H:i') }}</div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <div class="detail-label fs-6">{{ __('app.address') }}</div>
+                                                <div class="detail-value fs-6">{{ $patient->address }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+            {!! $patients->links() !!}
+        </div>
     </div>
 @endsection

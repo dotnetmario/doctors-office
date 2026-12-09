@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+
+#[Fillable(['name', 'slug', 'type', 'email', 'phone', 'address', 'city', 'status'])]
+class Organization extends Model
+{
+    use SoftDeletes;
+
+
+    /**
+     * RELATIONS
+     */
+
+    public function practicePatients(): HasMany
+    {
+        return $this->hasMany(PracticePatient::class);
+    }
+
+    public function organizationMembers(): HasMany
+    {
+        return $this->hasMany(OrganizationMember::class);
+    }
+}

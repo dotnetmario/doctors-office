@@ -269,7 +269,7 @@ a:hover {
 }
 
 .input-group .form-control {
-    border-radius: var(--radius-md) !important;
+    border-radius: var(--radius-md); /* !important; */
     padding-right: 45px;
 }
 
@@ -2849,7 +2849,7 @@ textarea.form-control {
     14. CARDS
 ========================================= */
 
-.patient-card {
+.patient-card-table {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -2859,7 +2859,7 @@ textarea.form-control {
     height: 100%;
 }
 
-.patient-card.hoverable:hover {
+.patient-card-table.hoverable:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-hover);
 }
@@ -2937,4 +2937,286 @@ textarea.form-control {
     font-size: 10px;
     color: var(--muted);
     margin-top: 7px;
+}
+
+.search-box {
+    max-width: 340px;
+    min-width: 220px;
+}
+
+@media(max-width: 768px) {
+    .search-box {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+@media(max-width: 480px) {
+    .topbar-actions .btn {
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+
+    .patient-card {
+        padding: 15px;
+    }
+}
+
+
+.search-field-group {
+    border-radius: 0px var(--radius-md) var(--radius-md) 0px !important;
+    /* padding-right: 45px; */
+}
+
+.custom-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 0;
+}
+
+.custom-table thead th {
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.custom-table tbody tr.expandable-row {
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.custom-table tbody tr.expandable-row:hover,
+.custom-table tbody tr.expandable-row.expanded {
+    background: var(--primary-soft);
+}
+
+.custom-table tbody tr.expandable-row td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.expand-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text-secondary);
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: .2s ease;
+}
+
+.expand-btn:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.expand-btn i {
+    transition: transform .25s ease;
+}
+
+.expandable-row.expanded .expand-btn i {
+    transform: rotate(180deg);
+}
+
+.details-row td {
+    background: #F8FAFC;
+}
+
+.details-content {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    animation: detailsFade .2s ease;
+}
+
+.details-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.details-label,
+.detail-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+}
+
+.detail-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+@keyframes detailsFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+
+/* =========================================
+    15. PAGINATION
+========================================= */
+
+
+/* Main pagination wrapper */
+.saas-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 16px 4px;
+}
+
+/* Desktop layout */
+.saas-pagination-desktop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 20px;
+}
+
+.saas-pagination-info {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.saas-pagination-info .fw-semibold {
+    color: var(--text);
+    font-weight: 700;
+}
+
+/* Pagination list */
+.saas-pagination-list {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Page links */
+.saas-page-link {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface);
+    color: var(--text-secondary);
+
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+/* Hover */
+.saas-page-link:hover {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-color: var(--primary-light);
+}
+
+/* Active page */
+.saas-page-link.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(13, 148, 136, .20);
+    cursor: default;
+}
+
+/* Previous / Next arrows */
+.saas-page-arrow {
+    width: 36px;
+    padding: 0;
+    font-size: 12px;
+}
+
+/* Disabled links */
+.saas-pagination-list li.disabled .saas-page-link {
+    background: #F8FAFC;
+    color: #CBD5E1;
+    border-color: var(--border);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Ellipsis */
+.saas-page-dots {
+    min-width: 24px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Mobile */
+.saas-pagination-mobile {
+    display: none;
+}
+
+@media (max-width: 576px) {
+    .saas-pagination {
+        padding: 12px 0;
+    }
+
+    .saas-pagination-desktop {
+        display: none;
+    }
+
+    .saas-pagination-mobile {
+        display: block;
+        width: 100%;
+    }
+
+    .saas-pagination-mobile .saas-pagination-list {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .saas-pagination-mobile .saas-page-link {
+        padding: 0 14px;
+        min-width: 105px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saas-page-link {
+        transition: none;
+    }
 }

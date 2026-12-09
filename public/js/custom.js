@@ -254,6 +254,27 @@ $(document).on('change', '#registerRole', function () {
 });
 
 
+document.querySelectorAll('.expandable-row').forEach(row => {
+    const targetSelector = row.dataset.bsTarget;
+    const details = document.querySelector(targetSelector);
+
+    if (!details) return;
+
+    const updateRow = (expanded) => {
+        row.classList.toggle('expanded', expanded);
+        row.setAttribute('aria-expanded', expanded);
+    };
+
+    details.addEventListener('show.bs.collapse', () => {
+        updateRow(true);
+    });
+
+    details.addEventListener('hide.bs.collapse', () => {
+        updateRow(false);
+    });
+});
+
+
 // Footer year
 $(document).find('#currentYear').text(new Date().getFullYear());
 /**
@@ -263,3 +284,9 @@ $(document).find('#currentYear').text(new Date().getFullYear());
  * ============================================================
  * ============================================================
  */
+
+
+$(document).on('click', '.commingsoon', function(e){
+    e.preventDefault();
+    showToast('info', 'Feature Comming Soon');
+});
