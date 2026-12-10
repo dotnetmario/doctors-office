@@ -27,6 +27,9 @@ return new class extends Migration {
 
             $table->string('reference_number');
             $table->enum('status', ['active', 'archived'])->default('active');
+            $table->enum('preferred_contact', ['phone', 'email', 'sms', 'whatsapp'])->default('phone');
+            $table->string('insurance')->nullable();
+            $table->string('insurance_number')->nullable();
             $table->timestamp('first_visit_at')->nullable();
             $table->timestamp('last_visit_at')->nullable();
 

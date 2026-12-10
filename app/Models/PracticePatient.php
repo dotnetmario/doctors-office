@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'email',
     'reference_number',
     'status',
+    'preferred_contact',
+    'insurance',
+    'insurance_number',
     'first_visit_at',
     'last_visit_at'
 ])]
@@ -66,13 +69,11 @@ class PracticePatient extends Model
      */
     protected function avatarHtml(): Attribute
     {
-        // <div class="patient-avatar avatar-teal">AB</div>
         $initials = strtoupper(substr($this->first_name, 0, 1) . substr($this->last_name, 0, 1));
         $color = substr($this->reference_number, strrpos($this->reference_number, '-') + 1);
         $lightColor = $this->lightBg($color);
 
         $html = '<div class="patient-avatar text-dark" style="background-color: #' . $lightColor . ';">' . $initials . '</div>';
-        // dump($initials, $color, $lightColor);
 
         return Attribute::get(
             fn() => $html

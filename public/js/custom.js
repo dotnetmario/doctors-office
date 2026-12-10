@@ -275,6 +275,72 @@ document.querySelectorAll('.expandable-row').forEach(row => {
 });
 
 
+$(document).on('click', '.expandable-row', function (e) {
+    console.log('Expand row is triggered');
+    const isTargeted = $(e.target).closest('button, a, .btn').length && !$(e.target).closest('.expand-btn').length;
+
+    if (isTargeted) {
+        return;
+    }
+
+    const targetId = $(this).attr('data-bs-target');
+    const target = $(document).find(targetId);
+    target.slideToggle(400, 'swing');
+});
+
+
+$(document).on('click', '.view-patient', function (e) {
+    // console.log('view patient has been clicked');
+    const modal = $(document).find('#patientDetailsModal');
+    const row = $(this).parents('tr');
+    const firstName = $(row).data('first-name');
+    const lastName = $(row).data('last-name');
+    const reference = $(row).data('patient-reference');
+    const phone = $(row).data('phone');
+    const email = $(row).data('email');
+    const age = $(row).data('age');
+    const gender = $(row).data('gender');
+    const statushtml = $(row).data('statushtml');
+    const avatarhtml = $(row).data('avatarhtml');
+    const organizationName = $(row).data('organization-name');
+    const firstVisit = $(row).data('first-visit');
+    const lastVisit = $(row).data('last-visit');
+    const created = $(row).data('created');
+    const address = $(row).data('address');
+    const insurance = $(row).data('insurance');
+    const insuranceNumber = $(row).data('insurance-number');
+    const preferredContact = $(row).data('preferred-contact');
+
+
+    $(modal).find('.patient-avatar').html($(avatarhtml).addClass('patient-detail-avatar'));
+    $(modal).find('.patient-fullname').text(firstName + ' ' + lastName);
+    $(modal).find('.patient-reference').text(reference);
+    $(modal).find('.patient-status').html(statushtml);
+    $(modal).find('.patient-age').text(age);
+    $(modal).find('.patient-gender').text(gender);
+    $(modal).find('.patient-address').text(address);
+    $(modal).find('.patient-created').text(created);
+    $(modal).find('.patient-phone').text(phone);
+    $(modal).find('.patient-email').text(email);
+    $(modal).find('.patient-preferred-contact').text(preferredContact);
+    $(modal).find('.patient-last-visit').text(lastVisit);
+    $(modal).find('.patient-first-visit').text(firstVisit);
+    $(modal).find('.patient-organization').text(organizationName);
+    $(modal).find('.patient-insurance').text(insurance);
+    $(modal).find('.patient-insurance-number').text(insuranceNumber);
+
+
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+});
+
+$(document).on('click', '.detail-tab', function () {
+    $(document).find('.detail-tab').removeClass('active');
+    $(document).find('.detail-tab-content').removeClass('active');
+    $(this).addClass('active');
+    $(document).find('#detail-' + $(this).data('detail-tab')).addClass('active');
+});
+
+
 // Footer year
 $(document).find('#currentYear').text(new Date().getFullYear());
 /**
@@ -286,7 +352,7 @@ $(document).find('#currentYear').text(new Date().getFullYear());
  */
 
 
-$(document).on('click', '.commingsoon', function(e){
+$(document).on('click', '.commingsoon', function (e) {
     e.preventDefault();
     showToast('info', 'Feature Comming Soon');
 });

@@ -94,6 +94,7 @@ class DatabaseSeeder extends Seeder
         $doctors = [];
         // practice_patients, patient_profiles, 
         $patients = [];
+        $preferredContact = ['phone', 'email', 'sms', 'whatsapp'];
         foreach ($users as $key => $user) {
             // doctors
             if ($key < 10) {
@@ -162,6 +163,9 @@ class DatabaseSeeder extends Seeder
                     'address' => fake()->address,
                     'email' => fake()->email,
                     'gender' => rand(0, 1) > 0 ? 'male' : 'female',
+                    'preferred_contact' => $preferredContact[rand(0, 3)],
+                    'insurance' => fake()->domainName,
+                    'insurance_number' => str_replace(':', '', fake()->macAddress),
 
                     'reference_number' => 'PAT-' . substr(str_replace(':', '', fake()->macAddress), 0, 6),
                     'status' => rand(0, 5) < 2 ? 'archived' : 'active',
