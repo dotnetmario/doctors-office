@@ -46,6 +46,7 @@ return [
     'agree_terms' => 'I agree to the :terms and :privacy.',
     'terms_of_service' => 'Terms of Service',
     'privacy_policy' => 'Privacy Policy',
+    'gender' => 'Gender',
 
 
     'forgot-password-message' => 'No worries. Enter your registered email address and we\'ll send you instructions to reset your password.',

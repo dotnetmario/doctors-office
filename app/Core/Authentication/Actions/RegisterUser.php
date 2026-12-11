@@ -2,6 +2,7 @@
 
 namespace App\Core\Authentication\Actions;
 
+use App\Core\Helpers\Helper;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -25,7 +26,7 @@ class RegisterUser implements CreatesNewUsers
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
-            'phone' => ['nullable', 'string', 'regex:/^(?:\+212|0)[67](?: ?\d){8}$/', Rule::unique('users', 'phone')],
+            'phone' => ['nullable', 'string', 'regex:/^(?:\+212|0)( )?[67](?: ?\d){8}$/', Rule::unique('users', 'phone')],
             'role' => ['required', 'string', Rule::in(['patient', 'doctor', 'receptionist', 'nurse'])],
             'password' => ['required', 'string', Password::default(), 'confirmed'],
             'terms_and_privacy' => ['required', 'accepted'],
@@ -35,14 +36,7 @@ class RegisterUser implements CreatesNewUsers
         ])->validate();
 
         // normalize the phone number
-        $phone = null;
-        if (!empty($input['phone'])) {
-            $phone = preg_replace('/\s+/', '', $input['phone']);
-
-            if (str_starts_with($phone, '0')) {
-                $phone = '+212' . substr($phone, 1);
-            }
-        }
+        $phone = Helper::normalizePhoneNumber($input['phone']);
 
         $user = User::create([
             'first_name' => $input['first_name'],

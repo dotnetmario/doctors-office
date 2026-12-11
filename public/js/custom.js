@@ -157,7 +157,7 @@ function showToast(type, message, duration = null) {
 
     timer = setTimeout(dismiss, timeout);
 
-    console.log(`the timer for : ${type}  is  : ${timeout}`);
+    // console.log(`the timer for : ${type}  is  : ${timeout}`);
 
     return { dismiss };
 }
@@ -276,7 +276,7 @@ document.querySelectorAll('.expandable-row').forEach(row => {
 
 
 $(document).on('click', '.expandable-row', function (e) {
-    console.log('Expand row is triggered');
+    // console.log('Expand row is triggered');
     const isTargeted = $(e.target).closest('button, a, .btn').length && !$(e.target).closest('.expand-btn').length;
 
     if (isTargeted) {
@@ -299,7 +299,7 @@ $(document).on('click', '.view-patient', function (e) {
     const phone = $(row).data('phone');
     const email = $(row).data('email');
     const age = $(row).data('age');
-    const gender = $(row).data('gender');
+    const genderlang = $(row).data('genderlang');
     const statushtml = $(row).data('statushtml');
     const avatarhtml = $(row).data('avatarhtml');
     const organizationName = $(row).data('organization-name');
@@ -310,6 +310,7 @@ $(document).on('click', '.view-patient', function (e) {
     const insurance = $(row).data('insurance');
     const insuranceNumber = $(row).data('insurance-number');
     const preferredContact = $(row).data('preferred-contact');
+    const preferredContactLang = $(row).data('preferred-contact-lang');
 
 
     $(modal).find('.patient-avatar').html($(avatarhtml).addClass('patient-detail-avatar'));
@@ -317,12 +318,12 @@ $(document).on('click', '.view-patient', function (e) {
     $(modal).find('.patient-reference').text(reference);
     $(modal).find('.patient-status').html(statushtml);
     $(modal).find('.patient-age').text(age);
-    $(modal).find('.patient-gender').text(gender);
+    $(modal).find('.patient-gender').text(genderlang);
     $(modal).find('.patient-address').text(address);
     $(modal).find('.patient-created').text(created);
     $(modal).find('.patient-phone').text(phone);
     $(modal).find('.patient-email').text(email);
-    $(modal).find('.patient-preferred-contact').text(preferredContact);
+    $(modal).find('.patient-preferred-contact').text(preferredContactLang);
     $(modal).find('.patient-last-visit').text(lastVisit);
     $(modal).find('.patient-first-visit').text(firstVisit);
     $(modal).find('.patient-organization').text(organizationName);
@@ -332,6 +333,129 @@ $(document).on('click', '.view-patient', function (e) {
 
     bootstrap.Modal.getOrCreateInstance(modal).show();
 });
+
+$(document).on('click', '.edit-patient', function () {
+    const row = $(this).parents('tr');
+    const modal = $(document).find('#managePatientModal');
+    const form = $(modal).find('#managePatientForm');
+    const updateRoute = $(row).data('update-patient-route');
+
+    const firstName = $(row).data('first-name');
+    const lastName = $(row).data('last-name');
+    const phone = $(row).data('phone');
+    const email = $(row).data('email');
+    const dateofbirth = $(row).data('dateofbirth');
+    const gender = $(row).data('gender');
+    const status = $(row).data('status');
+    const address = $(row).data('address');
+    const insurance = $(row).data('insurance');
+    const insuranceNumber = $(row).data('insurance-number');
+    const preferredContact = $(row).data('preferred-contact');
+
+    $(modal).find('.patient-firstname').val(firstName);
+    $(modal).find('.patient-lastname').val(lastName);
+    $(modal).find('.patient-gender').val(gender);
+    $(modal).find('.patient-dateofbirth').val(dateofbirth);
+    $(modal).find('.patient-status').val(status);
+    $(modal).find('.patient-phone').val(phone);
+    $(modal).find('.patient-email').val(email);
+    $(modal).find('.patient-preferred-contact').val(preferredContact);
+    $(modal).find('.patient-address').val(address);
+    $(modal).find('.patient-insurance').val(insurance);
+    $(modal).find('.patient-insurance-number').val(insuranceNumber);
+
+    // update the route for the form
+    $(form).attr('action', updateRoute);
+    // update the modal title
+    $(modal).find('.create-patient-title').addClass('d-none');
+    $(modal).find('.edit-patient-title').removeClass('d-none');
+    // hide the error messages and styles
+    $(modal).find('.border, .border-danger').removeClass('border border-danger');
+    $(modal).find('.error-message').remove();
+
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+});
+
+$(document).on('click', '.create-patient', function () {
+    const modal = $(document).find('#managePatientModal');
+    const form = $(modal).find('#managePatientForm');
+    const createRoute = $(document).find('#createPatientRoute').val();
+
+
+    // update the route for the form
+    $(form).attr('action', createRoute);
+
+
+
+    $(modal).find('.create-patient-title').removeClass('d-none');
+    $(modal).find('.edit-patient-title').addClass('d-none');
+
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+});
+
+
+// data-update-patient-route={{ route('patients.update', ['id' => $patient->id]) }}
+// data-archive-patient-route={{ route('patients.archive', ['id' => $patient->id]) }}
+// data-restore-patient-route={{ route('patients.restore', ['id' => $patient->id]) }}
+// data-destroy-patient-route={{ route('patients.destroy', ['id' => $patient->id]) }}
+$(document).on('click', '.archive-patient', function () {
+    const row = $(this).parents('tr');
+    const reference = $(this).data('patient-reference');
+    const modal = $(document).find('#archivePatientModal');
+    const form = $(modal).find('#archivePatientForm');
+    const archiveRoute = $(row).data('archive-patient-route');
+
+    // update the route for the form
+    $(form).attr('action', archiveRoute);
+
+    $(modal).find('.archive-patient-title').removeClass('d-none');
+    $(modal).find('.restore-patient-title').addClass('d-none');
+    $(modal).find('.delete-patient-title').addClass('d-none');
+
+    $(modal).find('.archive-patient-reference').text(reference);
+
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+});
+
+
+$(document).on('click', '.restore-patient', function () {
+    const row = $(this).parents('tr');
+    const reference = $(this).data('patient-reference');
+    const modal = $(document).find('#archivePatientModal');
+    const form = $(modal).find('#archivePatientForm');
+    const restoreRoute = $(row).data('restore-patient-route');
+
+    // update the route for the form
+    $(form).attr('action', restoreRoute);
+
+    $(modal).find('.archive-patient-title').addClass('d-none');
+    $(modal).find('.restore-patient-title').removeClass('d-none');
+    $(modal).find('.delete-patient-title').addClass('d-none');
+
+    $(modal).find('.archive-patient-reference').text(reference);
+
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+});
+
+$(document).on('click', '.destroy-patient', function () {
+    const row = $(this).parents('tr');
+    const reference = $(this).data('patient-reference');
+    const modal = $(document).find('#archivePatientModal');
+    const form = $(modal).find('#archivePatientForm');
+    const destroyRoute = $(row).data('destroy-patient-route');
+
+    // update the route for the form
+    $(form).attr('action', destroyRoute);
+
+    $(modal).find('.archive-patient-title').addClass('d-none');
+    $(modal).find('.restore-patient-title').addClass('d-none');
+    $(modal).find('.delete-patient-title').removeClass('d-none');
+
+    $(modal).find('.archive-patient-reference').text(reference);
+
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+});
+
 
 $(document).on('click', '.detail-tab', function () {
     $(document).find('.detail-tab').removeClass('active');

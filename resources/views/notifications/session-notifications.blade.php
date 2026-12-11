@@ -29,6 +29,8 @@
     });
 </script>
 @endif --}}
+
+{{-- Toast possible statuses [success, error, warning, info] --}}
 <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
 
@@ -36,6 +38,30 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             showToast('success', @json(session('email-verification-success')));
+        });
+    </script>
+@endif
+
+@if(session('patient-update-success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('success', @json(session('patient-update-success')));
+        });
+    </script>
+@endif
+
+@if(session('patient-update-fail'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('error', @json(session('patient-update-fail')));
+        });
+    </script>
+@endif
+
+@if(session('patient-delete-success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('info', @json(session('patient-delete-success')));
         });
     </script>
 @endif

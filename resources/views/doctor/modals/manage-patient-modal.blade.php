@@ -1,0 +1,255 @@
+{{-- reopen the edit modal --}}
+@if(session('edit-patient'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // $(document).find("#edit-patient-{{ session('edit-patient') }}").click();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('managePatientModal')).show();
+        });
+    </script>
+@endif
+
+
+<div class="modal fade" id="managePatientModal" tabindex="-1" style="display: none;" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold create-patient-title d-none">{{ __('app.add-new-patient') }}</h5>
+                    <h5 class="modal-title fw-bold edit-patient-title d-none">{{ __('app.edit-patient') }}</h5>
+                    <p class="section-description mb-0">{{ __('app.manage-patient-info') }}</p>
+                </div>
+
+                <button class="btn-close fs-4" data-bs-dismiss="modal"></button>
+            </div>
+
+
+            <div class="modal-body">
+                <form method="POST" action="{{ session('edit-patient') ? route('patients.update', ['id' => session('edit-patient')]) : '' }}" id="managePatientForm">
+                    @csrf
+                    <!-- PERSONAL INFO -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-person text-primary-custom me-2"></i>
+                            {{ __('app.personal-information') }}
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">
+                                    {{ __('auth.firstname') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                    class="form-control patient-firstname @error('first_name') border border-danger @enderror"
+                                    name="first_name" placeholder="{{ __('auth.firstname') }}" autocomplete="firstname"
+                                    value="{{ old('first_name') }}" required>
+
+                                @error('first_name')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">
+                                    {{ __('auth.lastname') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                    class="form-control patient-lastname @error('last_name') border border-danger @enderror"
+                                    name="last_name" placeholder="{{ __('auth.lastname') }}" autocomplete="lastname"
+                                    value="{{ old('last_name') }}" required>
+
+                                @error('last_name')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">
+                                    {{ __('app.gender') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    class="form-select patient-gender @error('gender') border border-danger @enderror"
+                                    name="gender" required>
+                                    <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>{{ __('app.gender-male') }}</option>
+                                    <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>{{ __('app.gender-female') }}</option>
+                                </select>
+
+                                @error('gender')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">{{ __('app.date-of-birth') }}</label>
+
+                                <input type="date"
+                                    class="form-control patient-dateofbirth @error('date_of_birth') border border-danger @enderror"
+                                    name="date_of_birth" placeholder="{{ __('app.address') }}"
+                                    autocomplete="date_of_birth" value="{{ old('date_of_birth') }}">
+
+                                @error('date_of_birth')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">
+                                    {{ __('app.status') }}
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select
+                                    class="form-select patient-status @error('status') border border-danger @enderror"
+                                    name="status" required>
+                                    <option value="active" {{ old('status') === 'active' ? 'selected' : '' }}>{{ __('app.active') }}</option>
+                                    <option value="archived" {{ old('status') === 'archived' ? 'selected' : '' }}>{{ __('app.archived') }}</option>
+                                </select>
+
+                                @error('status')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- CONTACT -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-telephone text-primary-custom me-2"></i>
+                            {{ __('app.contact-information') }}
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">{{ __('auth.phone') }}</label>
+
+                                <input type="text"
+                                    class="form-control patient-phone @error('phone') border border-danger @enderror"
+                                    name="phone" placeholder="{{ __('auth.phone') }}" autocomplete="phone"
+                                    value="{{ old('phone') }}" required>
+
+                                @error('phone')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">{{ __('auth.email') }}</label>
+
+                                <input type="email"
+                                    class="form-control patient-email @error('email') border border-danger @enderror"
+                                    name="email" placeholder="{{ __('auth.email') }}" autocomplete="email"
+                                    value="{{ old('email') }}" required>
+
+                                @error('email')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">{{ __('app.preferred-contact') }}</label>
+
+                                <select
+                                    class="form-select patient-preferred-contact @error('preferred_contact') border border-danger @enderror"
+                                    name="preferred_contact" required>
+                                    <option value="phone" {{ old('preferred_contact') === 'phone' ? 'selected' : '' }}>{{ __('app.contact-phone') }}</option>
+                                    <option value="email" {{ old('preferred_contact') === 'email' ? 'selected' : '' }}>{{ __('app.contact-email') }}</option>
+                                    <option value="sms" {{ old('preferred_contact') === 'sms' ? 'selected' : '' }}>{{ __('app.contact-sms') }}</option>
+                                    <option value="whatsapp" {{ old('preferred_contact') === 'whatsapp' ? 'selected' : '' }}>{{ __('app.contact-whatsapp') }}</option>
+                                </select>
+
+                                @error('preferred_contact')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">{{ __('app.address') }}</label>
+
+                                <input type="text"
+                                    class="form-control patient-address @error('address') border border-danger @enderror"
+                                    name="address" placeholder="{{ __('app.address') }}" autocomplete="address"
+                                    value="{{ old('address') }}" required>
+
+                                @error('address')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- ADMINISTRATIVE -->
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-clipboard-check text-primary-custom me-2"></i>
+                            {{ __('app.administrative-information') }}
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">{{ __('app.insurance-provider') }}</label>
+
+                                <input type="text"
+                                    class="form-control patient-insurance @error('insurance') border border-danger @enderror"
+                                    name="insurance" placeholder="{{ __('app.insurance-provider') }}"
+                                    autocomplete="insurance" value="{{ old('insurance') }}" required>
+
+                                @error('insurance')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">{{ __('app.insurance-number') }}</label>
+
+                                <input type="text"
+                                    class="form-control patient-insurance-number @error('insurance_number') border border-danger @enderror"
+                                    name="insurance_number" placeholder="{{ __('app.insurance-number') }}"
+                                    autocomplete="insurance_number" value="{{ old('insurance_number') }}" required>
+
+                                @error('insurance_number')
+                                    <span class="text-danger error-message">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="p-3 rounded-3" style="background:var(--primary-soft);">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-shield-check text-primary-custom fs-5"></i>
+                            <div>
+                                <div class="fw-bold" style="font-size:11px;">{{ __('app.patient-privacy') }}</div>
+                                <div class="text-muted-custom" style="font-size:10px;">
+                                    {{ __('app.patient-privacy-info') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger-soft" data-bs-dismiss="modal">
+                    {{ __('app.cancel') }}
+                </button>
+
+                <button type="submit" class="btn btn-primary-custom" form="managePatientForm">
+                    <i class="bi bi-check2 me-1"></i>
+                    {{ __('app.save-patient') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

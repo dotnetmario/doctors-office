@@ -96,5 +96,29 @@ return [
     'close' => 'Close',
 
     'no-patients-found' => 'No patients found',
-    'no-patients-found-info' => 'Try changing your search or filters.'
-];
+    'no-patients-found-info' => 'Try changing your search or filters.',
+
+    'add-new-patient' => 'Add new patient',
+    'manage-patient-info' => 'Enter the patient\'s basic information.',
+    'date-of-birth' => 'Date of birth',
+    'contact-phone' => 'Phone call',
+    'contact-email' => 'Email',
+    'contact-sms' => 'Message SMS',
+    'contact-whatsapp' => 'Message Whatsapp',
+
+    'patient-privacy' => 'Patient privacy',
+    'patient-privacy-info' => 'Only collect information needed for the practice. Detailed medical history belongs in the patient\'s protected medical record, not this registration form.',
+    'cancel' => 'Cancel',
+    'save-patient' => 'Save patient',
+
+    'patient-successfully-updated' => 'Patient successfully updated!',
+    'patient-successfully-fail' => 'Patient did not update successfully!',
+    'patient-successfully-deleted' => 'Patient successfully deleted!',
+
+    'confirm-process' => 'Confirm process',
+    'restore' => 'Restore',
+
+    'archive-patient' => 'Archive patient',
+    'restore-patient' => 'Restore patient',
+    'delete-patient' => 'Delete patient'
+]; 

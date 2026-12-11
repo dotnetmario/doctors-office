@@ -13,7 +13,7 @@
 
     <link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}">
     <link rel="stylesheet" href="{{ asset('css/bootstrap-icons.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
+    {{-- <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}"> --}}
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
             <a href="{{ route('dashboard') }}" class="nav-link {{ Route::is('dashboard') ? 'active' : ''}}">
                 <i class="bi bi-grid"></i> {{ __('app.dashboard') }}
             </a>
-            <a href="{{ route('patients') }}" class="nav-link {{ Route::is('patients') ? 'active' : ''}}">
+            <a href="{{ route('patients.index') }}" class="nav-link {{ Route::is('patients.index') ? 'active' : ''}}">
                 <i class="bi bi-people"></i> {{ __('app.patients') }}
             </a>
             <a href="#" class="nav-link">
@@ -153,7 +153,7 @@
         </div>
     </main>
 
-    <script src="{{ asset('js/datatables.min.js') }}"></script>
+    {{-- <script src="{{ asset('js/datatables.min.js') }}"></script> --}}
     <script src="{{ asset('js/custom.js') }}"></script>
 </body>
 
