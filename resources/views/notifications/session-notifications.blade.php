@@ -58,6 +58,14 @@
     </script>
 @endif
 
+@if(session('patient-create-fail'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('error', @json(session('patient-create-fail')));
+        });
+    </script>
+@endif
+
 @if(session('patient-delete-success'))
     <script>
         document.addEventListener('DOMContentLoaded', () => {

@@ -710,7 +710,7 @@ a:hover {
     transform: scale(1.035);
 }
 
-.btn-primary-custom {
+/* .btn-primary-custom {
     background: var(--primary);
     color: white;
     border: 1px solid var(--primary);
@@ -722,7 +722,7 @@ a:hover {
     border-color: var(--primary-dark);
     color: white;
     box-shadow: 0 7px 18px rgba(13, 148, 136, .23);
-}
+} */
 
 .btn-outline-custom {
     background: white;
@@ -734,6 +734,10 @@ a:hover {
     background: var(--primary-soft);
     border-color: var(--primary-light);
     color: var(--primary-dark);
+}
+
+.btn-outline-custom-border {
+    border-color: var(--primary) !important;
 }
 
 .btn-white {
@@ -1994,6 +1998,48 @@ textarea.form-control {
     color: white;
     transform: translateY(-2px);
     box-shadow: 0 7px 16px rgba(13, 148, 136, .30);
+}
+
+.btn-primary-custom {
+    background: var(--primary) !important;
+    border-color: var(--primary);
+    color: white !important;
+    box-shadow: 0 4px 10px rgba(13, 148, 136, .22);
+}
+
+.btn-primary-custom:hover {
+    background: var(--primary-dark);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(13, 148, 136, .30);
+}
+
+.btn-warning-custom {
+    background: var(--bs-warning) !important;
+    color: white !important;
+    border: none;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, .2);
+}
+
+.btn-warning-custom:hover {
+    background: var(--warning);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(37, 99, 235, .3);
+}
+
+.btn-danger-custom {
+    background: var(--bs-danger) !important;
+    color: white !important;
+    border: none;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, .2);
+}
+
+.btn-danger-custom:hover {
+    background: var(--danger);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(37, 99, 235, .3);
 }
 
 .btn-secondary-custom {

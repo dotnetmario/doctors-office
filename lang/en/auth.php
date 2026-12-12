@@ -75,6 +75,6 @@ return [
     'professional-title' => 'Professional title',
     'license-number' => 'License number',
 
-    'email-verification-success' => 'Your email address has been successfully verified!'
-
+    'email-verification-success' => 'Your email address has been successfully verified!',
+    'phone_format' => 'Phone must be in the format +212 6 ## ## ## ## or 06 ## ## ## ##.',
 ];

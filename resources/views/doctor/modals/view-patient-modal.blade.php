@@ -19,15 +19,15 @@
             <div class="modal-body">
                 <!-- QUICK ACTIONS -->
                 <div class="d-flex flex-wrap gap-2 mb-4">
-                    <button class="btn btn-outline-custom commingsoon" id="detailEditButton">
+                    <button class="btn btn-primary-custom edit-patient-action">
                         <i class="bi bi-pencil me-1"></i>
                         {{ __('app.edit-patient') }}
                     </button>
-                    <button class="btn btn-outline-custom commingsoon">
+                    <button class="btn btn-primary-custom commingsoon">
                         <i class="bi bi-calendar-plus me-1"></i>
                         {{ __('app.new-appointment') }}
                     </button>
-                    <button class="btn btn-outline-custom commingsoon">
+                    <button class="btn btn-primary-custom commingsoon">
                         <i class="bi bi-receipt me-1"></i>
                         {{ __('app.create-invoice') }}
                     </button>

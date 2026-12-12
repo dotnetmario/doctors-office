@@ -13,7 +13,6 @@ class PatientsController extends Controller
 {
     public function index(Request $request)
     {
-
         $doctorId = auth()->id();
         $organizationId = $request->organization_id;
 
@@ -57,7 +56,7 @@ class PatientsController extends Controller
                 'email',
                 'address',
                 'gender',
-                'reference_number',
+                'reference',
                 'status',
                 'preferred_contact',
                 'insurance',
@@ -77,12 +76,7 @@ class PatientsController extends Controller
         return view('doctor.patients', compact('patients', 'statistics'));
     }
 
-    public function create()
-    {
-
-    }
-
-    public function update(Request $request, int $id)
+    public function create(Request $request)
     {
         try {
             $request->validate([
@@ -97,21 +91,80 @@ class PatientsController extends Controller
                 'address' => ['nullable', 'string'],
                 'insurance' => ['nullable', 'string', 'max:255'],
                 'insurance_number' => ['nullable', 'string', 'max:255'],
+            ], [
+                'phone.regex' => trans('auth.phone_format'),
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()
-                // ->route('patients.index', ['edit-patient' => $id])
+                ->back(fallback: route('patients.index'))
+                ->with('create-patient', true)
+                ->with('patient-create-fail', trans('app.patient-create-fail'))
+                ->withErrors($e->errors())
+                ->withInput();
+        }
+
+        $phone = Helper::normalizePhoneNumber($request['phone']);
+        $user = auth()->user();
+        $organization = $user->organizationMembers()->first();
+        $reference = PracticePatient::createUniqueReference();
+
+        $practicePatient = PracticePatient::create([
+            'created_by' => $user->id,
+            'organization_id' => $organization->id,
+            'reference' => $reference,
+            'first_name' => $request['first_name'],
+            'last_name' => $request['last_name'],
+            'gender' => $request['gender'],
+            'date_of_birth' => $request['date_of_birth'],
+            'status' => $request['status'],
+            'phone' => $phone,
+            'email' => $request['email'],
+            'preferred_contact' => $request['preferred_contact'],
+            'address' => $request['address'],
+            'insurance' => $request['insurance'],
+            'insurance_number' => $request['insurance_number'],
+        ]);
+
+        return redirect()
+            ->back(fallback: route('patients.index'))
+            ->with('patient-update-success', trans('app.patient-successfully-created'));
+    }
+
+    public function update(Request $request, int $id)
+    {
+        try {
+            $practicePatient = PracticePatient::find($id);
+
+            $request->validate([
+                'first_name' => ['required', 'string', 'max:255'],
+                'last_name' => ['required', 'string', 'max:255'],
+                'gender' => ['required', 'string', Rule::in(['male', 'female'])],
+                'date_of_birth' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
+                'status' => ['required', 'string', Rule::in(['active', 'archived'])],
+                'phone' => ['nullable', 'string', 'regex:/^(?:\+212|0)( )?[67](?: ?\d){8}$/'],
+                'email' => ['nullable', 'string', 'email', 'max:255'],
+                'preferred_contact' => ['nullable', 'string', Rule::in(['phone', 'email', 'sms', 'whatsapp'])],
+                'address' => ['nullable', 'string'],
+                'insurance' => ['nullable', 'string', 'max:255'],
+                'insurance_number' => ['nullable', 'string', 'max:255'],
+            ], [
+                'phone.regex' => trans('auth.phone_format'),
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()
                 ->back(fallback: route('patients.index'))
                 ->with('edit-patient', $id)
-                ->with('patient-update-fail', trans('app.patient-successfully-fail'))
+                ->with('edit-patient-avatarhtml', $practicePatient->avatarHtmlCode(true))
+                ->with('edit-patient-statushtml', $practicePatient->statusHtml)
+                ->with('edit-patient-reference', $practicePatient->reference)
+                ->with('edit-patient-name', $practicePatient->name)
+                ->with('patient-update-fail', trans('app.patient-update-fail'))
                 ->withErrors($e->errors())
                 ->withInput();
         }
 
         // normalize the phone number
         $phone = Helper::normalizePhoneNumber($request['phone']);
-
-        $practicePatient = PracticePatient::find($id);
 
         if ($practicePatient) {
             $practicePatient->first_name = $request['first_name'];
@@ -134,31 +187,6 @@ class PatientsController extends Controller
             ->with('patient-update-success', trans('app.patient-successfully-updated'));
     }
 
-
-    public function archive(Request $request, int $id)
-    {
-        $practicePatient = PracticePatient::find($id);
-
-        $practicePatient->update([
-            'status' => 'archived'
-        ]);
-
-        return redirect()
-            ->back(fallback: route('patients.index'))
-            ->with('patient-update-success', trans('app.patient-successfully-updated'));
-    }
-    public function restore(Request $request, int $id)
-    {
-        $practicePatient = PracticePatient::find($id);
-
-        $practicePatient->update([
-            'status' => 'active'
-        ]);
-
-        return redirect()
-            ->back(fallback: route('patients.index'))
-            ->with('patient-update-success', trans('app.patient-successfully-updated'));
-    }
     public function destroy(Request $request, int $id)
     {
         $practicePatient = PracticePatient::find($id);
@@ -169,4 +197,28 @@ class PatientsController extends Controller
             ->back(fallback: route('patients.index'))
             ->with('patient-delete-success', trans('app.patient-successfully-deleted'));
     }
+    // public function archive(Request $request, int $id)
+    // {
+    //     $practicePatient = PracticePatient::find($id);
+
+    //     $practicePatient->update([
+    //         'status' => 'archived'
+    //     ]);
+
+    //     return redirect()
+    //         ->back(fallback: route('patients.index'))
+    //         ->with('patient-update-success', trans('app.patient-successfully-updated'));
+    // }
+    // public function restore(Request $request, int $id)
+    // {
+    //     $practicePatient = PracticePatient::find($id);
+
+    //     $practicePatient->update([
+    //         'status' => 'active'
+    //     ]);
+
+    //     return redirect()
+    //         ->back(fallback: route('patients.index'))
+    //         ->with('patient-update-success', trans('app.patient-successfully-updated'));
+    // }
 }

@@ -111,14 +111,17 @@ return [
     'cancel' => 'Cancel',
     'save-patient' => 'Save patient',
 
-    'patient-successfully-updated' => 'Patient successfully updated!',
-    'patient-successfully-fail' => 'Patient did not update successfully!',
     'patient-successfully-deleted' => 'Patient successfully deleted!',
+    'patient-successfully-updated' => 'Patient successfully updated!',
+    'patient-update-fail' => 'Patient did not update successfully!',
+    'patient-successfully-created' => 'Patient successfully created!',
+    'patient-create-fail' => 'Patient was not created successfully!',
 
     'confirm-process' => 'Confirm process',
     'restore' => 'Restore',
 
     'archive-patient' => 'Archive patient',
     'restore-patient' => 'Restore patient',
-    'delete-patient' => 'Delete patient'
+    'delete-patient' => 'Delete patient',
+    'ref' => 'Ref',
 ]; 

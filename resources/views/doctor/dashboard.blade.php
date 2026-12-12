@@ -9,7 +9,7 @@
         </p>
     </div>
 
-    <button class="btn btn-primary">
+    <button class="btn btn-primary-custom">
         <i class="bi bi-plus-lg"></i>
         New appointment
     </button>

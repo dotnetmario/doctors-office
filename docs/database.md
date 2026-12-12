@@ -255,7 +255,7 @@ It represents the relationship between a patient and a particular practice.
 | organization_id    | BIGINT      | Practice                         |
 | patient_profile_id | BIGINT      | Patient identity                 |
 | created_by         | BIGINT      | User who registered the patient  |
-| reference_number   | VARCHAR(50) | Practice-specific patient number |
+| reference          | VARCHAR(50) | Practice-specific patient number |
 | status             | VARCHAR(30) | active, archived                 |
 | first_visit_at     | TIMESTAMP   | First visit                      |
 | last_visit_at      | TIMESTAMP   | Last visit                       |
@@ -1244,7 +1244,7 @@ $table->unique([
 
 $table->index([
     'organization_id',
-    'reference_number'
+    'reference'
 ]);
 ```
 

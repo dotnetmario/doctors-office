@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Core\Helpers\Helper;
+use App\Models\PracticePatient;
 use App\Models\User;
 use Hash;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -47,7 +48,7 @@ class DatabaseSeeder extends Seeder
         // name slug	type	email	phone	address	city	status	created_at	updated_at	deleted_at
         $this->command->info('Seeding organizations...');
         $organizations = [];
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 20; $i++) {
             $name = fake()->firstName . '-' . fake()->streetName;
             $organizations[] = DB::table('organizations')->insertGetId([
                 'name' => $name,
@@ -148,7 +149,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->command->info('Seeding Patients...');
-        for ($i = 0; $i < 200; $i++) {
+        for ($i = 0; $i < 2000; $i++) {
             $pracPat = DB::table('practice_patients')->insertGetId([
                 'organization_id' => $organizations[rand(0, count($organizations) - 1)],
                 'created_by' => $doctors[rand(0, count($doctors) - 1)] ?? 1,
@@ -164,7 +165,8 @@ class DatabaseSeeder extends Seeder
                 'insurance' => fake()->domainName,
                 'insurance_number' => str_replace(':', '', fake()->macAddress),
 
-                'reference_number' => 'PAT-' . substr(str_replace(':', '', fake()->macAddress), 0, 6),
+                // 'reference' => 'PAT-' . substr(str_replace(':', '', fake()->macAddress), 0, 6),
+                'reference' => PracticePatient::createUniqueReference(),
                 'status' => rand(0, 5) < 2 ? 'archived' : 'active',
                 'first_visit_at' => \Carbon\Carbon::now()->subDays(rand(20, 60)),
                 'last_visit_at' => \Carbon\Carbon::now()->subDays(rand(0, 10)),

@@ -8,7 +8,7 @@
         </p>
     </div>
 
-    <button class="btn btn-primary create-patient">
+    <button class="btn btn-primary-custom create-patient">
         <i class="bi bi-plus-lg"></i>
         {{ __('app.add-patients') }}
     </button>
@@ -160,7 +160,7 @@
                         @foreach ($patients as $key => $patient)
                             <tr class="expandable-row" data-bs-target="#patientDetails-{{ $key }}" data-id="{{ $patient->id }}"
                                 data-first-name="{{ $patient->first_name }}" data-last-name="{{ $patient->last_name }}"
-                                data-patient-reference="{{ $patient->reference_number }}" data-phone="{{ $patient->phone }}"
+                                data-patient-reference="{{ $patient->reference }}" data-phone="{{ $patient->phone }}"
                                 data-email="{{ $patient->email }}" data-dateofbirth="{{ $patient->date_of_birth }}"
                                 data-age="{{ \Carbon\Carbon::parse($patient->date_of_birth)->age }}"
                                 data-gender="{{ $patient->gender }}" data-genderlang="{{ __('app.gender-' . $patient->gender) }}"
@@ -174,8 +174,8 @@
                                 data-preferred-contact-lang="{{ __('app.contact-' . $patient->preferred_contact) }}"
                                 data-insurance="{{ $patient->insurance }}" data-insurance-number="{{ $patient->insurance_number }}"
                                 data-update-patient-route={{ route('patients.update', ['id' => $patient->id]) }}
-                                data-archive-patient-route={{ route('patients.archive', ['id' => $patient->id]) }}
-                                data-restore-patient-route={{ route('patients.restore', ['id' => $patient->id]) }}
+                                {{-- data-archive-patient-route={{ route('patients.archive', ['id' => $patient->id]) }}
+                                data-restore-patient-route={{ route('patients.restore', ['id' => $patient->id]) }} --}}
                                 data-destroy-patient-route={{ route('patients.destroy', ['id' => $patient->id]) }}>
 
                                 <td>
@@ -185,7 +185,7 @@
                                         </div>
                                         <div>
                                             <div class="fw-semibold fs-6">{{ $patient->first_name }} {{ $patient->last_name }}</div>
-                                            <small class="text-muted-custom fs-6">{{ $patient->reference_number }}</small>
+                                            <small class="text-muted-custom fs-6">{{ $patient->reference }}</small>
                                         </div>
                                     </div>
                                 </td>
@@ -205,30 +205,32 @@
                                 </td>
 
                                 <td>
-                                    <button class="btn btn-soft btn-icon view-patient m-1" title="{{ __('app.view') }}"
-                                        data-patient-reference="{{ $patient->reference_number }}">
-                                        <i class="bi bi-eye"></i>
+                                    <button class="btn btn-primary-custom btn-icon fs-6 view-patient m-1" title="{{ __('app.view') }}"
+                                        data-patient-reference="{{ $patient->reference }}">
+                                        <i class="bi bi-eye-fill"></i>
                                     </button>
                                     <button id="edit-patient-{{ $patient->id }}"
-                                        class="btn btn-soft btn-icon text-warning edit-patient m-1" title="{{ __('app.edit') }}"
-                                        data-patient-reference="{{ $patient->reference_number }}">
-                                        <i class="bi bi-pencil"></i>
+                                        {{-- class="btn btn-soft btn-icon fs-4 text-warning edit-patient m-1" --}}
+                                        class="btn btn-warning-custom btn-icon fs-6 text-warning edit-patient m-1"
+                                        title="{{ __('app.edit') }}" data-patient-reference="{{ $patient->reference }}">
+                                        <i class="bi bi-pencil-fill"></i>
                                     </button>
-                                    @if($patient->status === 'active')
-                                        <button class="btn btn-soft btn-icon text-danger archive-patient m-1"
-                                            title="{{ __('app.archive') }}" data-patient-reference="{{ $patient->reference_number }}">
-                                            <i class="bi bi-archive"></i>
-                                        </button>
+                                    {{-- <button class="btn btn-soft btn-icon fs-4 text-danger destroy-patient m-1" --}}
+                                    <button class="btn btn-danger-custom btn-icon fs-6 text-danger destroy-patient m-1"
+                                        title="{{ __('app.delete') }}" data-patient-reference="{{ $patient->reference }}">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                    {{-- @if($patient->status === 'active')
+                                    <button class="btn btn-soft btn-icon fs-4 text-danger archive-patient m-1"
+                                        title="{{ __('app.archive') }}" data-patient-reference="{{ $patient->reference }}">
+                                        <i class="bi bi-archive-fill"></i>
+                                    </button>
                                     @else
-                                        <button class="btn btn-soft btn-icon text-danger restore-patient m-1"
-                                            title="{{ __('app.restore') }}" data-patient-reference="{{ $patient->reference_number }}">
-                                            <i class="bi bi-archive"></i>
-                                        </button>
-                                    @endif
-                                    <button class="btn btn-soft btn-icon text-danger destroy-patient m-1"
-                                        title="{{ __('app.delete') }}" data-patient-reference="{{ $patient->reference_number }}">
-                                        <i class="bi bi-archive"></i>
+                                    <button class="btn btn-soft btn-icon fs-4 text-danger restore-patient m-1"
+                                        title="{{ __('app.restore') }}" data-patient-reference="{{ $patient->reference }}">
+                                        <i class="bi bi-archive-fill"></i>
                                     </button>
+                                    @endif --}}
                                 </td>
                                 {{-- <td class="text-end">
                                     <button class="expand-btn" type="button" aria-label="Expand patient details">

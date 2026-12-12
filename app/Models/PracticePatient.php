@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'address',
     'date_of_birth',
     'email',
-    'reference_number',
+    'reference',
     'status',
     'preferred_contact',
     'insurance',
@@ -67,17 +67,25 @@ class PracticePatient extends Model
      * with a background color
      * @return Attribute
      */
-    protected function avatarHtml(): Attribute
+    protected function avatarHtml($big = false): Attribute
+    {
+        return Attribute::get(
+            fn() => $this->avatarHtmlCode()
+        );
+    }
+    public function avatarHtmlCode(bool $big = false): string
     {
         $initials = strtoupper(substr($this->first_name, 0, 1) . substr($this->last_name, 0, 1));
-        $color = substr($this->reference_number, strrpos($this->reference_number, '-') + 1);
+        $color = substr($this->reference, strrpos($this->reference, '-') + 1);
         $lightColor = $this->lightBg($color);
 
-        $html = '<div class="patient-avatar text-dark" style="background-color: #' . $lightColor . ';">' . $initials . '</div>';
+        $html = '<div class="patient-avatar text-dark';
+        if ($big) {
+            $html .= ' patient-detail-avatar fs-3';
+        }
+        $html .= '" style="background-color: #' . $lightColor . ';">' . $initials . '</div>';
 
-        return Attribute::get(
-            fn() => $html
-        );
+        return $html;
     }
     /**
      * Returns a lighter color based on a hex color provided
@@ -136,9 +144,25 @@ class PracticePatient extends Model
     }
 
     /**
+     * Create a unique reference for patient
+     * avoiding visually confusing chars like 0/O and 1/I
+     */
+    public static function createUniqueReference(): string
+    {
+        $chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        do {
+            $ref = 'PAT-';
+            for ($i = 0; $i < 6; $i++) {
+                $ref .= $chars[random_int(0, strlen($chars) - 1)];
+            }
+        } while (static::where('reference', $ref)->exists());
+
+        return $ref;
+    }
+
+    /**
      * RELATIONS
      */
-
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
