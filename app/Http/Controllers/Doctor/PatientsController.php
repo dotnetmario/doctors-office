@@ -38,9 +38,10 @@ class PatientsController extends Controller
 
         $allowedSorts = [
             'first_name',
+            'email',
             'date_of_birth',
+            'status',
             'created_at',
-            'status'
         ];
 
         $sort = in_array($request->sort, $allowedSorts) ? $request->sort : 'created_at';
