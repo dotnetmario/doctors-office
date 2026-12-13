@@ -73,6 +73,33 @@ class PracticePatient extends Model
             fn() => $this->avatarHtmlCode()
         );
     }
+
+    protected function ageFormatted(): Attribute
+    {
+        return Attribute::get(function () {
+            $dob = \Carbon\Carbon::parse($this->date_of_birth);
+            $diff = $dob->diff(\Carbon\Carbon::now());
+
+            $parts = [];
+            if ($diff->y > 0) {
+                $l = $diff->y === 1 ? trans('app.year') : trans('app.years');
+                $parts[] = $diff->y . ' ' . $l;
+            }
+            // display months if it's still a child
+            if ($diff->m > 0 && $diff->y < 5) {
+                $l = $diff->m === 1 ? trans('app.month') : trans('app.months');
+                $parts[] = $diff->m . ' ' . $l;
+            }
+            // if years and months are 0
+            if ($diff->y === 0 && $diff->m === 0) {
+                $l = $diff->d === 1 ? trans('app.day') : trans('app.days');
+                $parts[] = $diff->d . ' ' . $l;
+            }
+
+            return $parts ? implode(' ', $parts) : '';
+        });
+    }
+
     public function avatarHtmlCode(bool $big = false): string
     {
         $initials = strtoupper(substr($this->first_name, 0, 1) . substr($this->last_name, 0, 1));

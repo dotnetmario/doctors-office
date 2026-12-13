@@ -14,7 +14,6 @@ class PatientsController extends Controller
     public function index(Request $request)
     {
         $doctorId = auth()->id();
-        $organizationId = $request->organization_id;
 
         // Get the doctor's organization
         $organizationId = auth()->user()
@@ -24,27 +23,67 @@ class PatientsController extends Controller
         // Base patient query
         $baseQuery = PracticePatient::query()
             ->where('organization_id', $organizationId)
-            // ->join('organizations')
         ;
 
         // Statistics
-        $statistics = [
-            'total' => (clone $baseQuery)->count(),
+        $statistics = (clone $baseQuery)
+            ->selectRaw('
+                    COUNT(*) as total,
+                    SUM(CASE WHEN status = "active" THEN 1 ELSE 0 END) as active,
+                    SUM(CASE WHEN first_visit_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as new
+                ',
+                [now()->subDays(10), now()]
+            )
+            ->first();
 
-            'active' => (clone $baseQuery)
-                ->where('status', 'active')
-                ->count(),
-
-            'new' => (clone $baseQuery)
-                ->whereBetween('first_visit_at', [
-                    now()->subDays(10),
-                    now()
-                ])
-                ->count(),
+        $allowedSorts = [
+            'first_name',
+            'date_of_birth',
+            'created_at',
+            'status'
         ];
+
+        $sort = in_array($request->sort, $allowedSorts) ? $request->sort : 'created_at';
+        $direction = $request->direction === 'asc' ? 'asc' : 'desc';
+
 
         // Patients table
         $patients = (clone $baseQuery)
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    // first_name, last_name, phone, email, address, reference, insurance, insurance_number
+                    $terms = array_filter(explode(' ', $search));
+
+                    foreach ($terms as $term) {
+                        $q->where(function ($qq) use ($term) {
+                            $qq
+                                ->where('first_name', 'LIKE', "%{$term}%")
+                                ->orWhere('last_name', 'LIKE', "%{$term}%")
+                                ->orWhere('phone', 'LIKE', "%{$term}%")
+                                ->orWhere('email', 'LIKE', "%{$term}%")
+                                ->orWhere('address', 'LIKE', "%{$term}%")
+                                ->orWhere('reference', 'LIKE', "%{$term}%")
+                                ->orWhere('insurance', 'LIKE', "%{$term}%")
+                                ->orWhere('insurance_number', 'LIKE', "%{$term}%")
+                            ;
+                        });
+                    }
+                });
+            })
+            ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($request->gender, fn($q, $g) => $q->where('gender', $g))
+            ->when($request->date_filter, function ($query, $filter) use ($request) {
+                $from = $request->date_from;
+                $to = $request->date_to;
+
+                if ($filter === 'between' && $from && $to) {
+                    $query->whereBetween('last_visit_at', [$from, $to]);
+                } elseif ($filter === 'before' && $from) {
+                    $query->where('last_visit_at', '<', $from);
+                } elseif ($filter === 'after' && $from) {
+                    $query->where('last_visit_at', '>', $from);
+                }
+            })
             ->select([
                 'id',
                 'organization_id',
@@ -69,8 +108,9 @@ class PatientsController extends Controller
                 'createdBy:id,first_name,last_name',
                 'organization:id,name',
             ])
-            ->latest()
-            ->paginate(15);
+            ->orderBy($sort, $direction)
+            ->paginate(15)
+            ->withQueryString();
 
 
         return view('doctor.patients', compact('patients', 'statistics'));

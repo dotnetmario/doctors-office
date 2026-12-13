@@ -76,7 +76,10 @@
     <div class="patient-card-table">
         <div class="section-header">
             <div>
-                <h5 class="section-heading">{{ __('app.patient-directory') }}</h5>
+                <h2 class="section-heading fs-4 text-start">
+                    <i class="bi bi-people-fill mx-2 text-success"></i>
+                    {{ __('app.patient-directory') }}
+                </h2>
                 <p class="section-description">
                     {{ __('app.patient-directory-info') }}
                 </p>
@@ -90,49 +93,109 @@
 
 
         <!-- SEARCH AND FILTERS -->
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            <div class="input-group search-box">
-                <span class="input-group-text btn btn-outline-custom">
-                    <i class="bi bi-search"></i>
-                </span>
-                <input type="search" id="patientSearch" class="form-control search-field-group"
-                    placeholder="{{ __('app.searchable-fields') }}">
-            </div>
+        <div>
+            <form action="{{ route('patients.index') }}" method="get"
+                class="row g-2 mb-4 py-3 px-1 px-sm-2 px-md-4 bg-light rounded search-block">
+                <div class="col-12 row g-0 my-2">
+                    <div class="col-12 col-md-6 my-1 px-md-2">
+                        <input type="text" class="form-control" id="searchSearchFilter"
+                            placeholder="{{ __('app.searchable-fields') }}" name="search" autocomplete="search"
+                            value="{{ request('search') }}">
+                    </div>
 
-            <select class="form-select" id="statusFilter" style="width:145px;">
-                <option value="">{{ __('app.all-statuses') }}</option>
-                <option value="active">{{ __('app.active') }}</option>
-                <option value="inactive">{{ __('app.archived') }}</option>
-            </select>
+                    <div class="col-6 col-md-3 my-1 pe-1 pe-sm-2 px-md-2">
+                        <select class="form-select" name="status" id="searchStatusFilter">
+                            <option value="">{{ __('app.all-statuses') }}</option>
+                            <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>
+                                {{ __('app.active') }}
+                            </option>
+                            <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>
+                                {{ __('app.archived') }}
+                            </option>
+                        </select>
+                    </div>
 
-            <select class="form-select" id="genderFilter" style="width:145px;">
-                <option value="">{{ __('app.all-genders') }}</option>
-                <option value="female">{{ __('app.gender-female') }}</option>
-                <option value="male">{{ __('app.gender-male') }}</option>
-            </select>
+                    <div class="col-6 col-md-3 my-1 ps-1 ps-sm-2 px-md-2">
+                        <select class="form-select" name="gender" id="searchGenderFilter">
+                            <option value="">{{ __('app.all-genders') }}</option>
+                            <option value="male" {{ request('gender') === 'male' ? 'selected' : '' }}>
+                                {{ __('app.gender-male') }}
+                            </option>
+                            <option value="female" {{ request('gender') === 'female' ? 'selected' : '' }}>
+                                {{ __('app.gender-female') }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
 
-            <button class="btn btn-outline-custom commingsoon" id="resetFilters">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>
-                {{ __('app.reset') }}
-            </button>
+                <div class="col-12 row g-0 my-2 ">
+                    <div class="col-12 col-md-6 my-1 px-md-2">
+                        <select name="date_filter" class="form-select" id="searchDateFilter">
+                            <option value="">{{ __('app.select-range-condition') }}</option>
+                            <option value="between" {{ request('date_filter') === 'between' ? 'selected' : '' }}>
+                                {{ __('app.between') }}
+                            </option>
+                            <option value="before" {{ request('date_filter') === 'before' ? 'selected' : '' }}>
+                                {{ __('app.before') }}
+                            </option>
+                            <option value="after" {{ request('date_filter') === 'after' ? 'selected' : '' }}>
+                                {{ __('app.after') }}
+                            </option>
+                        </select>
+                        <p id="searchDateFilterHint" class="section-description fw-bold d-none">
+                            <i class="bi bi-info-circle mx-1"></i>
+                            {{ __('app.select-range-condition-info') }}
+                        </p>
+                    </div>
+                    <div class="col-12 col-md-3 my-1 px-md-2">
+                        <input type="date" name="date_from" class="form-control" id="searchDateFilterFrom"
+                            value="{{ request('date_from') }}" disabled>
+                        <p class="section-description fw-bold">
+                            <i class="bi bi-calendar mx-1"></i>
+                            {{ __('app.start-date') }}
+                        </p>
+                    </div>
+                    <div class="col-12 col-md-3 my-1 px-md-2">
+                        <input type="date" name="date_to" class="form-control" id="searchDateFilterTo"
+                            value="{{ request('date_to') }}" disabled>
+                        <p class="section-description fw-bold">
+                            <i class="bi bi-calendar-check mx-1"></i>
+                            {{ __('app.end-date') }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 my-2">
+                    <div class="float-end">
+                        <button class="btn btn-primary-custom my-2 mx-3 float-end" type="submit">
+                            <i class="bi bi-search"></i>
+                            {{ __('app.search') }}
+                        </button>
+                        <a href="{{ route('patients.index') }}" class="btn btn-outline-custom my-2 mx-3 float-end">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            {{ __('app.reset') }}
+                        </a>
+                    </div>
+                </div>
+            </form>
         </div>
 
-
-        <!-- RESULTS SUMMARY -->
-
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <div class="text-muted-custom" style="font-size:11px;">
-                {{-- {{ __('app.showing') }} <strong id="visibleCount">15</strong> {{ __('app.patients') }} --}}
-            </div>
-
-            <select class="form-select" id="sortPatients" style="width:155px;">
-                <option value="">{{ __('app.sort-by') }}</option>
-                <option value="first_name">{{ __('app.name') }}</option>
-                <option value="last_visit_at">{{ __('app.last-visit') }}</option>
-                <option value="next_appointment">{{ __('app.next-appointment') }}</option>
-            </select>
-        </div>
-
+        @php
+            $sort = request('sort') ? request('sort') : 'created_at';
+            $direction = request('direction') ? request('direction') : 'desc';
+            $sortLink = function ($column, $label) use ($sort, $direction) {
+                $newDirection = ($sort === $column && $direction === 'desc') ? 'asc' : 'desc';
+                $icon = '';
+                if ($sort === $column) {
+                    $icon = $direction === 'desc' ? ' <i class="bi bi-caret-down-fill"></i>' : ' <i class="bi bi-caret-up-fill"></i>';
+                }
+                $url = request()->fullUrlWithQuery([
+                    'sort' => $column,
+                    'direction' => $newDirection,
+                ]);
+                return '<a href="' . $url . '" class="text-decoration-none">' . $label . $icon . '</a>';
+            };
+        @endphp
         <div class="table-responsive">
             @if($patients->isNotEmpty())
                 <table class="table align-middle custom-table">
@@ -147,10 +210,10 @@
                     </colgroup>
                     <thead>
                         <tr>
-                            <th>{{ __('app.patient') }}</th>
-                            <th>{{ __('app.contact') }}</th>
-                            <th>{{ __('app.age') }}</th>
-                            <th>{{ __('app.status') }}</th>
+                            <th>{!! $sortLink('first_name', __('app.patient')) !!}</th>
+                            <th>{!! $sortLink('email', __('app.contact')) !!}</th>
+                            <th>{!! $sortLink('date_of_birth', __('app.age')) !!}</th>
+                            <th>{!! $sortLink('status', __('app.status')) !!}</th>
                             <th>{{ __('app.actions') }}</th>
                             {{-- <th class="text-end">{{ __('app.details') }}</th> --}}
                         </tr>
@@ -163,9 +226,9 @@
                                 data-patient-reference="{{ $patient->reference }}" data-phone="{{ $patient->phone }}"
                                 data-email="{{ $patient->email }}" data-dateofbirth="{{ $patient->date_of_birth }}"
                                 data-age="{{ \Carbon\Carbon::parse($patient->date_of_birth)->age }}"
-                                data-gender="{{ $patient->gender }}" data-genderlang="{{ __('app.gender-' . $patient->gender) }}"
-                                data-status="{{ $patient->status }}" data-statushtml="{{ $patient->statusHtml }}"
-                                data-avatarhtml="{{ $patient->avatarHtml }}"
+                                data-age-formatted="{{ $patient->ageFormatted }}" data-gender="{{ $patient->gender }}"
+                                data-genderlang="{{ __('app.gender-' . $patient->gender) }}" data-status="{{ $patient->status }}"
+                                data-statushtml="{{ $patient->statusHtml }}" data-avatarhtml="{{ $patient->avatarHtml }}"
                                 data-organization-name="{{ $patient->organization->name }}"
                                 data-first-visit="{{\Carbon\Carbon::parse($patient->first_visit_at)->format('d M Y | H:i') }}"
                                 data-last-visit="{{\Carbon\Carbon::parse($patient->last_visit_at)->format('d M Y | H:i') }}"
@@ -173,8 +236,8 @@
                                 data-address="{{ $patient->address }}" data-preferred-contact="{{ $patient->preferred_contact }}"
                                 data-preferred-contact-lang="{{ __('app.contact-' . $patient->preferred_contact) }}"
                                 data-insurance="{{ $patient->insurance }}" data-insurance-number="{{ $patient->insurance_number }}"
-                                data-update-patient-route={{ route('patients.update', ['id' => $patient->id]) }}
-                                {{-- data-archive-patient-route={{ route('patients.archive', ['id' => $patient->id]) }}
+                                data-update-patient-route={{ route('patients.update', ['id' => $patient->id]) }} {{--
+                                data-archive-patient-route={{ route('patients.archive', ['id'=> $patient->id]) }}
                                 data-restore-patient-route={{ route('patients.restore', ['id' => $patient->id]) }} --}}
                                 data-destroy-patient-route={{ route('patients.destroy', ['id' => $patient->id]) }}>
 
@@ -184,7 +247,8 @@
                                             {!! $patient->avatarHtml !!}
                                         </div>
                                         <div>
-                                            <div class="fw-semibold fs-6">{{ $patient->first_name }} {{ $patient->last_name }}</div>
+                                            <div class="fw-semibold fs-6">{{ $patient->first_name }} {{ $patient->last_name }}
+                                            </div>
                                             <small class="text-muted-custom fs-6">{{ $patient->reference }}</small>
                                         </div>
                                     </div>
@@ -196,7 +260,7 @@
                                 </td>
 
                                 <td>
-                                    <div class="fw-semibold fs-6">{{ \Carbon\Carbon::parse($patient->date_of_birth)->age }}</div>
+                                    <div class="fw-semibold fs-6">{{ $patient->ageFormatted }}</div>
                                     <small class="text-muted-custom fs-6">{{ __('app.gender-' . $patient->gender) }}</small>
                                 </td>
 
@@ -205,17 +269,15 @@
                                 </td>
 
                                 <td>
-                                    <button class="btn btn-primary-custom btn-icon fs-6 view-patient m-1" title="{{ __('app.view') }}"
-                                        data-patient-reference="{{ $patient->reference }}">
+                                    <button class="btn btn-primary-custom btn-icon fs-6 view-patient m-1"
+                                        title="{{ __('app.view') }}" data-patient-reference="{{ $patient->reference }}">
                                         <i class="bi bi-eye-fill"></i>
                                     </button>
                                     <button id="edit-patient-{{ $patient->id }}"
-                                        {{-- class="btn btn-soft btn-icon fs-4 text-warning edit-patient m-1" --}}
                                         class="btn btn-warning-custom btn-icon fs-6 text-warning edit-patient m-1"
                                         title="{{ __('app.edit') }}" data-patient-reference="{{ $patient->reference }}">
                                         <i class="bi bi-pencil-fill"></i>
                                     </button>
-                                    {{-- <button class="btn btn-soft btn-icon fs-4 text-danger destroy-patient m-1" --}}
                                     <button class="btn btn-danger-custom btn-icon fs-6 text-danger destroy-patient m-1"
                                         title="{{ __('app.delete') }}" data-patient-reference="{{ $patient->reference }}">
                                         <i class="bi bi-trash-fill"></i>

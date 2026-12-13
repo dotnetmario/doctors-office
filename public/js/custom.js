@@ -301,6 +301,7 @@ $(document).on('click', '.view-patient', function (e) {
     const phone = $(row).data('phone');
     const email = $(row).data('email');
     const age = $(row).data('age');
+    const ageFormatted = $(row).data('age-formatted');
     const genderlang = $(row).data('genderlang');
     const statushtml = $(row).data('statushtml');
     const avatarhtml = $(row).data('avatarhtml');
@@ -321,7 +322,7 @@ $(document).on('click', '.view-patient', function (e) {
     $(modal).find('.patient-fullname').text(firstName + ' ' + lastName);
     $(modal).find('.patient-reference').text(reference);
     $(modal).find('.patient-status').html(statushtml);
-    $(modal).find('.patient-age').text(age);
+    $(modal).find('.patient-age').text(ageFormatted);
     $(modal).find('.patient-gender').text(genderlang);
     $(modal).find('.patient-address').text(address);
     $(modal).find('.patient-created').text(created);
@@ -436,7 +437,57 @@ $(document).on('click', '.create-patient', function () {
     bootstrap.Modal.getOrCreateInstance(modal).show();
 });
 
+$(document).on('change', '#searchDateFilter', function () {
+    const filter = $(this).val();
+    const from = $(document).find('#searchDateFilterFrom');
+    const to = $(document).find('#searchDateFilterTo');
+    const hint = $(document).find('#searchDateFilterHint');
 
+    if (filter === '') {
+        // disable the fields
+        $(from).attr('disabled', 'disabled');
+        $(to).attr('disabled', 'disabled');
+        // reset the values
+        $(from).val('');
+        $(to).val('');
+        // hide the hint
+        $(hint).addClass('d-none');
+    } else if (filter === 'between') {
+        // enable the fields
+        $(from).removeAttr('disabled');
+        $(to).removeAttr('disabled');
+        // display the hint
+        $(hint).removeClass('d-none');
+    } else if (filter === 'before' || filter === 'after') {
+        $(from).removeAttr('disabled');
+        $(to).attr('disabled', 'disabled');
+        // hide the hint
+        $(hint).addClass('d-none');
+        $(to).val('');
+    }
+});
+// trigger change on page reload
+$(document).find('#searchDateFilter').trigger('change');
+
+
+// $(document).on('click', '#resetSearchFilters', function (e) {
+//     const search = $(document).find('#searchSearchFilter');
+//     const status = $(document).find('#searchStatusFilter');
+//     const gender = $(document).find('#searchGenderFilter');
+//     const filter = $(document).find('#searchDateFilter');
+//     const from = $(document).find('#searchDateFilterFrom');
+//     const to = $(document).find('#searchDateFilterTo');
+
+
+//     $(search).val('');
+//     $(status).val('');
+//     $(gender).val('');
+//     $(filter).val('');
+//     $(from).val('');
+//     $(to).val('');
+
+//     $(filter).trigger('change');
+// });
 
 /* ===============================================================
 A QUICK WAY TO CHANGE PATIENTS STATUSES (FROM: ACTIVE TO ARCHIVED)
