@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppointmentsController;
 use App\Http\Controllers\Doctor\DashboardController;
 use App\Http\Controllers\Doctor\PatientsController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/create', [PatientsController::class, 'create'])->name('create');
         Route::post('/{id}/edit', [PatientsController::class, 'update'])->name('update');
         Route::delete('/{id}', [PatientsController::class, 'destroy'])->name('destroy');
+    });
+    
+    Route::prefix('appointments')->name('appointments.')->group(function () {
+        Route::get('/', [AppointmentsController::class, 'index'])->name('index');
+        Route::get('/calendar', [AppointmentsController::class, 'calendar'])->name('calendar');
     });
 });
 

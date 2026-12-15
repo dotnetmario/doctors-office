@@ -20,13 +20,13 @@ return new class extends Migration {
 
         // Possible statuses:
         // ================================
-        // Status	Meaning
-        // pending	Waiting for confirmation
-        // confirmed	Confirmed appointment
-        // rejected	Request rejected
-        // cancelled	Cancelled
-        // completed	Consultation completed
-        // no_show	Patient didn't attend
+        // Status	        Meaning
+        // pending	        Waiting for confirmation
+        // confirmed	    Confirmed appointment
+        // rejected	        Request rejected
+        // cancelled	    Cancelled
+        // completed	    Consultation completed
+        // no_show	        Patient didn't attend
         // A cancelled appointment should generally remain in the database for history and reporting.
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
@@ -34,13 +34,15 @@ return new class extends Migration {
             $table->unsignedBigInteger('doctor_user_id');
             $table->unsignedBigInteger('practice_patient_id');
             $table->unsignedBigInteger('created_by');
-            $table->unsignedBigInteger('confirmed_by');
-            $table->unsignedBigInteger('cancelled_by');
+            $table->unsignedBigInteger('confirmed_by')->nullable();
+            $table->unsignedBigInteger('cancelled_by')->nullable();
 
             $table->enum('booking_type', ['request', 'instant', 'manual'])->default('manual');
             $table->enum('status', ['pending', 'confirmed', 'cancelled', 'rejected', 'completed', 'no_show'])->default('confirmed');
+            $table->enum('appointment_type', ['consultation', 'follow_up', 'checkup', 'emergency', 'other'])->default('consultation');
             $table->timestamp('starts_at');
             $table->timestamp('ends_at');
+            $table->timestamp('cancelled_at')->nullable();
             $table->text('cancellation_reason')->nullable();
             $table->timestamp('confirmed_at')->nullable();
             $table->text('notes')->nullable();

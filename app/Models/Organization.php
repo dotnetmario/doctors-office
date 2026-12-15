@@ -23,6 +23,11 @@ class Organization extends Model
         return $this->hasMany(PracticePatient::class);
     }
 
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
     public function organizationMembers(): HasMany
     {
         return $this->hasMany(OrganizationMember::class);

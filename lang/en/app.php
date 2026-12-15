@@ -139,4 +139,22 @@ return [
     'search' => 'Search',
     'start-date' => 'Start date',
     'end-date' => 'End date',
+
+    'appointment-status-pending' => 'Pending',
+    'appointment-status-confirmed' => 'Confirmed',
+    'appointment-status-cancelled' => 'Cancelled',
+    'appointment-status-rejected' => 'Rejected',
+    'appointment-status-completed' => 'Completed',
+    'appointment-status-no_show' => 'No-show',
+
+    'appointment-title' => 'Appointment for',
+    'appointment-type-consultation' => 'Consultation',
+    'appointment-type-follow_up' => 'Follow up',
+    'appointment-type-checkup' => 'Checkup',
+    'appointment-type-emergency' => 'Emergency',
+    'appointment-type-other' => 'Other',
+
+    'booking-type-request' => 'Request',
+    'booking-type-instant' => 'Instant',
+    'booking-type-manual' => 'Manual',
 ]; 

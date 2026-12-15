@@ -14,12 +14,16 @@
     <link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}">
     <link rel="stylesheet" href="{{ asset('css/bootstrap-icons.css') }}">
     {{-- <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}"> --}}
-    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+    
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="{{ asset('js/bootstrap.js') }}"></script>
     <script src="{{ asset('js/jquery.js') }}"></script>
+
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+    @yield('custom-page-css')
+
 </head>
 
 <body>
@@ -41,7 +45,7 @@
             <a href="{{ route('patients.index') }}" class="nav-link {{ Route::is('patients.index') ? 'active' : ''}}">
                 <i class="bi bi-people"></i> {{ __('app.patients') }}
             </a>
-            <a href="#" class="nav-link">
+            <a href="{{ route('appointments.index') }}" class="nav-link {{ Route::is('appointments.index') ? 'active' : ''}}">
                 <i class="bi bi-calendar3"></i> {{ __('app.appointments') }}
             </a>
             <a href="#" class="nav-link">
@@ -155,6 +159,8 @@
 
     {{-- <script src="{{ asset('js/datatables.min.js') }}"></script> --}}
     <script src="{{ asset('js/custom.js') }}"></script>
+
+    @yield('custom-page-js')
 </body>
 
 </html>

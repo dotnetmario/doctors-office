@@ -8,6 +8,7 @@ use App\Models\User;
 use Hash;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
@@ -17,24 +18,57 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
+
+
+
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->command->info('Droping tables...');
+        DB::statement('DROP TABLE IF EXISTS `appointments`, `appointment_preferences`, `appointment_types`, `availability_exceptions`, `cache`, `cache_locks`, `consultations`, `consultation_documents`, `consultation_summaries`, `doctor_profiles`, `doctor_specialties`, `failed_jobs`, `jobs`, `job_batches`, `migrations`, `model_has_permissions`, `model_has_roles`, `organizations`, `organization_members`, `passkeys`, `password_reset_tokens`, `patient_documents`, `patient_notes`, `permissions`, `practice_patients`, `roles`, `role_has_permissions`, `sessions`, `specialties`, `users`, `working_hours`;');
 
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        $this->command->info('Running migration...');
+        Artisan::call('migrate');
 
-        // users
-        // 'first_name', 'last_name', 'phone', 'status', 'email', 'password', 'terms_and_privacy'
+        // users / doctors
         $this->command->info('Seeding users...');
+        $users = $this->createUsers();
+        // organizations
+        $this->command->info('Seeding organizations...');
+        $organizations = $this->createOrganizations();
+
+        // specialties
+        $this->command->info('Seeding specialties...');
+        $specialties = $this->createSpecialties();
+
+
+        $doctorData = [];
+        $this->command->info('Seeding doctors...');
+        $doctorProfiles = $this->createDoctors($users, $doctorData);
+
+        $this->command->info('Seeding doctor_specialties...');
+        $doctorSpecialities = $this->assignDoctorSpecialties($doctorProfiles, $specialties, $doctorData);
+
+        $this->command->info('Seeding organization_members...');
+        $organizationMembers = $this->assignOrganizationMembers($organizations, $doctorData);
+
+        $this->command->info('Seeding Patients...');
+        $practicePatients = $this->createPracticePatients($doctorProfiles, $doctorData);
+
+        // appointments
+        $this->command->info('Seeding Appointments...');
+        $appointments = $this->createAppointments($doctorData);
+
+        $this->command->info('DONE!!!');
+    }
+
+    private function createUsers($count = 20): array
+    {
         $users = [];
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < $count; $i++) {
             $users[] = DB::table('users')->insertGetId([
                 'first_name' => fake()->firstName,
                 'last_name' => fake()->lastName,
-                'phone' => $this->fakeMoroccanPhone(),// fake()->phoneNumber(),
+                'phone' => $this->fakeMoroccanPhone(),
                 'role' => $i < 10 ? 'doctor' : 'patient',
                 'email' => fake()->email,
                 'password' => Hash::make('password'),
@@ -44,28 +78,33 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        return $users;
+    }
 
-        // name slug	type	email	phone	address	city	status	created_at	updated_at	deleted_at
-        $this->command->info('Seeding organizations...');
+    private function createOrganizations($count = 20)
+    {
         $organizations = [];
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < $count; $i++) {
             $name = fake()->firstName . '-' . fake()->streetName;
             $organizations[] = DB::table('organizations')->insertGetId([
                 'name' => $name,
                 'slug' => str_replace(' ', '', $name) . '-' . str_replace(':', '', fake()->macAddress),
                 'type' => 'individual',
                 'email' => fake()->email,
-                'phone' => $this->fakeMoroccanPhone(), // fake()->phoneNumber,
+                'phone' => $this->fakeMoroccanPhone(),
                 'address' => fake()->address,
                 'city' => fake()->city,
-                'status' => rand(0, 5) < 2 ? 'suspended' : 'active', //active, suspended
+                'status' => rand(0, 5) < 2 ? 'suspended' : 'active',
                 'created_at' => \Carbon\Carbon::now(),
                 'updated_at' => \Carbon\Carbon::now()
             ]);
         }
 
-        // specialties
-        $this->command->info('Seeding specialties...');
+        return $organizations;
+    }
+
+    private function createSpecialties()
+    {
         $specialtiesValues = [
             'Family medicine',
             'Pediatrics',
@@ -91,16 +130,14 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        return $specialties;
+    }
 
-        // doctor_specialties, doctor_profiles
-        $doctors = [];
-        // practice_patients, patient_profiles, 
-        $patients = [];
-        $preferredContact = ['phone', 'email', 'sms', 'whatsapp'];
-        // doctors
-        $this->command->info('Seeding doctors...');
+    private function createDoctors($users, &$doctorData)
+    {
+        $doctorProfiles = [];
         foreach ($users as $key => $user) {
-            $docProf = DB::table('doctor_profiles')->insertGetId([
+            $docId = DB::table('doctor_profiles')->insertGetId([
                 'user_id' => $user,
                 'professional_title' => 'Docteur ' . fake()->jobTitle,
                 'license_number' => str_replace(':', '', fake()->macAddress),
@@ -111,33 +148,51 @@ class DatabaseSeeder extends Seeder
                 'created_at' => \Carbon\Carbon::now(),
                 'updated_at' => \Carbon\Carbon::now()
             ]);
-            // doctor_profile_id	specialty_id	created_at	updated_at	
-            $max = rand(2, count($specialties) - 1);
-            $sps = array_rand($specialties, $max);
+            $doctorProfiles[] = $docId;
 
-            if ($key == 0) {
-                $this->command->info('Seeding doctor_specialties...');
-            }
-            foreach ($sps as $kk => $s) {
+            $doctorData[$docId]['user_id'] = $user;
+        }
+
+        return $doctorProfiles;
+    }
+
+    private function assignDoctorSpecialties($doctorProfiles, $specialties, &$doctorData)
+    {
+        $doctorSpecialties = [];
+        foreach ($doctorProfiles as $key => $doc) {
+            $spCount = rand(4, count($specialties) - 1);
+            $spcs = array_rand($specialties, $spCount);
+
+            foreach ($spcs as $kk => $s) {
                 if ($s <= 0) {
                     continue;
                 }
-                $docSpec = DB::table('doctor_specialties')->insertGetId([
-                    'doctor_profile_id' => $docProf,
+                $id = DB::table('doctor_specialties')->insertGetId([
+                    'doctor_profile_id' => $doc,
                     'specialty_id' => $s,
                     'created_at' => \Carbon\Carbon::now(),
                     'updated_at' => \Carbon\Carbon::now()
                 ]);
+
+                $doctorSpecialties[$doc][] = $id;
+
+                $doctorData[$doc]['specialties'][] = $s;
             }
-            // $max = rand(2, count($organizations) - 1);
-            // $orgs = array_rand($organizations, $max);
-            if ($key == 0) {
-                $this->command->info('Seeding organization_members...');
-            }
-            $docSpec = DB::table('organization_members')->insertGetId([
-                'user_id' => $user,
-                // 'organization_id' => $organizations[rand(0, count($organizations) - 1)],
-                'organization_id' => $organizations[$key],
+
+        }
+
+        return $doctorSpecialties;
+    }
+
+    // private function assignOrganizationMembers($users, $organizations, &$doctorData)
+    private function assignOrganizationMembers($organizations, &$doctorData)
+    {
+        $organizationMembers = [];
+        foreach ($doctorData as $key => $doc) {
+            $id = DB::table('organization_members')->insertGetId([
+                'user_id' => $doc['user_id'],
+                // doctor id starts at one
+                'organization_id' => $organizations[$key - 1],
                 'title' => 'Specialist ' . fake()->jobTitle,
                 'status' => (rand(0, 5) > 2) ? 'active' : (rand(0, 1) < 1 ? 'invited' : 'suspended'),
                 'joined_at' => \Carbon\Carbon::now(),
@@ -145,37 +200,115 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => \Carbon\Carbon::now()
             ]);
 
-            $doctors[] = $docProf;
+            $organizationMembers[$doc['user_id']] = $id;
+
+            // at the start all the users are doctors, and user ids are the same as doctor ids
+            // user_id = doctor_id
+            $doctorData[$key]['organization'] = $organizations[$key - 1];
         }
 
-        $this->command->info('Seeding Patients...');
-        for ($i = 0; $i < 2000; $i++) {
-            $pracPat = DB::table('practice_patients')->insertGetId([
-                'organization_id' => $organizations[rand(0, count($organizations) - 1)],
-                'created_by' => $doctors[rand(0, count($doctors) - 1)] ?? 1,
-
-                'first_name' => fake()->firstName,
-                'last_name' => fake()->lastName,
-                'date_of_birth' => fake()->date(),
-                'phone' => $this->fakeMoroccanPhone(),// fake()->phoneNumber,
-                'address' => fake()->address,
-                'email' => fake()->email,
-                'gender' => rand(0, 1) > 0 ? 'male' : 'female',
-                'preferred_contact' => $preferredContact[rand(0, 3)],
-                'insurance' => fake()->domainName,
-                'insurance_number' => str_replace(':', '', fake()->macAddress),
-
-                // 'reference' => 'PAT-' . substr(str_replace(':', '', fake()->macAddress), 0, 6),
-                'reference' => PracticePatient::createUniqueReference(),
-                'status' => rand(0, 5) < 2 ? 'archived' : 'active',
-                'first_visit_at' => \Carbon\Carbon::now()->subDays(rand(20, 60)),
-                'last_visit_at' => \Carbon\Carbon::now()->subDays(rand(0, 10)),
-                'created_at' => \Carbon\Carbon::now(),
-                'updated_at' => \Carbon\Carbon::now()
-            ]);
-        }
+        return $organizationMembers;
     }
 
+    private function createPracticePatients($doctorProfiles, &$doctorData)
+    {
+        $preferredContact = ['phone', 'email', 'sms', 'whatsapp'];
+        $count = rand(50, 100);
+
+        $practicePatients = [];
+        foreach ($doctorProfiles as $doc) {
+            for ($i = 0; $i < $count; $i++) {
+                $pracPat = DB::table('practice_patients')->insertGetId([
+                    'organization_id' => (int) $doctorData[$doc]['organization'],
+                    'created_by' => $doc,
+
+                    'first_name' => fake()->firstName,
+                    'last_name' => fake()->lastName,
+                    'date_of_birth' => fake()->date(),
+                    'phone' => $this->fakeMoroccanPhone(),
+                    'address' => fake()->address,
+                    'email' => fake()->email,
+                    'gender' => rand(0, 1) > 0 ? 'male' : 'female',
+                    'preferred_contact' => $preferredContact[rand(0, 3)],
+                    'insurance' => fake()->domainName,
+                    'insurance_number' => str_replace(':', '', fake()->macAddress),
+
+                    'reference' => PracticePatient::createUniqueReference(),
+                    'status' => rand(0, 5) < 2 ? 'archived' : 'active',
+                    'first_visit_at' => \Carbon\Carbon::now()->subDays(rand(20, 60)),
+                    'last_visit_at' => \Carbon\Carbon::now()->subDays(rand(0, 10)),
+                    'created_at' => \Carbon\Carbon::now(),
+                    'updated_at' => \Carbon\Carbon::now()
+                ]);
+
+                $doctorData[$doc]['patients'][$pracPat] = [];
+
+                $practicePatients[] = $pracPat;
+            }
+        }
+
+        return $practicePatients;
+    }
+
+    private function createAppointments(&$doctorData)
+    {
+        $bookingTypes = ['request', 'instant', 'manual'];
+        $statuses = ['pending', 'confirmed', 'cancelled', 'rejected', 'completed', 'no_show'];
+        $appointmentTypes = ['consultation', 'follow_up', 'checkup', 'emergency', 'other'];
+        $appointments = [];
+
+        foreach ($doctorData as $docId => $doc) {
+            foreach ($doc['patients'] as $patId => $pat) {
+                // randomize the appointments count
+                $appointmentsCount = rand(1, 15);
+
+                for ($i = 0; $i < $appointmentsCount; $i++) {
+                    $status = $statuses[rand(0, 5)];
+                    $type = $appointmentTypes[rand(0, 4)];
+
+                    // spread the appointments accross 3 months starting from 2 months in the future
+                    $day = \Carbon\Carbon::now()->addMonths(2)->subDays(rand(1, 90));
+                    // Random start time between 8:00 and 16:45
+                    $hour = rand(8, 16);
+                    $minute = [0, 15, 30, 45][rand(0, 3)];
+                    // start datetime of the appointment
+                    $startDate = $day->copy()->setTime($hour, $minute);
+                    // Duration: 30, 60, 90 or 120 minutes
+                    $duration = [30, 60, 90, 120][rand(0, 3)];
+                    $endDate = $startDate->copy()->addMinutes($duration);
+
+                    $patAppoint = DB::table('appointments')->insertGetId([
+                        'organization_id' => $doc['organization'],
+                        'doctor_user_id' => $doc['user_id'],
+                        'practice_patient_id' => $patId,
+
+                        'booking_type' => 'manual',
+                        'created_by' => $docId,
+                        'appointment_type' => $type,
+                        'status' => $status,
+                        // appointment must have been confirmed
+                        'confirmed_by' => in_array($status, ['confirmed', 'completed']) ? $docId : null,
+                        // appointment must have been cancelled
+                        'cancelled_by' => in_array($status, ['cancelled', 'rejected', 'no_show']) ? $docId : null,
+
+                        'starts_at' => $startDate,
+                        'ends_at' => $endDate,
+                        'cancelled_at' => ($status === 'cancelled') ? $day->copy()->addDays(rand(1, 3)) : null,
+                        'cancellation_reason' => ($status === 'cancelled') ? fake()->paragraph(rand(1, 3)) : null,
+                        'confirmed_at' => ($status === 'confirmed') ? $day->copy()->subDays(rand(1, 7)) : null,
+                        'notes' => fake()->paragraphs(rand(1, 3), true),
+                        'created_at' => \Carbon\Carbon::now(),
+                        'updated_at' => \Carbon\Carbon::now()
+                    ]);
+
+                    $appointments[$patId][] = $patAppoint;
+                    $doctorData[$docId]['patients'][$patId]['appointments'][] = $patAppoint;
+                }
+            }
+        }
+
+        return $appointments;
+    }
 
     private function fakeMoroccanPhone(): string
     {

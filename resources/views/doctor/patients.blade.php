@@ -18,52 +18,52 @@
 @section('content')
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
-            <div class="patient-card hoverable">
+            <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon teal">
                         <i class="bi bi-people"></i>
                     </div>
+                    <div class="stat-value" id="totalPatients">{{ $statistics['total'] ?? '--' }}</div>
                 </div>
-                <div class="stat-value" id="totalPatients">{{ $statistics['total'] ?? '--' }}</div>
                 <div class="stat-label">{{ __('app.total-patients') }}</div>
                 <div class="stat-caption">{{ __('app.registred-patients') }}</div>
             </div>
         </div>
 
         <div class="col-6 col-xl-3">
-            <div class="patient-card hoverable">
+            <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon green">
                         <i class="bi bi-person-check"></i>
                     </div>
+                    <div class="stat-value" id="activePatients">{{ $statistics['active'] ?? '--' }}</div>
                 </div>
-                <div class="stat-value" id="activePatients">{{ $statistics['active'] ?? '--' }}</div>
                 <div class="stat-label">{{ __('app.active-patients') }}</div>
                 <div class="stat-caption">{{ __('app.ongoing-activity-patients') }}</div>
             </div>
         </div>
 
         <div class="col-6 col-xl-3">
-            <div class="patient-card hoverable">
+            <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon blue">
                         <i class="bi bi-person-plus"></i>
                     </div>
+                    <div class="stat-value" id="newPatients">{{ $statistics['new'] ?? '--' }}</div>
                 </div>
-                <div class="stat-value" id="newPatients">{{ $statistics['new'] ?? '--' }}</div>
                 <div class="stat-label">{{ __('app.new-patients') }}</div>
                 <div class="stat-caption">{{ __('app.registred-this-month') }}</div>
             </div>
         </div>
 
         <div class="col-6 col-xl-3">
-            <div class="patient-card hoverable">
+            <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon orange">
                         <i class="bi bi-calendar-check"></i>
                     </div>
+                    <div class="stat-value">--</div>
                 </div>
-                <div class="stat-value">--</div>
                 <div class="stat-label">{{ __('app.appointment-today') }}</div>
                 <div class="stat-caption">{{ __('app.scheduled-patient-visit') }}</div>
             </div>

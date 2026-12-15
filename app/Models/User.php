@@ -70,9 +70,28 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasOne(DoctorProfile::class);
     }
-
     public function organizationMembers(): HasMany
     {
         return $this->hasMany(OrganizationMember::class);
+    }
+    public function patientsCreated(): HasMany
+    {
+        return $this->hasMany(PracticePatient::class, 'created_by', 'id');
+    }
+    public function appointmentsDoctor(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'doctor_user_id', 'id');
+    }
+    public function appointmentsCreated(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'created_by', 'id');
+    }
+    public function appointmentsConfirmed(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'confirmed_by', 'id');
+    }
+    public function appointmentsCancelled(): HasMany
+    {
+        return $this->hasMany(Appointment::class, 'cancelled_by', 'id');
     }
 }
