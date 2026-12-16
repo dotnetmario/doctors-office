@@ -289,13 +289,16 @@ class DatabaseSeeder extends Seeder
                         // appointment must have been confirmed
                         'confirmed_by' => in_array($status, ['confirmed', 'completed']) ? $docId : null,
                         // appointment must have been cancelled
-                        'cancelled_by' => in_array($status, ['cancelled', 'rejected', 'no_show']) ? $docId : null,
+                        // 'cancelled_by' => in_array($status, ['cancelled', 'rejected', 'no_show']) ? $docId : null,
+                        'cancelled_by' => ($status === 'cancelled') ? $docId : null,
 
                         'starts_at' => $startDate,
                         'ends_at' => $endDate,
                         'cancelled_at' => ($status === 'cancelled') ? $day->copy()->addDays(rand(1, 3)) : null,
                         'cancellation_reason' => ($status === 'cancelled') ? fake()->paragraph(rand(1, 3)) : null,
-                        'confirmed_at' => ($status === 'confirmed') ? $day->copy()->subDays(rand(1, 7)) : null,
+                        // 'confirmed_at' => ($status === 'confirmed') ? $day->copy()->subDays(rand(1, 7)) : null,
+                        'confirmed_at' => in_array($status, ['confirmed', 'completed']) ? $day->copy()->subDays(rand(1, 7)) : null,
+                        'completed_at' => ($status === 'completed') ? $day->copy()->subDays(rand(1, 7)) : null,
                         'notes' => fake()->paragraphs(rand(1, 3), true),
                         'created_at' => \Carbon\Carbon::now(),
                         'updated_at' => \Carbon\Carbon::now()

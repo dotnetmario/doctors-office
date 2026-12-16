@@ -85,6 +85,84 @@
     </div>
 
 
+    <div class="row g-3 mb-4">
+        <div class="card-custom patient-card hoverable col-12 row g-0">
+
+
+
+            {{-- <div class="col-6 col-xl-3 card-custom patient-card hoverable"> --}}
+            <div class="col-6 col-xl-3 ">
+                <div class="fw-bold fs-6 mb-3 text-center">{{ __('app.appointment-types') }}</div>
+
+                <span class="text-muted-custom -appointment-type">
+                    <span class="badge-custom appointment-type-consultation d-inline-block m-1">
+                        {{ __('app.appointment-type-consultation') }}
+                    </span>
+                </span>
+                <span class="text-muted-custom -appointment-type">
+                    <span class="badge-custom appointment-type-follow_up d-inline-block m-1">
+                        {{ __('app.appointment-type-follow_up') }}
+                    </span>
+                </span>
+                <span class="text-muted-custom -appointment-type">
+                    <span class="badge-custom appointment-type-checkup d-inline-block m-1">
+                        {{ __('app.appointment-type-checkup') }}
+                    </span>
+                </span>
+                <span class="text-muted-custom -appointment-type">
+                    <span class="badge-custom appointment-type-emergency d-inline-block m-1">
+                        {{ __('app.appointment-type-emergency') }}
+                    </span>
+                </span>
+                <span class="text-muted-custom -appointment-type">
+                    <span class="badge-custom appointment-type-other d-inline-block m-1">
+                        {{ __('app.appointment-type-other') }}
+                    </span>
+                </span>
+            </div>
+
+            {{-- <div class="col-6 col-xl-3 card-custom patient-card hoverable"> --}}
+            <div class="col-6 col-xl-3 ">
+                <div class="fw-bold fs-6 mb-3 text-center">{{ __('app.appointment-statuses') }}</div>
+                {{-- ['pending', 'confirmed', 'cancelled', 'rejected', 'completed', 'no_show'] --}}
+
+
+                <span class="badge-custom appointment-status-pending m-1 d-inline-block">
+                    <span class="appointment-status-pending-dot"></span>
+                    {{ __('app.appointment-status-pending') }}
+                </span>
+
+                <span class="badge-custom appointment-status-confirmed m-1 d-inline-block">
+                    <span class="appointment-status-confirmed-dot"></span>
+                    {{ __('app.appointment-status-confirmed') }}
+                </span>
+
+                <span class="badge-custom appointment-status-cancelled m-1 d-inline-block">
+                    <span class="appointment-status-cancelled-dot"></span>
+                    {{ __('app.appointment-status-cancelled') }}
+                </span>
+
+                <span class="badge-custom appointment-status-rejected m-1 d-inline-block">
+                    <span class="appointment-status-rejected-dot"></span>
+                    {{ __('app.appointment-status-rejected') }}
+                </span>
+
+                <span class="badge-custom appointment-status-completed m-1 d-inline-block">
+                    <span class="appointment-status-completed-dot"></span>
+                    {{ __('app.appointment-status-completed') }}
+                </span>
+
+                <span class="badge-custom appointment-status-no_show m-1 d-inline-block">
+                    <span class="appointment-status-no_show-dot"></span>
+                    {{ __('app.appointment-status-no_show') }}
+                </span>
+
+            </div>
+        </div>
+
+    </div>
+
+
     <div id="appointmentCalendar" class=""></div>
 
 

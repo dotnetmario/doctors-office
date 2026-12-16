@@ -44,6 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('appointments')->name('appointments.')->group(function () {
         Route::get('/', [AppointmentsController::class, 'index'])->name('index');
         Route::get('/calendar', [AppointmentsController::class, 'calendar'])->name('calendar');
+        Route::get('/{patient_id}/history', [AppointmentsController::class, 'history'])->name('history');   
     });
 });
 

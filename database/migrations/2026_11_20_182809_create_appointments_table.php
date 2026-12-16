@@ -45,6 +45,7 @@ return new class extends Migration {
             $table->timestamp('cancelled_at')->nullable();
             $table->text('cancellation_reason')->nullable();
             $table->timestamp('confirmed_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
             $table->text('notes')->nullable();
 
             $table->timestamps();

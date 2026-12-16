@@ -148,13 +148,43 @@ return [
     'appointment-status-no_show' => 'No-show',
 
     'appointment-title' => 'Appointment for',
-    'appointment-type-consultation' => 'Consultation',
-    'appointment-type-follow_up' => 'Follow up',
-    'appointment-type-checkup' => 'Checkup',
-    'appointment-type-emergency' => 'Emergency',
-    'appointment-type-other' => 'Other',
+    'appointment-type-consultation' => 'Consultation appointment',
+    'appointment-type-follow_up' => 'Follow up appointment',
+    'appointment-type-checkup' => 'Checkup appointment',
+    'appointment-type-emergency' => 'Emergency appointment',
+    'appointment-type-other' => 'Unspecified appointment',
 
     'booking-type-request' => 'Request',
     'booking-type-instant' => 'Instant',
     'booking-type-manual' => 'Manual',
+    'booking-type-request-lang' => 'Booking type: Request',
+    'booking-type-instant-lang' => 'Booking type: Instant',
+    'booking-type-manual-lang' => 'Booking type: Manual',
+
+    'appointments-history' => 'Appointment history',
+    'appointment-information' => 'Information',
+    'appointment-assigned-doctor' => 'Assigned doctor',
+    'appointment-created-by' => 'Created by',
+    'appointment-created-at' => 'Created at',
+    'appointment-confirmed-by' => 'Confirmed by',
+    'appointment-confirmed-at' => 'Confirmed at',
+    'appointment-starts-at' => 'Starts at',
+    'appointment-ends-at' => 'Ends at',
+    'appointment-cancelled-by' => 'Cancelled by',
+    'appointment-cancelled-at' => 'Cancelled at',
+    'appointment-cancellation-reason' => 'Cancellation reason',
+    'appointment-notes' => 'Notes',
+
+    'appointment-patient-information' => 'Patient information',
+
+    'appointment-additional-information' => 'Additional information',
+
+    'age-and-gender' => 'Age and gender',
+
+    'no-appointments-found' => 'No appointments found',
+    'appointments-history-of' => 'Appointments history of',
+    'edit-appointment' => 'Edit appointment',
+    
+    'appointment-types' => 'Appointment types',
+    'appointment-statuses' => 'Appointment statuses',
 ]; 

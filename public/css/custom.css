@@ -2390,9 +2390,9 @@ textarea.form-control {
     color: var(--primary-dark);
 }
 
-/* .appointment-icon {
-    background-color: var(--primary-light);
-} */
+/* =========================================
+    8. CALENDAR 
+========================================= */
 
 /* appointment booking types */
 .appointment-booking-type-request {
@@ -2400,7 +2400,7 @@ textarea.form-control {
     color: #4338ca;
 }
 
-.appointment-booking-type-instant {
+.appointment-booking-type-manual {
     background-color: #d1fae5;
     color: #059669;
 }
@@ -2551,8 +2551,53 @@ textarea.form-control {
     font-weight: 600;
     border-radius: 4px;
     padding: 2px 6px;
-    font-size: 2rem !important;
+    /* font-size: 2rem !important; */
     box-shadow: 0 20px 10px rgba(0, 0, 0, 0.1) !important;
+}
+
+.appointment-history-card {
+    font-weight: 600;
+    /* border-radius: 4px; */
+    /* box-shadow: 0 10px 5px rgba(0, 0, 0, 0.1) !important; */
+    box-shadow: 0 15px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.appointment-history-card-consultation {
+    /* background-color: #ede9fe !important; */
+    /* color: #7c3aed !important; */
+    border-left: 5px solid #7c3aed !important;
+    border-radius: 5px !important;
+}
+
+.appointment-history-card-follow_up {
+    /* background-color: #cffafe !important; */
+    /* color: #0891b2 !important; */
+    border-left: 5px solid #0891b2 !important;
+    border-radius: 5px !important;
+}
+
+
+.appointment-history-card-checkup {
+    /* background-color: #dcfce7 !important; */
+    /* color: #16a34a !important; */
+    border-left: 5px solid #16a34a !important;
+    border-radius: 5px !important;
+}
+
+
+.appointment-history-card-emergency {
+    /* background-color: #fee2e2 !important; */
+    /* color: #dc2626 !important; */
+    border-left: 5px solid #dc2626 !important;
+    border-radius: 5px !important;
+}
+
+
+.appointment-history-card-other {
+    /* background-color: #f1f5f9 !important; */
+    /* color: #64748b !important; */
+    border-left: 5px solid #64748b !important;
+    border-radius: 5px !important;
 }
 
 /* .status-success-dot {
@@ -3321,19 +3366,19 @@ textarea.form-control {
     margin-bottom: 18px;
 }
 
-.details-label,
+/* .details-label,
 .detail-label {
     font-size: 11px;
     color: var(--text-secondary);
     margin-bottom: 5px;
-}
+} */
 
-.detail-value {
+/* .detail-value {
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
     overflow-wrap: anywhere;
-}
+} */
 
 @keyframes detailsFade {
     from {
@@ -3533,18 +3578,27 @@ textarea.form-control {
 }
 
 .detail-label {
-    font-size: 10px;
-    color: var(--muted);
+    /* font-size: 10px; */
+    /* color: var(--muted); */
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: .5px;
+    /* letter-spacing: .5px; */
+    /* margin-bottom: 5px; */
+    /* ================ */
+    /* font-size: 11px; */
+    color: var(--text-secondary);
     margin-bottom: 5px;
 }
 
 .detail-value {
-    font-size: 12px;
+    /* font-size: 12px; */
     font-weight: 600;
     color: var(--text);
+    /* =============== */
+    /* font-size: 13px; */
+    /* font-weight: 600; */
+    /* color: var(--text); */
+    overflow-wrap: anywhere;
 }
 
 .detail-box {

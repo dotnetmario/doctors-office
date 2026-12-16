@@ -34,7 +34,8 @@
             <div class="mb-3">
                 <label class="form-label">{{ __('auth.email') }}</label>
                 <input type="email" class="form-control" name="email" placeholder="doctor@example.com" required
-                    value="{{ old('email') ?? 'mario@email.com' }}">
+                    {{-- value="{{ old('email') ?? 'mario@email.com' }}"> --}}
+                    value="{{ old('email') ?? \App\Models\User::first()->email }}">
             </div>
 
             <div class="mb-3">

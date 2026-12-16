@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'cancelled_at',
     'cancellation_reason',
     'confirmed_at',
+    'completed_at',
     'notes',
 ])]
 class Appointment extends Model
@@ -107,11 +108,141 @@ class Appointment extends Model
     protected function bookingTypeHtml(): Attribute
     {
         $html = '<span class="badge-custom appointment-booking-type-' . $this->booking_type . '">';
-        $html .= trans('app.booking-type-' . $this->booking_type);
+        $html .= trans('app.booking-type-' . $this->booking_type . '-lang');
         $html .= '</span>';
 
         return Attribute::get(
             fn() => $html
         );
     }
+
+    // format dates
+    /**
+     * @return Attribute
+     */
+    protected function startsAtFormatted(): Attribute
+    {
+        $date = '--';
+        if ($this->starts_at) {
+            $date = \Carbon\Carbon::parse($this->starts_at)->format('d M Y | H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+    protected function endsAtFormatted(): Attribute
+    {
+        $date = '--';
+        if ($this->ends_at) {
+            $date = \Carbon\Carbon::parse($this->ends_at)->format('d M Y | H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+    protected function cancelledAtFormatted(): Attribute
+    {
+        $date = '--';
+        if ($this->cancelled_at) {
+            $date = \Carbon\Carbon::parse($this->cancelled_at)->format('d M Y | H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+    protected function confirmedAtFormatted(): Attribute
+    {
+        $date = '--';
+        if ($this->confirmed_at) {
+            $date = \Carbon\Carbon::parse($this->confirmed_at)->format('d M Y | H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+    protected function completedAtFormatted(): Attribute
+    {
+        $date = '--';
+        if ($this->completed_at) {
+            $date = \Carbon\Carbon::parse($this->completed_at)->format('d M Y | H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+    protected function createdAtFormatted(): Attribute
+    {
+        $date = '--';
+        if ($this->created_at) {
+            $date = \Carbon\Carbon::parse($this->created_at)->format('d M Y | H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+
+
+
+    // 'doctor' => trim($a->doctor?->first_name . ' ' . $a->doctor?->last_name),
+    // 'doctor_email' => trim($a->doctor?->email),
+
+    // 'created_by' => trim($a->createdBy?->first_name . ' ' . $a->createdBy?->last_name),
+    // 'created_by_email' => trim($a->createdBy?->email),
+
+    // 'confirmed_by' => trim($a->confirmedBy?->first_name . ' ' . $a->confirmedBy?->last_name),
+    // 'confirmed_by_email' => trim($a->confirmedBy?->email),
+
+    // 'cancelled_by' => trim($a->cancelledBy?->first_name . ' ' . $a->cancelledBy?->last_name),
+    // 'cancelled_by_email' => trim($a->cancelledBy?->email),
+    protected function doctorNameFormatted(): Attribute
+    {
+        $name = '--';
+        if ($this->doctor?->first_name && $this->doctor?->last_name) {
+            $name = trim($this->doctor?->first_name . ' ' . $this->doctor?->last_name);
+        }
+
+        return Attribute::get(
+            fn() => $name
+        );
+    }
+    protected function createdByNameFormatted(): Attribute
+    {
+        $name = '--';
+        if ($this->createdBy?->first_name && $this->createdBy?->last_name) {
+            $name = trim($this->createdBy?->first_name . ' ' . $this->createdBy?->last_name);
+        }
+
+        return Attribute::get(
+            fn() => $name
+        );
+    }
+    protected function confirmedByNameFormatted(): Attribute
+    {
+        $name = '--';
+        if ($this->confirmedBy?->first_name && $this->confirmedBy?->last_name) {
+            $name = trim($this->confirmedBy?->first_name . ' ' . $this->confirmedBy?->last_name);
+        }
+
+        return Attribute::get(
+            fn() => $name
+        );
+    }
+    protected function cancelledByNameFormatted(): Attribute
+    {
+        $name = '--';
+        if ($this->cancelledBy?->first_name && $this->cancelledBy?->last_name) {
+            $name = trim($this->cancelledBy?->first_name . ' ' . $this->cancelledBy?->last_name);
+        }
+
+        return Attribute::get(
+            fn() => $name
+        );
+    }
+
 }

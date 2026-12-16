@@ -91,7 +91,7 @@ class AppointmentsController extends Controller
         $organizationId = auth()->user()->organizationMembers()->value('organization_id');
 
 
-        $events = Appointment::where('organization_id', $organizationId)
+        $appointments = Appointment::where('organization_id', $organizationId)
             ->where('starts_at', '>=', $request->start)
             ->where('ends_at', '<=', $request->end)
             ->with(
@@ -103,10 +103,10 @@ class AppointmentsController extends Controller
                 'cancelledBy:id,first_name,last_name,email',
             )
 
-            // ->first();
-            // dd($events, $events->doctor);
 
             ->get()
+            // ->first();
+            // dd($events, $events->doctor);
             ->map(fn($a) => [
                 'id' => $a->id,
                 'title' => $a->patient->first_name . ' ' . $a->patient->last_name . ' | ' . $a->patient->reference,
@@ -117,33 +117,49 @@ class AppointmentsController extends Controller
                 'color' => '#ffffff',
                 'contrastColor' => '#000000',
                 'extendedProps' => [
-                    'avatarhtml' => $a->patient->avatarHtmlCode(true),
-                    'first_name' => $a->patient->first_name,
-                    'last_name' => $a->patient->last_name,
+                    'id' => $a->id,
+
+                    // 'avatarhtml' => $a->patient->avatarHtmlCode(true),
+                    // 'first_name' => $a->patient->first_name,
+                    // 'last_name' => $a->patient->last_name,
+                    'name' => $a->patient->name,
                     'phone' => $a->patient->phone,
-                    'gender' => trans('app.gender-' . $a->patient->gender),
-                    'address' => $a->patient->address,
-                    'created' => \Carbon\Carbon::parse($a->patient->created_at)->format('d M Y | H:i'),
-                    'date_of_birth' => $a->patient->date_of_birth,
-                    'age' => $a->patient->ageFormatted,
                     'email' => $a->patient->email,
+                    'age' => $a->patient->ageFormatted,
+                    'gender' => trans('app.gender-' . $a->patient->gender),
                     'reference' => $a->patient->reference,
-                    'patient_statushtml' => $a->patient->statusHtml,
                     'preferred_contact' => trans('app.contact-' . $a->patient->preferred_contact),
                     'insurance' => $a->patient->insurance,
                     'insurance_number' => $a->patient->insurance_number,
-                    'first_visit_at' => \Carbon\Carbon::parse($a->patient->first_visit_at)->format('d M Y | H:i'),
-                    'last_visit_at' => \Carbon\Carbon::parse($a->patient->last_visit_at)->format('d M Y | H:i'),
-                    'organization_name' => $a->patient->organization->name,
+
+                    // 'address' => $a->patient->address,
+                    // 'created' => \Carbon\Carbon::parse($a->patient->created_at)->format('d M Y | H:i'),
+                    // 'date_of_birth' => $a->patient->date_of_birth,
+                    // 'patient_statushtml' => $a->patient->statusHtml,
+                    // 'first_visit_at' => \Carbon\Carbon::parse($a->patient->first_visit_at)->format('d M Y | H:i'),
+                    // 'last_visit_at' => \Carbon\Carbon::parse($a->patient->last_visit_at)->format('d M Y | H:i'),
+                    // 'organization_name' => $a->patient->organization->name,
                     // ======================================================
-                    'doctor' => trim($a->doctor?->first_name . ' ' . $a->doctor?->last_name),
+                    // doctorNameFormatted
+                    // createdByNameFormatted
+                    // confirmedByNameFormatted
+                    // cancelledByNameFormatted
+                    'doctor' => $a->doctorNameFormatted,
                     'doctor_email' => trim($a->doctor?->email),
-                    'created_by' => trim($a->createdBy?->first_name . ' ' . $a->createdBy?->last_name),
+
+                    'created_by' => $a->createdByNameFormatted,
                     'created_by_email' => trim($a->createdBy?->email),
-                    'confirmed_by' => trim($a->confirmedBy?->first_name . ' ' . $a->confirmedBy?->last_name),
+
+                    'confirmed_by' => $a->confirmedByNameFormatted,
                     'confirmed_by_email' => trim($a->confirmedBy?->email),
-                    'cancelled_by' => trim($a->cancelledBy?->first_name . ' ' . $a->cancelledBy?->last_name),
+
+                    'cancelled_by' => $a->cancelledByNameFormatted,
                     'cancelled_by_email' => trim($a->cancelledBy?->email),
+
+                    // startsAtFormatted
+                    // endsAtFormatted
+                    // cancelledAtFormatted
+                    // confirmedAtFormatted
 
                     'booking_type' => $a->booking_type,
                     'booking_typeHtml' => $a->bookingTypeHtml,
@@ -151,17 +167,99 @@ class AppointmentsController extends Controller
                     'statushtml' => $a->statusHtml,
                     'appointment_type' => $a->appointment_type,
                     'appointment_typeHtml' => $a->appointmentTypeHtml,
-                    'starts_at' => $a->starts_at,
-                    'ends_at' => $a->ends_at,
-                    'cancelled_at' => $a->cancelled_at,
-                    'cancellation_reason' => $a->cancellation_reason,
-                    'confirmed_at' => $a->confirmed_at,
+                    'cancellation_reason' => $a->cancellation_reason ?? '--',
                     'notes' => $a->notes,
+                    // dates
+                    'starts_at' => $a->starts_at,
+                    'starts_atFormatted' => $a->startsAtFormatted,
+
+                    'ends_at' => $a->ends_at,
+                    'ends_atFormatted' => $a->endsAtFormatted,
+
+                    'cancelled_at' => $a->cancelled_at,
+                    'cancelled_atFormatted' => $a->cancelledAtFormatted,
+
+                    'confirmed_at' => $a->confirmed_at,
+                    'confirmed_atFormatted' => $a->confirmedAtFormatted,
+
+                    'completed_at' => $a->completed_at,
+                    'completed_atFormatted' => $a->completedAtFormatted,
+
+                    'created_at' => $a->created_at,
+                    'created_atFormatted' => $a->createdAtFormatted,
+
+                    // appointments history route: appointments.history
+                    'appointments_history_route' => route('appointments.history', ['patient_id' => $a->patient->id])
                 ]
                 // 'url' => route('appointments.show', $a->id), // optional: click opens this URL
             ]);
 
-        return response()->json($events);
+        return response()->json($appointments);
 
+    }
+
+
+    //  "id": 474,
+    // "organization_id": 1,
+    // "doctor_user_id": 1,
+    // "practice_patient_id": 53,
+    // "created_by": 1,
+    // "confirmed_by": null,
+    // "cancelled_by": null,
+    // "booking_type": "manual",
+    // ///////////////////////////////////////////////
+    // "status": "no_show",
+    // "appointment_type": "follow_up",
+    // "starts_at": "2026-12-08 15:00:00",
+    // "ends_at": "2026-12-08 16:00:00",
+    // 'statushtml' => $a->statusHtml,
+    // //////////////////////////////////////////////////
+    // "cancelled_at": null,
+    // "cancellation_reason": null,
+    // "confirmed_at": null,
+    // "completed_at": null,
+    // "notes": "Molestiae labore sit et fuga voluptate vel modi. Magni nam nulla molestias vero expedita eos quisquam. Quae excepturi dignissimos id eligendi provident voluptas quam.\n\nAliquid quia cupiditate alias ut cum aspernatur porro voluptas. Quis ut eveniet iure aut. Aut iste non possimus quibusdam quas. Explicabo voluptatem quod maxime sit vero.",
+    // "created_at": "2026-12-16T11:21:01.000000Z",
+    // "updated_at": "2026-12-16T11:21:01.000000Z",
+    // "deleted_at": null
+    public function history(Request $request, int $patient_id)
+    {
+        $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+
+        $appointmentsHistory = Appointment::where('practice_patient_id', $patient_id)
+            ->where('organization_id', $organizationId)
+            // ->where('id', '!=', $appointment->id)
+            // ->where('starts_at', '<', $appointment->starts_at)
+            ->orderBy('starts_at', 'asc')
+            ->limit(20) // limit the amount of the appointments to the latest 20
+            // ->with('doctor:id,first_name,last_name')
+            // "status": "no_show",
+            // "appointment_type": "follow_up",
+            // "starts_at": "2026-12-08 15:00:00",
+            // "ends_at": "2026-12-08 16:00:00",
+            ->select([
+                'status',
+                'appointment_type',
+                'booking_type',
+                'starts_at',
+                'ends_at'
+            ])
+            ->get()
+            ->map(fn($a) => [
+                'status' => $a->status,
+                'statusHtml' => $a->statusHtml,
+                
+                'appointment_type' => $a->appointment_type,
+                'appointment_typeHtml' => $a->appointmentTypeHtml,
+                
+                'booking_type' => $a->booking_type,
+                'booking_typeHtml' => $a->bookingTypeHtml,
+
+                'starts_atFormatted' => $a->startsAtFormatted,
+                'ends_atFormatted' => $a->endsAtFormatted
+            ])
+        ;
+
+        return response()->json($appointmentsHistory);
     }
 }
