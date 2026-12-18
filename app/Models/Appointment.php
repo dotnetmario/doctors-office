@@ -74,7 +74,9 @@ class Appointment extends Model
     // ['pending', 'confirmed', 'cancelled', 'rejected', 'completed', 'no_show']
     protected function statusHtml(): Attribute
     {
-        $html = '<span class="badge-custom appointment-status-' . $this->status . '">';
+        $html = '<span class="badge-custom appointment-status-' . $this->status . '"';
+        // tooltip info
+        $html .= 'data-bs-toggle="tooltip" data-bs-title="' . trans('app.appointment-status-' . $this->status . '-info') . '">';
         $html .= '<span class="appointment-status-' . $this->status . '-dot"></span>';
         $html .= trans('app.appointment-status-' . $this->status);
         $html .= '</span>';
@@ -91,7 +93,8 @@ class Appointment extends Model
     // ['consultation', 'follow_up', 'checkup', 'emergency', 'other']
     protected function appointmentTypeHtml(): Attribute
     {
-        $html = '<span class="badge-custom appointment-type-' . $this->appointment_type . '">';
+        $html = '<span class="badge-custom appointment-type-' . $this->appointment_type . '"';
+        $html .= 'data-bs-toggle="tooltip" data-bs-title="' . trans('app.appointment-type-' . $this->appointment_type . '-info') . '">';
         $html .= trans('app.appointment-type-' . $this->appointment_type);
         $html .= '</span>';
 

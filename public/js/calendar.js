@@ -6,11 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const appointmentCalendar = document.getElementById("appointmentCalendar");
     const appointmentCalendarRoute = document.getElementById("appointmentCalendarRoute").value;
     const appointmentDetailsModal = $(document).find('#appointmentDetailsModal');
-
-    // console.log({
-    //     appointmentCalendarRoute,
-    //     appointmentCalendar
-    // });
+    const manageAppointmentModal = $(document).find('#manageAppointmentModal');
 
 
     const calendar = new FullCalendar.Calendar(appointmentCalendar, {
@@ -102,6 +98,36 @@ document.addEventListener("DOMContentLoaded", function () {
             $(appointmentDetailsModal).find('#appointments-history-route').val(props.appointments_history_route);
 
             bootstrap.Modal.getOrCreateInstance(appointmentDetailsModal).show();
+        },
+
+
+
+        dateClick: function (info) {
+            // If the click landed on an event, don't open the new-appointment modal
+            if (info.dayEl.querySelector('.fc-event')) {
+                return;
+            }
+
+            let date = new Date(info.date);
+            // Snap to nearest 30-min slot
+            // const minutes = date.getMinutes();
+            // date.setMinutes(minutes < 15 ? 0 : (minutes < 45 ? 30 : 0), 0, 0);
+
+            // if (minutes >= 45) date.setHours(date.getHours() + 1);
+
+            const selectedDateTime = date.toISOString();
+
+            console.log({
+                '0date': date,
+                '1original': selectedDateTime,
+                '2start': selectedDateTime.slice(0, 10),
+                '3ends': selectedDateTime.slice(11, 16)
+            });
+
+            // $('#newAppointmentDate').val(selectedDateTime.slice(0, 10));
+            // $('#newAppointmentTime').val(selectedDateTime.slice(11, 16));
+
+            bootstrap.Modal.getOrCreateInstance(manageAppointmentModal).show();
         }
     });
 
@@ -116,17 +142,17 @@ document.addEventListener("DOMContentLoaded", function () {
         const historyTab = $(document).find('#detail-appointments-history');
 
         if (!historyTab.hasClass('active')) {
-            console.log('history tab is not oppened');
+            // console.log('history tab is not oppened');
             return;
         }
 
-        console.log('history tab is oppened');
+        // console.log('history tab is oppened');
         if (historyLoaded) {
-            console.log('history already fetched !!!!!!!!!!');
+            // console.log('history already fetched !!!!!!!!!!');
             return;
         };
 
-        console.log('history not fetched yet :(');
+        // console.log('history not fetched yet :(');
         historyLoaded = true;
         const appointmentsHistoryRoute = $(appointmentDetailsModal).find('#appointments-history-route').val();
 
@@ -163,13 +189,16 @@ document.addEventListener("DOMContentLoaded", function () {
                     html += `</div>`;
                 });
 
+                // hide all tooltips 
+                hideTooltips();
+
                 $(appointmentDetailsModal).find('#appointments-history-list').html(html);
+
+                // init for the tooltips
+                initTooltips();
 
                 console.log(data);
             });
-
-
-
     });
 
     $(appointmentDetailsModal).on('hidden.bs.modal', function () {

@@ -39,10 +39,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/create', [PatientsController::class, 'create'])->name('create');
         Route::post('/{id}/edit', [PatientsController::class, 'update'])->name('update');
         Route::delete('/{id}', [PatientsController::class, 'destroy'])->name('destroy');
+        Route::get('/search', [PatientsController::class, 'search'])->name('search');
+
+
     });
     
     Route::prefix('appointments')->name('appointments.')->group(function () {
         Route::get('/', [AppointmentsController::class, 'index'])->name('index');
+        Route::post('/create', [AppointmentsController::class, 'create'])->name('create');
+        Route::post('/{id}/edit', [AppointmentsController::class, 'update'])->name('update');
+        Route::delete('/{id}', [AppointmentsController::class, 'destroy'])->name('destroy');
+        // calendar routes
         Route::get('/calendar', [AppointmentsController::class, 'calendar'])->name('calendar');
         Route::get('/{patient_id}/history', [AppointmentsController::class, 'history'])->name('history');   
     });

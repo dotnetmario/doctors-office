@@ -9,6 +9,26 @@ const calculatePasswordStrength = (password) => {
     return score;
 }
 
+const initTooltips = () => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+        new bootstrap.Tooltip(el);
+    });
+}
+// when the trigger element shifts position due to a DOM update, 
+// the mouseleave event never fires (the cursor didn't "leave" the element; the element left the cursor). ⁠ 
+// The tooltip gets stuck. 
+const hideTooltips = () => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+        const tooltip = bootstrap.Tooltip.getInstance(el);
+        // console.log({'tooltip instance: ': tooltip});
+        tooltip.hide();
+        if (tooltip) {
+            // console.log('tool tip is loaded');
+            tooltip.hide();
+        }
+    });
+}
+
 const updatePasswordStrength = (input, containerId) => {
 
     const container = $('#' + containerId);
@@ -574,6 +594,115 @@ $(document).on('click', '.detail-tab', function () {
     $(this).addClass('active');
     $(document).find('#detail-' + $(this).data('detail-tab')).addClass('active');
 });
+/* ====================================================
+AJAX CALL EVENT FOR PATIENT SEARCH BOX
+======================================================= */
+let debounceTimer;
+$(document).on('input', '#patientSearch', function () {
+    const query = $(this).val().trim();
+    const patientSearchRoute = $(document).find('#patientSearchRoute').val();
+    const patientResults = $(document).find('#patientResults');
+    const patientResultsEmptyState = $(document).find('#patientResultsEmptyState');
+
+    // no patients search route
+    if (patientSearchRoute == '') {
+        return;
+    }
+
+    $(document).find('.appointment-patient-search-info').addClass('d-none');
+    // $(document).find('#patientResults').addClass('d-none');
+
+    clearTimeout(debounceTimer);
+
+    if (query.length < 2) {
+        // $('#patientResults').hide().empty();
+        patientResults.addClass('d-none');
+        patientResultsEmptyState.addClass('d-none');
+        return;
+    }
+
+    debounceTimer = setTimeout(() => {
+        fetch(`${patientSearchRoute}?query=${encodeURIComponent(query)}`)
+            .then(res => res.json())
+            .then(data => {
+                // const $results = $(document).find('#patientResults').empty().show();
+                // const results = patientResults.removeClass('d-none');
+                patientResults.removeClass('d-none');
+                patientResultsEmptyState.addClass('d-none');
+
+                if (data.length === 0) {
+                    // $results.append('<div class="list-group-item text-muted small">No patients found.</div>');
+                    patientResultsEmptyState.removeClass('d-none');
+                    patientResults.addClass('d-none');
+                    return;
+                }
+
+                let html = '';
+                data.forEach(p => {
+                    html += `<div 
+                                    class="list-group-item list-group-item-action patientSearchResultItem"
+                                    data-id="${p.id}" 
+                                    data-first-name="${p.first_name}" 
+                                    data-last-name="${p.last_name}"
+                                    data-reference="${p.reference}"
+                                    data-phone="${p.phone}"
+                                    role="button"
+                                >
+                                    <span class="fw-bold w-100 mb-2 d-block">
+                                        <i class="bi bi-person-fill text-success"></i> 
+                                        ${p.first_name} ${p.last_name}
+                                    </span>
+                                    <span class="d-flex justify-content-between text-secondary">
+                                        <span>
+                                            <i class="bi bi-person-vcard-fill text-success"></i>
+                                            ${p.reference}
+                                        </span>
+                                        ${p.phone ? `<span><i class="bi bi-telephone-fill text-success"></i> ${p.phone}</span>` : ''}
+                                    </span>
+                                </div>`
+                        ;
+                    // <span>Ref: ${p.reference}</span>
+                    // ${p.phone ? `<span class="">${p.phone}</span>` : ''} 
+                    // results.append(`
+                    //     <a href="#" class="list-group-item list-group-item-action patient-result" data-id="${p.id}">
+                    //         <strong>${p.first_name} ${p.last_name}</strong>
+                    //         <span class="text-muted small ms-2">${p.reference}</span>
+                    //         ${p.phone ? `<span class="text-muted small ms-2">${p.phone}</span>` : ''}
+                    //     </a>
+                    // `);
+                });
+
+                patientResults.html(html);
+            });
+    }, 200);
+});
+
+$(document).on('click', '.patientSearchResultItem', function () {
+    const id = $(this).data('id');
+    const patient = $(this).data('first-name') + ' ' + $(this).data('last-name');
+    const reference = $(this).data('reference');
+    const phone = $(this).data('phone');
+
+    $(document).find('#selectedPatientId').val(id);
+    $(document).find('.appointment-patient-search-info .patient-name').text(patient);
+    $(document).find('.appointment-patient-search-info .patient-reference').text(reference);
+    $(document).find('.appointment-patient-search-info .patient-phone').text(phone);
+
+    $(document).find('.patient-name').val(patient);
+    $(document).find('.patient-reference').val(reference);
+    $(document).find('.patient-phone').val(phone);
+
+    $(document).find('.appointment-patient-search-info').removeClass('d-none');
+    $(document).find('#patientResults').addClass('d-none');
+    $(document).find('#patientSearch').val('');
+
+});
+
+$(document).on('click', '#create-appointment', function () {
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById('manageAppointmentModal')
+    ).show();
+});
 
 
 // Footer year
@@ -590,4 +719,12 @@ $(document).find('#currentYear').text(new Date().getFullYear());
 $(document).on('click', '.commingsoon', function (e) {
     e.preventDefault();
     showToast('info', 'Feature Comming Soon');
+});
+
+// initialize tooltips on DOM load and bootstrap modal show
+document.addEventListener('DOMContentLoaded', function () {
+    initTooltips();
+});
+document.addEventListener('shown.bs.modal', function () {
+    initTooltips();
 });

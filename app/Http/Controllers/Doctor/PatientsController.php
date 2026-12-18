@@ -262,4 +262,30 @@ class PatientsController extends Controller
     //         ->back(fallback: route('patients.index'))
     //         ->with('patient-update-success', trans('app.patient-successfully-updated'));
     // }
+
+    public function search(Request $request)
+    {
+        $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        $q = $request['query'] ?? null;
+
+        if($q === null){
+            return response()->json([]);
+        }
+
+        $patients = PracticePatient::where('organization_id', $organizationId)
+            ->where('status', 'active')
+            ->where(function ($query) use ($q) {
+                $query->where('first_name', 'LIKE', "%{$q}%")
+                    ->orWhere('last_name', 'LIKE', "%{$q}%")
+                    ->orWhere('phone', 'LIKE', "%{$q}%")
+                    ->orWhere('reference', 'LIKE', "%{$q}%");
+            })
+            // ->orderBy('last_name')
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->select('id', 'first_name', 'last_name', 'reference', 'phone')
+            ->get();
+
+        return response()->json($patients);
+    }
 }

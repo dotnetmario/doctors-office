@@ -94,4 +94,18 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Appointment::class, 'cancelled_by', 'id');
     }
+
+    /**
+     * SCOPES
+     */
+
+    public function scopeActiveInOrganization($query, $organizationId)
+    {
+        return $query
+            ->where('status', 'active')
+            ->whereHas('organizationMembers', function ($q) use ($organizationId) {
+                $q->where('organization_id', $organizationId);
+            })
+        ;
+    }
 }

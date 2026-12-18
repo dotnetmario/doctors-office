@@ -6,7 +6,7 @@ return [
     'help-center' => 'Help center',
     'privacy' => 'Privacy',
     'terms' => 'Terms',
-    
+
     // menu
     'workspace' => 'Workspace',
     'dashboard' => 'Dashboard',
@@ -21,7 +21,7 @@ return [
     'need-assistance' => 'Need assistance?',
     'contact-support-message' => 'Our support team is here to help.',
     'contact-support' => 'Contact support',
-    
+
     'good-morning' => 'Good morning',
     'my-profile' => 'My profile',
 
@@ -49,7 +49,7 @@ return [
     'gender-female' => 'Female',
     'gender-male' => 'Male',
     'reset' => 'Reset',
-    
+
     'patient-directory' => 'Patient directory',
     'patient-directory-info' => 'Search, filter and manage registered patients.',
     'export' => 'Export',
@@ -147,12 +147,25 @@ return [
     'appointment-status-completed' => 'Completed',
     'appointment-status-no_show' => 'No-show',
 
+    'appointment-status-pending-info' => 'The appointment has been requested but not yet confirmed by the staff.',
+    'appointment-status-confirmed-info' => 'The staff has accepted the appointment. The patient is expected to attend.',
+    'appointment-status-cancelled-info' => 'The appointment was cancelled by the staff or the patient before it took place.',
+    'appointment-status-rejected-info' => 'The staff has declined this appointment request.',
+    'appointment-status-completed-info' => 'The appointment took place and the visit is recorded as finished.',
+    'appointment-status-no_show-info' => 'The patient did not attend the appointment and did not cancel in advance.',
+
     'appointment-title' => 'Appointment for',
     'appointment-type-consultation' => 'Consultation appointment',
     'appointment-type-follow_up' => 'Follow up appointment',
     'appointment-type-checkup' => 'Checkup appointment',
     'appointment-type-emergency' => 'Emergency appointment',
     'appointment-type-other' => 'Unspecified appointment',
+
+    'appointment-type-consultation-info' => 'A standard visit for a new symptom, diagnosis, or medical concern.',
+    'appointment-type-follow_up-info' => 'A follow-up visit to review progress after a previous consultation or treatment.',
+    'appointment-type-checkup-info' => 'A routine preventive visit with no specific symptoms. Used for general health screening.',
+    'appointment-type-emergency-info' => 'An urgent visit for a sudden or severe condition requiring immediate attention.',
+    'appointment-type-other-info' => 'A visit that does not fit the standard categories.',
 
     'booking-type-request' => 'Request',
     'booking-type-instant' => 'Instant',
@@ -184,7 +197,34 @@ return [
     'no-appointments-found' => 'No appointments found',
     'appointments-history-of' => 'Appointments history of',
     'edit-appointment' => 'Edit appointment',
-    
+
     'appointment-types' => 'Appointment types',
     'appointment-statuses' => 'Appointment statuses',
-]; 
+    'search-patient-block-info' => 'Search patient by name, phone, or reference...',
+
+    'notes-info' => 'Optional internal notes...',
+
+    'create-appointment' => 'Create appointment',
+    'phone' => 'Phone',
+    'reference' => 'Reference',
+
+    'appointment-type' => 'Appointment type',
+    'appointment-status' => 'Appointment status',
+    'appointment-date' => 'Date',
+    'appointment-start-time' => 'Start time',
+    'appointment-end-time' => 'End time',
+    'create-patient' => 'Create patient',
+    'doctor' => 'Doctor',
+    'select-doctor' => 'Select doctor',
+
+
+    'appointment-successfully-deleted' => 'Appointment successfully deleted!',
+    'appointment-successfully-updated' => 'Appointment successfully updated!',
+    'appointment-update-fail' => 'Appointment did not update successfully!',
+    'appointment-successfully-created' => 'Appointment successfully created!',
+    'appointment-create-fail' => 'Appointment was not created successfully!',
+
+
+    'time-start-before-time-end-error' => 'Start time must be before end time.',
+    'minimum-appointment-duration-minutes' => 'Minimum appointment duration is :mins minutes.',
+];

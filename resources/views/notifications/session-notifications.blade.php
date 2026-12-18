@@ -42,6 +42,7 @@
     </script>
 @endif
 
+{{-- patients --}}
 @if(session('patient-update-success'))
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -70,6 +71,16 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             showToast('info', @json(session('patient-delete-success')));
+        });
+    </script>
+@endif
+
+
+{{-- appointments --}}
+@if(session('appointment-create-fail'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('error', @json(session('appointment-create-fail')));
         });
     </script>
 @endif
