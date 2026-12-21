@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -74,6 +75,12 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(OrganizationMember::class);
     }
+    public function organizations(): BelongsToMany
+    {
+        return $this->belongsToMany(Organization::class, 'organization_members')
+            ->withPivot('title', 'status', 'joined_at')
+            ->withTimestamps();
+    }
     public function patientsCreated(): HasMany
     {
         return $this->hasMany(PracticePatient::class, 'created_by', 'id');
@@ -102,7 +109,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function scopeActiveInOrganization($query, $organizationId)
     {
         return $query
-            ->where('status', 'active')
+            ->whereHas('organizationMembers', function ($q) use ($organizationId) {
+                $q->where('organization_id', $organizationId)
+                    ->where('status', 'active');
+            })
+        ;
+    }
+    public function scopeInOrganization($query, $organizationId)
+    {
+        return $query
             ->whereHas('organizationMembers', function ($q) use ($organizationId) {
                 $q->where('organization_id', $organizationId);
             })

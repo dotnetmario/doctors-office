@@ -31,10 +31,10 @@ class DatabaseSeeder extends Seeder
 
         // users / doctors
         $this->command->info('Seeding users...');
-        $users = $this->createUsers();
+        $users = $this->createUsers(50);
         // organizations
         $this->command->info('Seeding organizations...');
-        $organizations = $this->createOrganizations();
+        $organizations = $this->createOrganizations(10);
 
         // specialties
         $this->command->info('Seeding specialties...');
@@ -81,7 +81,7 @@ class DatabaseSeeder extends Seeder
         return $users;
     }
 
-    private function createOrganizations($count = 20)
+    private function createOrganizations($count = 10)
     {
         $organizations = [];
         for ($i = 0; $i < $count; $i++) {
@@ -189,22 +189,31 @@ class DatabaseSeeder extends Seeder
     {
         $organizationMembers = [];
         foreach ($doctorData as $key => $doc) {
-            $id = DB::table('organization_members')->insertGetId([
-                'user_id' => $doc['user_id'],
-                // doctor id starts at one
-                'organization_id' => $organizations[$key - 1],
-                'title' => 'Specialist ' . fake()->jobTitle,
-                'status' => (rand(0, 5) > 2) ? 'active' : (rand(0, 1) < 1 ? 'invited' : 'suspended'),
-                'joined_at' => \Carbon\Carbon::now(),
-                'created_at' => \Carbon\Carbon::now(),
-                'updated_at' => \Carbon\Carbon::now()
-            ]);
+            $orgCount = rand(2, count($organizations) - 1);
+            $orgs = array_rand($organizations, $orgCount);
 
-            $organizationMembers[$doc['user_id']] = $id;
+            foreach ($orgs as $kk => $o) {
+                if ($o <= 0) {
+                    continue;
+                }
 
-            // at the start all the users are doctors, and user ids are the same as doctor ids
-            // user_id = doctor_id
-            $doctorData[$key]['organization'] = $organizations[$key - 1];
+                $id = DB::table('organization_members')->insertGetId([
+                    'user_id' => $doc['user_id'],
+                    // doctor id starts at one
+                    'organization_id' => $o,
+                    'title' => 'Specialist ' . fake()->jobTitle,
+                    'status' => (rand(0, 5) > 2) ? 'active' : (rand(0, 1) < 1 ? 'invited' : 'suspended'),
+                    'joined_at' => \Carbon\Carbon::now(),
+                    'created_at' => \Carbon\Carbon::now(),
+                    'updated_at' => \Carbon\Carbon::now()
+                ]);
+
+                $organizationMembers[$doc['user_id']][] = $id;
+
+                // at the start all the users are doctors, and user ids are the same as doctor ids
+                // user_id = doctor_id
+                $doctorData[$key]['organization'][] = $o;
+            }
         }
 
         return $organizationMembers;
@@ -216,11 +225,15 @@ class DatabaseSeeder extends Seeder
         $count = rand(50, 100);
 
         $practicePatients = [];
-        foreach ($doctorProfiles as $doc) {
+        foreach ($doctorData as $key => $doc) {
+            // dd($doc['organization']);
             for ($i = 0; $i < $count; $i++) {
+                $organization_id = $doc['organization'][rand(0, count($doc['organization']) - 1)];
+
                 $pracPat = DB::table('practice_patients')->insertGetId([
-                    'organization_id' => (int) $doctorData[$doc]['organization'],
-                    'created_by' => $doc,
+                    // 'organization_id' => (int) $doctorData[$doc]['organization'],
+                    'organization_id' => $organization_id,
+                    'created_by' => $doc['user_id'],
 
                     'first_name' => fake()->firstName,
                     'last_name' => fake()->lastName,
@@ -241,7 +254,8 @@ class DatabaseSeeder extends Seeder
                     'updated_at' => \Carbon\Carbon::now()
                 ]);
 
-                $doctorData[$doc]['patients'][$pracPat] = [];
+                // $doctorData[$key]['patients'][$pracPat] = [];
+                $doctorData[$key]['patients'][$organization_id][$pracPat] = [];
 
                 $practicePatients[] = $pracPat;
             }
@@ -258,54 +272,60 @@ class DatabaseSeeder extends Seeder
         $appointments = [];
 
         foreach ($doctorData as $docId => $doc) {
-            foreach ($doc['patients'] as $patId => $pat) {
-                // randomize the appointments count
-                $appointmentsCount = rand(1, 15);
+            foreach ($doc['patients'] as $orgId => $patients) {
+                foreach ($patients as $patId => $pat) {
+                    // foreach ($doc['patients'] as $patId => $pat) {
+                    // randomize the appointments count
+                    $appointmentsCount = rand(1, 5);
 
-                for ($i = 0; $i < $appointmentsCount; $i++) {
-                    $status = $statuses[rand(0, 5)];
-                    $type = $appointmentTypes[rand(0, 4)];
+                    for ($i = 0; $i < $appointmentsCount; $i++) {
+                        $status = $statuses[rand(0, 5)];
+                        $type = $appointmentTypes[rand(0, 4)];
 
-                    // spread the appointments accross 3 months starting from 2 months in the future
-                    $day = \Carbon\Carbon::now()->addMonths(2)->subDays(rand(1, 90));
-                    // Random start time between 8:00 and 16:45
-                    $hour = rand(8, 16);
-                    $minute = [0, 15, 30, 45][rand(0, 3)];
-                    // start datetime of the appointment
-                    $startDate = $day->copy()->setTime($hour, $minute);
-                    // Duration: 30, 60, 90 or 120 minutes
-                    $duration = [30, 60, 90, 120][rand(0, 3)];
-                    $endDate = $startDate->copy()->addMinutes($duration);
+                        // spread the appointments accross 3 months starting from 2 months in the future
+                        $day = \Carbon\Carbon::now()->addMonths(2)->subDays(rand(1, 90));
+                        // Random start time between 8:00 and 16:45
+                        $hour = rand(8, 16);
+                        $minute = [0, 15, 30, 45][rand(0, 3)];
+                        // start datetime of the appointment
+                        $startDate = $day->copy()->setTime($hour, $minute);
+                        // Duration: 30, 60, 90 or 120 minutes
+                        $duration = [10, 15, 20, 25, 30, 60][rand(0, 5)];
+                        $endDate = $startDate->copy()->addMinutes($duration);
+                        // $organization_id = $doc['organization'][rand(0, count($doc['organization']) - 1)];
 
-                    $patAppoint = DB::table('appointments')->insertGetId([
-                        'organization_id' => $doc['organization'],
-                        'doctor_user_id' => $doc['user_id'],
-                        'practice_patient_id' => $patId,
+                        $patAppoint = DB::table('appointments')->insertGetId([
+                            // 'organization_id' => $doc['organization'],
+                            // 'organization_id' => $organization_id,
+                            'organization_id' => $orgId,
+                            'doctor_user_id' => $doc['user_id'],
+                            'practice_patient_id' => $patId,
 
-                        'booking_type' => 'manual',
-                        'created_by' => $docId,
-                        'appointment_type' => $type,
-                        'status' => $status,
-                        // appointment must have been confirmed
-                        'confirmed_by' => in_array($status, ['confirmed', 'completed']) ? $docId : null,
-                        // appointment must have been cancelled
-                        // 'cancelled_by' => in_array($status, ['cancelled', 'rejected', 'no_show']) ? $docId : null,
-                        'cancelled_by' => ($status === 'cancelled') ? $docId : null,
+                            'booking_type' => 'manual',
+                            'created_by' => $docId,
+                            'appointment_type' => $type,
+                            'status' => $status,
+                            // appointment must have been confirmed
+                            'confirmed_by' => in_array($status, ['confirmed', 'completed']) ? $docId : null,
+                            // appointment must have been cancelled
+                            // 'cancelled_by' => in_array($status, ['cancelled', 'rejected', 'no_show']) ? $docId : null,
+                            'cancelled_by' => ($status === 'cancelled') ? $docId : null,
 
-                        'starts_at' => $startDate,
-                        'ends_at' => $endDate,
-                        'cancelled_at' => ($status === 'cancelled') ? $day->copy()->addDays(rand(1, 3)) : null,
-                        'cancellation_reason' => ($status === 'cancelled') ? fake()->paragraph(rand(1, 3)) : null,
-                        // 'confirmed_at' => ($status === 'confirmed') ? $day->copy()->subDays(rand(1, 7)) : null,
-                        'confirmed_at' => in_array($status, ['confirmed', 'completed']) ? $day->copy()->subDays(rand(1, 7)) : null,
-                        'completed_at' => ($status === 'completed') ? $day->copy()->subDays(rand(1, 7)) : null,
-                        'notes' => fake()->paragraphs(rand(1, 3), true),
-                        'created_at' => \Carbon\Carbon::now(),
-                        'updated_at' => \Carbon\Carbon::now()
-                    ]);
+                            'starts_at' => $startDate,
+                            'ends_at' => $endDate,
+                            'cancelled_at' => ($status === 'cancelled') ? $day->copy()->addDays(rand(1, 3)) : null,
+                            'cancellation_reason' => ($status === 'cancelled') ? fake()->paragraph(rand(1, 3)) : null,
+                            // 'confirmed_at' => ($status === 'confirmed') ? $day->copy()->subDays(rand(1, 7)) : null,
+                            'confirmed_at' => in_array($status, ['confirmed', 'completed']) ? $day->copy()->subDays(rand(1, 7)) : null,
+                            'completed_at' => ($status === 'completed') ? $day->copy()->subDays(rand(1, 7)) : null,
+                            'notes' => fake()->paragraphs(rand(1, 3), true),
+                            'created_at' => \Carbon\Carbon::now(),
+                            'updated_at' => \Carbon\Carbon::now()
+                        ]);
 
-                    $appointments[$patId][] = $patAppoint;
-                    $doctorData[$docId]['patients'][$patId]['appointments'][] = $patAppoint;
+                        $appointments[$patId][] = $patAppoint;
+                        $doctorData[$docId]['patients'][$patId]['appointments'][] = $patAppoint;
+                    }
                 }
             }
         }

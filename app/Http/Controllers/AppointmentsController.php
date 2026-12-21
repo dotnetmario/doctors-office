@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAppointmentRequest;
+use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -11,9 +12,9 @@ class AppointmentsController extends Controller
 {
     public function index(Request $request)
     {
-        $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        $organizationId = $this->currentOrganizationId();
 
-        $organizationDoctors = User::activeInOrganization($organizationId)
+        $organizationDoctors = User::inOrganization($organizationId)
             ->select('id', 'first_name', 'last_name', 'email')
             ->get();
 
@@ -22,7 +23,7 @@ class AppointmentsController extends Controller
 
     public function calendar(Request $request)
     {
-        $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        $organizationId = $this->currentOrganizationId();
 
         $appointments = Appointment::where('organization_id', $organizationId)
             ->where('starts_at', '>=', $request->start)
@@ -47,6 +48,7 @@ class AppointmentsController extends Controller
                 'contrastColor' => '#000000',
                 'extendedProps' => [
                     'id' => $a->id,
+                    'patient_id' => $a->patient->id,
                     'name' => $a->patient->name,
                     'phone' => $a->patient->phone,
                     'email' => $a->patient->email,
@@ -57,6 +59,7 @@ class AppointmentsController extends Controller
                     'insurance' => $a->patient->insurance,
                     'insurance_number' => $a->patient->insurance_number,
                     // ======================================================
+                    'doctor_user_id' => $a->doctor_user_id,
                     'doctor' => $a->doctorNameFormatted,
                     'doctor_email' => trim($a->doctor?->email),
 
@@ -70,7 +73,9 @@ class AppointmentsController extends Controller
                     'cancelled_by_email' => trim($a->cancelledBy?->email),
                     // appointment status
                     'booking_typeHtml' => $a->bookingTypeHtml,
+                    'booking_type' => $a->appointment_type,
                     'statushtml' => $a->statusHtml,
+                    'status' => $a->status,
                     'appointment_type' => $a->appointment_type,
                     'appointment_typeHtml' => $a->appointmentTypeHtml,
                     'cancellation_reason' => $a->cancellation_reason ?? '--',
@@ -78,12 +83,16 @@ class AppointmentsController extends Controller
                     // dates
                     'starts_atFormatted' => $a->startsAtFormatted,
                     'ends_atFormatted' => $a->endsAtFormatted,
+                    'starts_at' => $a->starts_at,
+                    'ends_at' => $a->ends_at,
                     'cancelled_atFormatted' => $a->cancelledAtFormatted,
                     'confirmed_atFormatted' => $a->confirmedAtFormatted,
                     'created_atFormatted' => $a->createdAtFormatted,
 
                     // appointments history route: appointments.history
-                    'appointments_history_route' => route('appointments.history', ['patient_id' => $a->patient->id])
+                    'appointments_history_route' => route('appointments.history', ['patient_id' => $a->patient->id]),
+                    // appointment update route
+                    'appointments_update_route' => route('appointments.update', ['appointment' => $a->id]),
                 ]
             ]);
 
@@ -93,7 +102,7 @@ class AppointmentsController extends Controller
 
     public function history(Request $request, int $patient_id)
     {
-        $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        $organizationId = $this->currentOrganizationId();
 
         $appointmentsHistory = Appointment::where('practice_patient_id', $patient_id)
             ->where('organization_id', $organizationId)
@@ -124,62 +133,140 @@ class AppointmentsController extends Controller
         return response()->json($appointmentsHistory);
     }
 
-    // organization_id
-    // doctor_user_id
-    // practice_patient_id
-    // created_by
-    // confirmed_by
-    // cancelled_by
-    // booking_type
-    // status
-    // appointment_type
-    // starts_at
-    // ends_at
-    // cancelled_at
-    // cancellation_reason
-    // confirmed_at
-    // completed_at
-    // notes
+
     public function create(StoreAppointmentRequest $request)
     {
-        // "practice_patient_id" => "46"
-        // "doctor_user_id" => "1"
-        // "appointment_type" => "consultation"
-        // "status" => "confirmed"
-        // "date" => "2026-12-18"
-        // "starts_at" => "15:00"
-        // "ends_at" => "15:31"
-        // "notes" => "notes"
-        // dd($request->all());
-        $request->validated();
-        // try {
-        //     $request->validated();
-        //     // $request->validate([
-        //     //     'practice_patient_id' => ['required', 'string'],
-        //     //     'last_name' => ['required', 'string', 'max:255'],
-        //     //     'gender' => ['required', 'string', Rule::in(['male', 'female'])],
-        //     //     'date_of_birth' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
-        //     //     'status' => ['required', 'string', Rule::in(['active', 'archived'])],
-        //     //     'phone' => ['nullable', 'string', 'regex:/^(?:\+212|0)( )?[67](?: ?\d){8}$/'],
-        //     //     'email' => ['nullable', 'string', 'email', 'max:255'],
-        //     //     'preferred_contact' => ['nullable', 'string', Rule::in(['phone', 'email', 'sms', 'whatsapp'])],
-        //     //     'address' => ['nullable', 'string'],
-        //     //     'insurance' => ['nullable', 'string', 'max:255'],
-        //     //     'insurance_number' => ['nullable', 'string', 'max:255'],
-        //     // ], [
-        //     //     'phone.regex' => trans('auth.phone_format'),
-        //     // ]);
-        // } catch (\Illuminate\Validation\ValidationException $e) {
-        //     return redirect()
-        //         ->back(fallback: route('appointments.index'))
-        //         ->with('create-appointment', true)
-        //         ->with('appointment-create-fail', trans('app.appointment-create-fail'))
-        //         ->withErrors($e->errors())
-        //         ->withInput();
-        // }
+        // request is valid
+        $validated = $request->validated();
 
-        dd('appointment validation error!!!!!!', $request->all());
+        $organizationId = $this->currentOrganizationId();
+
+        $authId = auth()->user()->id;
+        $status = $validated['status'];
+        // format the start and end time
+        $now = \Carbon\Carbon::now();
+        $startsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['starts_at']);
+        $endsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['ends_at']);
+
+        $appointment = Appointment::create([
+            'organization_id' => $organizationId,
+            'doctor_user_id' => $validated['doctor_user_id'],
+            'practice_patient_id' => $validated['practice_patient_id'],
+            'created_by' => $authId,
+            'confirmed_by' => ($status === 'confirmed') ? $authId : null,
+            'cancelled_by' => ($status === 'cancelled') ? $authId : null,
+
+            'booking_type' => 'manual',
+            'status' => $status,
+            'appointment_type' => $validated['appointment_type'],
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+            'notes' => $validated['notes'],
+
+            'cancelled_at' => ($status === 'cancelled') ? $now : null,
+            'cancellation_reason' => null,
+            'confirmed_at' => ($status === 'confirmed') ? $now : null,
+            'completed_at' => ($status === 'completed') ? $now : null
+        ]);
+
+        return redirect()
+            ->back(fallback: route('appointments.index'))
+            ->with('appointment-create-success', trans('app.appointment-successfully-created'));
+    }
 
 
+    public function update(UpdateAppointmentRequest $request, Appointment $appointment)
+    {
+        $validated = $request->validated();
+
+        $organizationId = $this->currentOrganizationId();
+        $authId = auth()->user()->id;
+        $status = $validated['status'];
+        // format the start and end time
+        $now = \Carbon\Carbon::now();
+        $startsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['starts_at']);
+        $endsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['ends_at']);
+
+
+        if (empty($appointment->id)) {
+            return response()->json([
+                'error' => true,
+                'message' => trans('app.appointment-does-not-exist')
+            ], 404);
+        }
+
+        $appointment->update([
+            'doctor_user_id' => $validated['doctor_user_id'],
+            'practice_patient_id' => $validated['practice_patient_id'],
+            'created_by' => $authId,
+            'confirmed_by' => ($status === 'confirmed') ? $authId : null,
+            'cancelled_by' => ($status === 'cancelled') ? $authId : null,
+
+            'booking_type' => 'manual',
+            'status' => $status,
+            'appointment_type' => $validated['appointment_type'],
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+            'notes' => $validated['notes'],
+
+            'cancelled_at' => ($status === 'cancelled') ? $now : null,
+            'cancellation_reason' => null,
+            'confirmed_at' => ($status === 'confirmed') ? $now : null,
+            'completed_at' => ($status === 'completed') ? $now : null
+        ]);
+
+        return redirect()
+            ->back(fallback: route('appointments.index'))
+            ->with('appointment-update-success', trans('app.appointment-successfully-updated'));
+    }
+
+
+    public function reschedule(Request $request, int $id)
+    {
+        $organizationId = $this->currentOrganizationId();
+
+        $request->validate([
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['required', 'date', 'after:starts_at'],
+        ]);
+
+        $starts_at = \Carbon\Carbon::parse($request->starts_at);
+        $ends_at = \Carbon\Carbon::parse($request->ends_at);
+
+        $appointment = Appointment::where('id', $id)
+            ->where('organization_id', $organizationId)
+            ->first();
+
+        if (empty($appointment->id)) {
+            return response()->json([
+                'error' => true,
+                'message' => trans('app.appointment-does-not-exist')
+            ], 404);
+        }
+
+        // Check for overlap with other appointments for the same doctor
+        $overlap = Appointment::where('doctor_user_id', $appointment->doctor_user_id)
+            ->where('id', '!=', $id)
+            ->where('starts_at', '<', $ends_at)
+            ->where('ends_at', '>', $starts_at)
+            ->exists();
+
+        if ($overlap) {
+            return response()->json([
+                'error' => true,
+                'message' => trans('app.appointment-overlap-another-one')
+            ], 409);
+        }
+
+
+        $appointment->update([
+            'starts_at' => $starts_at,
+            'ends_at' => $ends_at,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => trans('app.appointment-time-updated-succeess')
+        ], 200);
     }
 }

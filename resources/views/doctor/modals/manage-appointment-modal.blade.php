@@ -1,7 +1,4 @@
 {{-- reopen the create/edit modal in case the user have made a validation error --}}
-@dump(session('create-appointment'))
-@dump(session())
-
 @if(session('edit-appointment') || session('create-appointment'))
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -19,18 +16,15 @@
                         <i class="bi bi-calendar-check"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title fw-bold mb-1">
-                            @if(session('edit-appointment'))
-                                {{ __('app.appointment-title') }} : <span class="appointment-title"></span>
-                            @else
-                                {{ __('app.create-appointment') }}
-                            @endif
+                        <h5
+                            class="modal-title fw-bold mb-1 update-appointment-title {{ session('edit-appointment') ? '' : 'd-none' }}">
+                            {{ __('app.update-appointment') }}
                         </h5>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="text-muted-custom appointment-type"></span>
-                            <div class="appointment-status"></div>
-                            <div class="appointment-booking-type"></div>
-                        </div>
+
+                        <h5
+                            class="modal-title fw-bold mb-1 create-appointment-title {{ session('edit-appointment') ? 'd-none' : '' }}">
+                            {{ __('app.create-appointment') }}
+                        </h5>
                     </div>
                 </div>
                 <button class="btn-close fs-4" data-bs-dismiss="modal"></button>
@@ -38,8 +32,8 @@
 
 
             <div class="modal-body">
-
-                <form action="{{ route('appointments.create') }}" method="post" id="manageAppointmentForm">
+                <form method="post" id="manageAppointmentForm"
+                    action="{{ session('edit-appointment') ? route('appointments.update', ['appointment' => session('edit-appointment')]) : route('appointments.create') }}">
                     @csrf
 
                     <div class="mb-4 row">
@@ -108,7 +102,7 @@
                                 {{ __('app.doctor') }} <span class="text-danger">*</span>
                             </label>
 
-                            <select class="form-select" name="doctor_user_id" required>
+                            <select class="form-select" name="doctor_user_id" id="doctor_user_id" required>
                                 <option value="">{{ __('app.select-doctor') }}</option>
                                 @foreach ($organizationDoctors as $doctor)
                                     <option value="{{ $doctor->id }}" {{ old('doctor_user_id') == $doctor->id ? 'selected' : '' }}>
@@ -127,7 +121,9 @@
                                 {{ __('app.appointment-type') }} <span class="text-danger">*</span>
                             </label>
 
-                            <select class="form-select" name="appointment_type">
+                            <select class="form-select" name="appointment_type" class="appointment_type"
+                                id="appointment_type">
+                                <option value="">{{ __('app.select-appointment-type') }}</option>
                                 <option value="consultation" {{ old('appointment_type') === 'consultation' ? 'selected' : '' }}>
                                     {{ __('app.appointment-type-consultation') }}
                                 </option>
@@ -155,7 +151,9 @@
                                 {{ __('app.appointment-status') }} <span class="text-danger">*</span>
                             </label>
 
-                            <select class="form-select" name="status" required>
+                            <select class="form-select" name="status" class="appointment_status" id="appointment_status"
+                                required>
+                                <option value="">{{ __('app.select-appointment-status') }}</option>
                                 <option value="confirmed" {{ old('status') === 'confirmed' ? 'selected' : '' }}>
                                     {{ __('app.appointment-status-confirmed') }}
                                 </option>
@@ -226,8 +224,8 @@
                                 {{ __('app.appointment-notes') }}
                             </label>
 
-                            <textarea class="form-control" name="notes" rows="3"
-                                placeholder="{{ __('app.notes-info') }}">{{ old('notes') }}</textarea>
+                            <textarea class="form-control" name="notes" class="appointment_notes" id="appointment_notes"
+                                rows="3" placeholder="{{ __('app.notes-info') }}">{{ old('notes') }}</textarea>
 
                             @error('notes')
                                 <span class="text-danger error-message">{{ $message }}</span>
@@ -240,7 +238,12 @@
 
             <div class="modal-footer mt-3">
                 <button class="btn btn-primary-custom" type="submit" form="manageAppointmentForm">
-                    {{ __('app.create-appointment') }}
+                    <span class="update-appointment-title {{ session('edit-appointment') ? '' : 'd-none' }}">
+                        {{ __('app.update-appointment') }}
+                    </span>
+                    <span class="create-appointment-title {{ session('edit-appointment') ? 'd-none' : '' }}">
+                        {{ __('app.create-appointment') }}
+                    </span>
                 </button>
                 <button class="btn btn-danger-soft" data-bs-dismiss="modal">
                     {{ __('app.close') }}

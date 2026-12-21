@@ -2600,6 +2600,17 @@ textarea.form-control {
     border-radius: 5px !important;
 }
 
+
+.calendar-fullscreen {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    background: #ffffff;
+    padding: 1rem;
+}
 /* .status-success-dot {
     width: 8px;
     height: 8px;

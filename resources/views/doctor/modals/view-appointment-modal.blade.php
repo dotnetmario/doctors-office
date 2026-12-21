@@ -41,19 +41,24 @@
                 <div class="modal-body">
                     <!-- QUICK ACTIONS -->
                     <div class="d-flex flex-wrap gap-2 mb-4">
-                        <button class="btn btn-primary-custom edit-appointment-action" id="appointmentDetailsModalEdit">
+                        <button class="btn btn-primary-custom edit-appointment-action" id="update-appointment"
+                            data-patient-id=""
+                            data-patient-name=""
+                            data-patient-reference=""
+                            data-patient-phone=""
+                            data-appointment-doctor=""
+                            data-appointment-type=""
+                            data-appointment-status=""
+                            data-appointment-booking-type=""
+                            data-appointment-date=""
+                            data-appointment-starts-at=""
+                            data-appointment-ends-at=""
+                            data-appointment-notes=""
+                            data-appointment-update-route=""
+                        >
                             <i class="bi bi-pencil me-1"></i>
                             {{ __('app.edit-appointment') }}
                         </button>
-                        {{-- <button class="btn btn-primary-custom commingsoon"
-                            id="patientDetailsModalCreateAppointment">
-                            <i class="bi bi-calendar-plus me-1"></i>
-                            {{ __('app.new-appointment') }}
-                        </button>
-                        <button class="btn btn-primary-custom commingsoon" id="patientDetailsModalCreateInvoice">
-                            <i class="bi bi-receipt me-1"></i>
-                            {{ __('app.create-invoice') }}
-                        </button> --}}
                     </div>
 
                     <!-- DETAIL TABS -->
@@ -65,16 +70,16 @@
                             data-detail-tab="appointments-history">
                             {{ __('app.appointments-history') }}
                         </button>
-                        {{-- <button class="detail-tab" data-detail-tab="billing">
-                            {{ __('app.billing') }}
-                        </button> --}}
                     </div>
 
 
                     <!-- OVERVIEW -->
                     <div class="detail-tab-content active" id="detail-overview">
                         <div class="detail-section">
-                            <h6 class="fw-bold mb-3">{{ __('app.appointment-information') }}</h6>
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-calendar-check text-success mx-1"></i>
+                                {{ __('app.appointment-information') }}
+                            </h6>
                             <div class="row g-0">
 
                                 <div class="detail-box row g-0 col-12 my-2">
@@ -176,7 +181,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-6">
+                                    <div class="col-12">
                                         <div class="p-2">
                                             <div class="detail-label my-1">
                                                 {{ __('app.appointment-cancellation-reason') }}
@@ -203,7 +208,10 @@
                         </div>
 
                         <div class="detail-section">
-                            <h6 class="fw-bold mb-3">{{ __('app.appointment-patient-information') }}</h6>
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-person-fill text-success mx-1"></i>
+                                {{ __('app.appointment-patient-information') }}
+                            </h6>
 
                             <div class="detail-box row g-0 col-12 my-2">
                                 <div class="col-sm-6">
@@ -288,29 +296,6 @@
                 </div>
 
                 <div class="modal-footer mt-3">
-                    {{-- data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Tooltip on top" --}}
-                    {{-- 
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="text-muted-custom appointment-type">
-                                <span class="badge-custom appointment-type-other">Unspecified appointment</span>
-                            </span>
-                            
-                            <div class="appointment-status">
-                                <span class="badge-custom appointment-status-pending">
-                                    <span class="appointment-status-pending-dot"></span>
-                                    Pending
-                                </span>
-                            </div>
-
-                            <div class="appointment-booking-type">
-                                <span class="badge-custom appointment-booking-type-manual">Booking type: Manual</span>
-                            </div>
-                        </div> 
-                    --}}
-                    
-
-
-
                     <button class="btn btn-danger-soft" data-bs-dismiss="modal">
                         {{ __('app.close') }}
                     </button>

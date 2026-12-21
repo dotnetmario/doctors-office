@@ -23,15 +23,8 @@ class StoreAppointmentRequest extends FormRequest
      */
     public function rules(): array
     {
-        // "practice_patient_id" => "46"
-        // "doctor_user_id" => "1"
-        // "appointment_type" => "consultation"
-        // "status" => "confirmed"
-        // "date" => "2026-12-18"
-        // "starts_at" => "15:00"
-        // "ends_at" => "15:31"
-        // "notes" => "notes"
-        $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        // $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        $organizationId = (int) session('active_organization_id');
 
         return [
             'practice_patient_id' => [
@@ -68,12 +61,10 @@ class StoreAppointmentRequest extends FormRequest
                     $end = \Carbon\Carbon::parse("$date $endsAt");
 
                     if ($start->gte($end)) {
-                        // $fail('Start time must be before end time.');
                         $fail(trans('app.time-start-before-time-end-error'));
                     }
 
-                    if ($end->diffInMinutes($start) < 10) {
-                        // $fail('Minimum appointment duration is 10 minutes.');
+                    if ($start->diffInMinutes($end) < 10) {
                         $fail(trans('app.minimum-appointment-duration-minutes', ['mins' => 10]));
                     }
                 },

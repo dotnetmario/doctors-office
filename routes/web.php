@@ -3,6 +3,8 @@
 use App\Http\Controllers\AppointmentsController;
 use App\Http\Controllers\Doctor\DashboardController;
 use App\Http\Controllers\Doctor\PatientsController;
+use App\Http\Controllers\OrganizationsController;
+use App\Http\Middleware\EnsureActiveOrganization;
 use Illuminate\Support\Facades\Route;
 
 
@@ -31,27 +33,41 @@ Route::get('/', function () {
 
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-
-    Route::prefix('patients')->name('patients.')->group(function () {
-        Route::get('/', [PatientsController::class, 'index'])->name('index');
-        Route::post('/create', [PatientsController::class, 'create'])->name('create');
-        Route::post('/{id}/edit', [PatientsController::class, 'update'])->name('update');
-        Route::delete('/{id}', [PatientsController::class, 'destroy'])->name('destroy');
-        Route::get('/search', [PatientsController::class, 'search'])->name('search');
-
-
+    // organizations
+    Route::prefix('organizations')->name('organizations.')->group(function () {
+        Route::get('/', [OrganizationsController::class, 'index'])->name('index');
+        // choose organization
+        Route::post('/choose', [OrganizationsController::class, 'choose'])->name('choose');
+        Route::post('/switch', [OrganizationsController::class, 'switch'])->name('switch');
     });
-    
-    Route::prefix('appointments')->name('appointments.')->group(function () {
-        Route::get('/', [AppointmentsController::class, 'index'])->name('index');
-        Route::post('/create', [AppointmentsController::class, 'create'])->name('create');
-        Route::post('/{id}/edit', [AppointmentsController::class, 'update'])->name('update');
-        Route::delete('/{id}', [AppointmentsController::class, 'destroy'])->name('destroy');
-        // calendar routes
-        Route::get('/calendar', [AppointmentsController::class, 'calendar'])->name('calendar');
-        Route::get('/{patient_id}/history', [AppointmentsController::class, 'history'])->name('history');   
+
+
+    Route::middleware([EnsureActiveOrganization::class])->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        // patients
+        Route::prefix('patients')->name('patients.')->group(function () {
+            Route::get('/', [PatientsController::class, 'index'])->name('index');
+            Route::post('/create', [PatientsController::class, 'create'])->name('create');
+            Route::post('/{id}/edit', [PatientsController::class, 'update'])->name('update');
+            Route::delete('/{id}', [PatientsController::class, 'destroy'])->name('destroy');
+            Route::get('/search', [PatientsController::class, 'search'])->name('search');
+        });
+
+        // appointments
+        Route::prefix('appointments')->name('appointments.')->group(function () {
+            Route::get('/', [AppointmentsController::class, 'index'])->name('index');
+            Route::post('/create', [AppointmentsController::class, 'create'])->name('create');
+
+            Route::post('/{appointment}/edit', [AppointmentsController::class, 'update'])->name('update');
+
+
+            Route::delete('/{id}', [AppointmentsController::class, 'destroy'])->name('destroy');
+            // calendar routes
+            Route::get('/calendar', [AppointmentsController::class, 'calendar'])->name('calendar');
+            Route::get('/{patient_id}/history', [AppointmentsController::class, 'history'])->name('history');
+            Route::patch('/{id}/reschedule', [AppointmentsController::class, 'reschedule'])->name('reschedule');
+        });
     });
 });
 

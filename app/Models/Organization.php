@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -31,5 +32,11 @@ class Organization extends Model
     public function organizationMembers(): HasMany
     {
         return $this->hasMany(OrganizationMember::class);
+    }
+    public function doctors(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'organization_members')
+            ->withPivot('title', 'status', 'joined_at')
+            ->withTimestamps();
     }
 }

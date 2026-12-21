@@ -265,7 +265,8 @@ class PatientsController extends Controller
 
     public function search(Request $request)
     {
-        $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        // $organizationId = auth()->user()->organizationMembers()->value('organization_id');
+        $organizationId = $this->currentOrganizationId();
         $q = $request['query'] ?? null;
 
         if($q === null){

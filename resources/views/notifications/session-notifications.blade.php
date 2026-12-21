@@ -84,3 +84,24 @@
         });
     </script>
 @endif
+@if(session('appointment-create-success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('success', @json(session('appointment-create-success')));
+        });
+    </script>
+@endif
+@if(session('appointment-update-fail'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('error', @json(session('appointment-update-fail')));
+        });
+    </script>
+@endif
+@if(session('appointment-update-success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('success', @json(session('appointment-update-success')));
+        });
+    </script>
+@endif

@@ -610,12 +610,10 @@ $(document).on('input', '#patientSearch', function () {
     }
 
     $(document).find('.appointment-patient-search-info').addClass('d-none');
-    // $(document).find('#patientResults').addClass('d-none');
 
     clearTimeout(debounceTimer);
 
     if (query.length < 2) {
-        // $('#patientResults').hide().empty();
         patientResults.addClass('d-none');
         patientResultsEmptyState.addClass('d-none');
         return;
@@ -625,13 +623,10 @@ $(document).on('input', '#patientSearch', function () {
         fetch(`${patientSearchRoute}?query=${encodeURIComponent(query)}`)
             .then(res => res.json())
             .then(data => {
-                // const $results = $(document).find('#patientResults').empty().show();
-                // const results = patientResults.removeClass('d-none');
                 patientResults.removeClass('d-none');
                 patientResultsEmptyState.addClass('d-none');
 
                 if (data.length === 0) {
-                    // $results.append('<div class="list-group-item text-muted small">No patients found.</div>');
                     patientResultsEmptyState.removeClass('d-none');
                     patientResults.addClass('d-none');
                     return;
@@ -659,17 +654,7 @@ $(document).on('input', '#patientSearch', function () {
                                         </span>
                                         ${p.phone ? `<span><i class="bi bi-telephone-fill text-success"></i> ${p.phone}</span>` : ''}
                                     </span>
-                                </div>`
-                        ;
-                    // <span>Ref: ${p.reference}</span>
-                    // ${p.phone ? `<span class="">${p.phone}</span>` : ''} 
-                    // results.append(`
-                    //     <a href="#" class="list-group-item list-group-item-action patient-result" data-id="${p.id}">
-                    //         <strong>${p.first_name} ${p.last_name}</strong>
-                    //         <span class="text-muted small ms-2">${p.reference}</span>
-                    //         ${p.phone ? `<span class="text-muted small ms-2">${p.phone}</span>` : ''}
-                    //     </a>
-                    // `);
+                                </div>`;
                 });
 
                 patientResults.html(html);
@@ -698,10 +683,78 @@ $(document).on('click', '.patientSearchResultItem', function () {
 
 });
 
+const clearAppointmentsFormFields = () => {
+    const manageAppointmentModal = $(document).find('#manageAppointmentModal');
+
+    manageAppointmentModal.find('#selectedPatientId').val('');
+    manageAppointmentModal.find('#doctor_user_id').val('');
+    manageAppointmentModal.find('#appointment_type').val('');
+    manageAppointmentModal.find('#appointment_status').val('');
+    manageAppointmentModal.find('#appointment_date').val('');
+    manageAppointmentModal.find('#appointment_start').val('');
+    manageAppointmentModal.find('#appointment_end').val('');
+    manageAppointmentModal.find('#appointment_notes').text('');
+}
+
 $(document).on('click', '#create-appointment', function () {
-    bootstrap.Modal.getOrCreateInstance(
-        document.getElementById('manageAppointmentModal')
-    ).show();
+    clearAppointmentsFormFields();
+    const manageAppointmentModal = $(document).find('#manageAppointmentModal');
+    // change the titles visibility
+    manageAppointmentModal.find('.update-appointment-title').addClass('d-none');
+    manageAppointmentModal.find('.create-appointment-title').removeClass('d-none');
+    manageAppointmentModal.find('.appointment-patient-search-info').addClass('d-none');
+
+    bootstrap.Modal.getOrCreateInstance(manageAppointmentModal).show();
+});
+
+$(document).on('click', '#update-appointment', function () {
+    const manageAppointmentModal = $(document).find('#manageAppointmentModal');
+    const appointmentDetailsModal = $(document).find('#appointmentDetailsModal');
+
+    const patientId = $(this).data('patient-id');
+    const name = $(this).data('patient-name');
+    const reference = $(this).data('patient-reference');
+    const phone = $(this).data('patient-phone');
+    const doctor = $(this).data('appointment-doctor');
+    const type = $(this).data('appointment-type');
+    const status = $(this).data('appointment-status');
+    const bookingType = $(this).data('appointment-booking-type');
+    const date = $(this).data('appointment-date');
+    const startsAt = $(this).data('appointment-starts-at');
+    const endsAt = $(this).data('appointment-ends-at');
+    const notes = $(this).data('appointment-notes');
+    const updateRoute = $(this).data('appointment-update-route');
+
+    manageAppointmentModal.find('#selectedPatientId').val(patientId);
+    manageAppointmentModal.find('.patient-name').val(name);
+    manageAppointmentModal.find('.patient-name').text(name);
+    manageAppointmentModal.find('.patient-reference').val(reference);
+    manageAppointmentModal.find('.patient-reference').text(reference);
+    manageAppointmentModal.find('.patient-phone').val(phone);
+    manageAppointmentModal.find('.patient-phone').text(phone);
+
+    manageAppointmentModal.find('#doctor_user_id').val(doctor);
+    manageAppointmentModal.find('#appointment_type').val(type);
+    manageAppointmentModal.find('#appointment_status').val(status);
+    manageAppointmentModal.find('#appointment_date').val(date);
+    manageAppointmentModal.find('#appointment_start').val(startsAt);
+    manageAppointmentModal.find('#appointment_end').val(endsAt);
+    manageAppointmentModal.find('#appointment_notes').text(notes);
+
+    // show the patient info
+    manageAppointmentModal.find('.appointment-patient-search-info').removeClass('d-none');
+
+    // change the titles visibility
+    manageAppointmentModal.find('.update-appointment-title').removeClass('d-none');
+    manageAppointmentModal.find('.create-appointment-title').addClass('d-none');
+
+    // update the form route
+    manageAppointmentModal.find('#manageAppointmentForm').attr('action', updateRoute);
+
+    // dismiss info modal
+    bootstrap.Modal.getOrCreateInstance(appointmentDetailsModal).hide();
+    // show update modal
+    bootstrap.Modal.getOrCreateInstance(manageAppointmentModal).show();
 });
 
 

@@ -205,6 +205,7 @@ return [
     'notes-info' => 'Optional internal notes...',
 
     'create-appointment' => 'Create appointment',
+    'update-appointment' => 'Update appointment',
     'phone' => 'Phone',
     'reference' => 'Reference',
 
@@ -227,4 +228,15 @@ return [
 
     'time-start-before-time-end-error' => 'Start time must be before end time.',
     'minimum-appointment-duration-minutes' => 'Minimum appointment duration is :mins minutes.',
+
+    'select-appointment-status' => 'Select appointment status',
+    'select-appointment-type' => 'Select appointment type',
+
+    'appointment-does-not-exist' => 'Appointment does not exist',
+    'appointment-overlap-another-one' => 'Time slot conflicts with another appointment. Try changing the time slot',
+    'appointment-time-updated-succeess' => 'Appointment time updated successfully',
+
+    'organization-switch-fail' => 'Could not switch organization successfully!',
+    'organization-successfully-switched' => 'Organization switched successfully!',
+    'switch-organization' => 'Switch organization',
 ];

@@ -91,7 +91,6 @@
         @include('notifications.session-notifications')
 
         <!-- TOP NAVBAR -->
-
         <header class="topbar d-flex align-items-center justify-content-between">
 
             <button class="mobile-menu-toggle" id="sidebarToggle" type="button" aria-label="Open navigation menu"
@@ -113,6 +112,25 @@
                         3
                     </span>
                 </button>
+
+                <form method="POST" action="{{ route('organizations.switch') }}">
+                    @csrf
+                    <select name="organization_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">{{ __('app.switch-organization') }}</option>
+                        @php
+                            $organizationMembers = auth()->user()->organizationMembers()
+                                ->where('status', 'active')
+                                ->with('organization:id,name')
+                                ->get();
+                        @endphp
+                        @foreach($organizationMembers as $member)
+                            <option value="{{ $member->organization_id }}"
+                                {{ session('active_organization_id') == $member->organization_id ? 'selected' : '' }}>
+                                {{ $member->organization->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
 
                 <div class="dropdown">
                     <button class="btn btn-outline-custom d-flex align-items-center gap-2" data-bs-toggle="dropdown">
