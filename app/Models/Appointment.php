@@ -145,6 +145,42 @@ class Appointment extends Model
             fn() => $date
         );
     }
+    /**
+     * @return Attribute
+     */
+    protected function startsAtTime(): Attribute
+    {
+        $date = '--';
+        if ($this->starts_at) {
+            $date = \Carbon\Carbon::parse($this->starts_at)->format('H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+    protected function endsAtTime(): Attribute
+    {
+        $date = '--';
+        if ($this->ends_at) {
+            $date = \Carbon\Carbon::parse($this->ends_at)->format('H:i');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
+    protected function appointmentDay(): Attribute
+    {
+        $date = '--';
+        if ($this->starts_at) {
+            $date = \Carbon\Carbon::parse($this->starts_at)->format('d M Y');
+        }
+
+        return Attribute::get(
+            fn() => $date
+        );
+    }
     protected function cancelledAtFormatted(): Attribute
     {
         $date = '--';

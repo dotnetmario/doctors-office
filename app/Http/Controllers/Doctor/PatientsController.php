@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Doctor;
 
 use App\Core\Helpers\Helper;
 use App\Http\Controllers\Controller;
+use App\Models\Appointment;
+use App\Models\Organization;
 use App\Models\PatientProfile;
 use App\Models\PracticePatient;
 use Illuminate\Http\Request;
@@ -14,27 +16,35 @@ class PatientsController extends Controller
     public function index(Request $request)
     {
         $doctorId = auth()->id();
-
-        // Get the doctor's organization
-        $organizationId = auth()->user()
-            ->organizationMembers()
-            ->value('organization_id');
+        $organizationId = $this->currentOrganizationId();
 
         // Base patient query
         $baseQuery = PracticePatient::query()
-            ->where('organization_id', $organizationId)
-        ;
+            ->where('organization_id', $organizationId);
 
         // Statistics
         $statistics = (clone $baseQuery)
             ->selectRaw('
                     COUNT(*) as total,
                     SUM(CASE WHEN status = "active" THEN 1 ELSE 0 END) as active,
-                    SUM(CASE WHEN first_visit_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as new
+                    SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as new
                 ',
-                [now()->subDays(10), now()]
+                [
+                    // new patients
+                    now()->subDays(10),
+                    now()
+                ]
             )
             ->first();
+
+        $todayAppointments = Appointment::where('doctor_user_id', $doctorId)
+            ->where('organization_id', $organizationId)
+            ->whereBetween('starts_at', [
+                \Carbon\Carbon::now()->setTime(0, 0),
+                \Carbon\Carbon::now()->setTime(23, 59)
+            ])
+            ->count();
+
 
         $allowedSorts = [
             'first_name',
@@ -52,7 +62,6 @@ class PatientsController extends Controller
         $patients = (clone $baseQuery)
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
-                    // first_name, last_name, phone, email, address, reference, insurance, insurance_number
                     $terms = array_filter(explode(' ', $search));
 
                     foreach ($terms as $term) {
@@ -114,7 +123,7 @@ class PatientsController extends Controller
             ->withQueryString();
 
 
-        return view('doctor.patients', compact('patients', 'statistics'));
+        return view('doctor.patients', compact('patients', 'statistics', 'todayAppointments'));
     }
 
     public function create(Request $request)
@@ -146,12 +155,12 @@ class PatientsController extends Controller
 
         $phone = Helper::normalizePhoneNumber($request['phone']);
         $user = auth()->user();
-        $organization = $user->organizationMembers()->first();
+        $organizationId = $this->currentOrganizationId();
         $reference = PracticePatient::createUniqueReference();
 
         $practicePatient = PracticePatient::create([
             'created_by' => $user->id,
-            'organization_id' => $organization->id,
+            'organization_id' => $organizationId,
             'reference' => $reference,
             'first_name' => $request['first_name'],
             'last_name' => $request['last_name'],
@@ -230,7 +239,17 @@ class PatientsController extends Controller
 
     public function destroy(Request $request, int $id)
     {
-        $practicePatient = PracticePatient::find($id);
+        $organizationId = $this->currentOrganizationId();
+
+        $practicePatient = PracticePatient::where('id', $id)
+            ->where('organization_id', $organizationId)
+            ->first();
+
+        if (empty($practicePatient->id)) {
+            return redirect()
+                ->back(fallback: route('patients.index'))
+                ->with('patient-delete-fail', trans('app.patient-delete-fail'));
+        }
 
         $practicePatient->delete();
 
@@ -238,6 +257,32 @@ class PatientsController extends Controller
             ->back(fallback: route('patients.index'))
             ->with('patient-delete-success', trans('app.patient-successfully-deleted'));
     }
+
+    public function search(Request $request)
+    {
+        $organizationId = $this->currentOrganizationId();
+        $q = $request['query'] ?? null;
+
+        if ($q === null) {
+            return response()->json([]);
+        }
+
+        $patients = PracticePatient::where('organization_id', $organizationId)
+            ->where('status', 'active')
+            ->where(function ($query) use ($q) {
+                $query->where('first_name', 'LIKE', "%{$q}%")
+                    ->orWhere('last_name', 'LIKE', "%{$q}%")
+                    ->orWhere('phone', 'LIKE', "%{$q}%")
+                    ->orWhere('reference', 'LIKE', "%{$q}%");
+            })
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->select('id', 'first_name', 'last_name', 'reference', 'phone')
+            ->get();
+
+        return response()->json($patients);
+    }
+
     // public function archive(Request $request, int $id)
     // {
     //     $practicePatient = PracticePatient::find($id);
@@ -262,31 +307,4 @@ class PatientsController extends Controller
     //         ->back(fallback: route('patients.index'))
     //         ->with('patient-update-success', trans('app.patient-successfully-updated'));
     // }
-
-    public function search(Request $request)
-    {
-        // $organizationId = auth()->user()->organizationMembers()->value('organization_id');
-        $organizationId = $this->currentOrganizationId();
-        $q = $request['query'] ?? null;
-
-        if($q === null){
-            return response()->json([]);
-        }
-
-        $patients = PracticePatient::where('organization_id', $organizationId)
-            ->where('status', 'active')
-            ->where(function ($query) use ($q) {
-                $query->where('first_name', 'LIKE', "%{$q}%")
-                    ->orWhere('last_name', 'LIKE', "%{$q}%")
-                    ->orWhere('phone', 'LIKE', "%{$q}%")
-                    ->orWhere('reference', 'LIKE', "%{$q}%");
-            })
-            // ->orderBy('last_name')
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->select('id', 'first_name', 'last_name', 'reference', 'phone')
-            ->get();
-
-        return response()->json($patients);
-    }
 }

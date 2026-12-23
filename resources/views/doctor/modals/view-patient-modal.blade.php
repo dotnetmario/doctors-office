@@ -23,9 +23,10 @@
                         <i class="bi bi-pencil me-1"></i>
                         {{ __('app.edit-patient') }}
                     </button>
-                    <button class="btn btn-primary-custom commingsoon" id="patientDetailsModalCreateAppointment">
+                    <button class="btn btn-primary-custom" id="patientDetailsModalCreateAppointment"
+                        data-create-appointment-route="">
                         <i class="bi bi-calendar-plus me-1"></i>
-                        {{ __('app.new-appointment') }}
+                        {{ __('app.create-appointment') }}
                     </button>
                     <button class="btn btn-primary-custom commingsoon" id="patientDetailsModalCreateInvoice">
                         <i class="bi bi-receipt me-1"></i>
@@ -35,15 +36,16 @@
 
                 <!-- DETAIL TABS -->
                 <div class="detail-tabs">
-                    <button class="detail-tab active" data-detail-tab="overview">
+                    <button class="detail-tab active" data-detail-tab="overview" id="detail-overview-tab-action">
                         {{ __('app.overview') }}
                     </button>
-                    <button class="detail-tab" data-detail-tab="appointments">
+                    <button class="detail-tab" data-detail-tab="appointments-history"
+                        id="detail-appointments-history-tab-action">
                         {{ __('app.appointments') }}
                     </button>
-                    <button class="detail-tab" data-detail-tab="billing">
+                    {{-- <button class="detail-tab" data-detail-tab="billing">
                         {{ __('app.billing') }}
-                    </button>
+                    </button> --}}
                 </div>
 
 
@@ -151,38 +153,27 @@
 
 
                 <!-- APPOINTMENTS -->
-                <div class="detail-tab-content" id="detail-appointments">
-                    <h6 class="fw-bold mb-3">{{ __('app.appointment-history') }}</h6>
+                <div class="detail-tab-content" id="detail-appointments-history">
+                    <h6 class="fw-bold mb-3 fs-4 text-center">{{ __('app.appointments-history') }}</h6>
+                    <input type="hidden" class="patient-appointments-history">
 
-                    <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-2"
-                        style="background:var(--primary-soft);">
-                        <div>
-                            <div class="fw-bold" style="font-size:12px;">COMMING SOON</div>
-                            <div class="text-muted-custom" style="font-size:10px;">COMMING SOON</div>
+                    <div id="appointments-history-list" class="row"></div>
+
+                    <div id="detail-appointments-history-spinner" class="d-flex justify-content-center py-4">
+                        <div class="spinner-border text-success" role="status" style="width: 5rem;height: 5rem;">
                         </div>
-                        <span class="status status-active">Completed</span>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-2"
-                        style="background:#FAFCFD;">
-                        <div>
-                            <div class="fw-bold" style="font-size:12px;">Follow-up</div>
-                            <div class="text-muted-custom" style="font-size:10px;">25 Nov 2026 · 11:30</div>
-                        </div>
-                        <span class="status status-info" style="background:var(--info-light);color:var(--info);">
-                            Upcoming
-                        </span>
-                    </div>
 
-                    <button class="btn btn-soft btn-sm mt-2 commingsoon">
-                        <i class="bi bi-calendar-plus me-1"></i>
-                        {{ __('app.schedule-appointment') }}
-                    </button>
+                    <div id="detail-appointments-history-empty-state" class="empty-state d-none">
+                        <i class="bi bi-calendar-check"></i>
+                        <h6 class="fw-bold">{{ __('app.no-appointments-found') }}</h6>
+                    </div>
                 </div>
 
 
                 <!-- BILLING -->
-                <div class="detail-tab-content" id="detail-billing">
+                {{-- <div class="detail-tab-content" id="detail-billing">
                     <h6 class="fw-bold mb-3">{{ __('app.billing-summary') }}</h6>
                     <div class="row g-3 mb-3">
                         <h4>COMMING SOON</h4>
@@ -215,7 +206,7 @@
                         payment records.
                     </div>
 
-                </div>
+                </div> --}}
 
             </div>
 

@@ -123,4 +123,55 @@ class User extends Authenticatable implements MustVerifyEmail
             })
         ;
     }
+
+
+    /**
+     * user greetings
+     */
+    public function greeting()
+    {
+        $time = \Carbon\Carbon::now()->format('H');
+        $data = [
+            'title' => $this->title(),
+            'name' => $this->name
+        ];
+        $greeting = (int) $time > 12 ? trans('app.greeting-user-afternoon', $data) : trans('app.greeting-user-morning', $data);
+
+        return $greeting;
+    }
+
+    public function title()
+    {
+        switch ($this->role) {
+            case 'doctor':
+                return 'Dr.';
+
+            default:
+                return '';
+        }
+    }
+
+    public function titleAndName()
+    {
+        return $this->title() . ' ' . $this->first_name;
+    }
+
+    public function nameInitials()
+    {
+        // return strtoupper(substr($this->name));
+        return strtoupper(
+            substr($this->first_name, 0, 1)
+            . '' .
+            substr($this->last_name, 0, 1)
+        );
+    }
+
+    public function currentOrgName()
+    {
+        $activeOrgId = (int) session('active_organization_id');
+
+        $org = Organization::find($activeOrgId);
+
+        return $org->name ?? '';
+    }
 }

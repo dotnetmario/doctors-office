@@ -1,3 +1,5 @@
+let historyLoaded = false;
+
 const calculatePasswordStrength = (password) => {
     let score = 0;
 
@@ -119,7 +121,7 @@ const toastSettings = {
     info: { icon: 'bi-info-circle-fill', duration: 7000 }
 };
 
-function showToast(type, message, duration = null) {
+const showToast = (type, message, duration = null) => {
     const settings = toastSettings[type] || toastSettings.info;
     const timeout = duration ?? settings.duration;
 
@@ -177,9 +179,73 @@ function showToast(type, message, duration = null) {
 
     timer = setTimeout(dismiss, timeout);
 
-    // console.log(`the timer for : ${type}  is  : ${timeout}`);
-
     return { dismiss };
+}
+
+const clearAppointmentsFormFields = () => {
+    const manageAppointmentModal = $(document).find('#manageAppointmentModal');
+
+    manageAppointmentModal.find('#selectedPatientId').val('');
+    manageAppointmentModal.find('#doctor_user_id').val('');
+    manageAppointmentModal.find('#appointment_type').val('');
+    manageAppointmentModal.find('#appointment_status').val('');
+    manageAppointmentModal.find('#appointment_date').val('');
+    manageAppointmentModal.find('#appointment_start').val('');
+    manageAppointmentModal.find('#appointment_end').val('');
+    manageAppointmentModal.find('#appointment_notes').text('');
+}
+
+const fetchAppointments = async (route) => {
+    const htmlAppointments = await fetch(route)
+        .then(res => res.json())
+        .then(data => {
+            let html = ``;
+
+            data.forEach(appt => {
+                html += `<div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-4 bg-light appointment-history-card appointment-history-card-${appt.appointment_type}">`;
+                html += `   <div class="row">`;
+                html += `       <div class="col-12">`;
+                html += `           <span class="d-block">`;
+                html += `               <i class="bi bi-calendar mx-2"></i>`;
+                html += `               ${appt.appointmentDay}`;
+                html += `           </span>`;
+                html += `           <span class="d-inline-block">`;
+                html += `               <i class="bi bi-alarm-fill mx-2"></i>`;
+                html += `               ${appt.starts_atFormatted}`;
+                html += `           </span>`;
+                html += `           <span class="d-inline-block">`;
+                html += `               | ${appt.ends_atFormatted}`;
+                html += `           </span>`;
+                html += `       </div>`;
+                html += `       <div class="col-12">`;
+                html += `           <span class="d-inline-block">`;
+                html += `               <i class="bi bi-person-badge-fill mx-2"></i>`;
+                html += `               ${appt.doctor}`;
+                html += `           </span>`;
+                html += `           <span class="d-inline-block">`;
+                html += `               <i class="bi bi-envelope-at mx-2"></i>`;
+                html += `               ${appt.doctorEmail}`;
+                html += `           </span>`;
+                html += `       </div>`;
+                html += `   </div>`;
+                html += `   <div class="row">`;
+                html += `       <div class="mb-2">`;
+                html += `           ${appt.appointment_typeHtml}`;
+                html += `       </div>`;
+                html += `       <div class="mb-2">`;
+                html += `           ${appt.statusHtml}`;
+                html += `       </div>`;
+                html += `       <div class="mb-2">`;
+                html += `           ${appt.booking_typeHtml}`;
+                html += `       </div>`;
+                html += `   </div>`;
+                html += `</div>`;
+            });
+
+            return html;
+        });
+
+    return htmlAppointments;
 }
 /**
  * ============================================================
@@ -228,11 +294,18 @@ $(document).on('click', '.navbar-nav .nav-link', function () {
 });
 
 $(document).on('click', '#sidebarToggle', function () {
-    const $sidebar = $(document).find('#sidebar');
-    if ($sidebar.hasClass('active')) {
-        closeSidebar();
+    if ($(window).width() >= 992) {
+        $('body').toggleClass('sidebar-collapsed');
+        $(this).attr('aria-expanded', !$('body').hasClass('sidebar-collapsed'));
     } else {
-        openSidebar();
+        const $sidebar = $(document).find('#sidebar');
+        if ($sidebar.hasClass('active')) {
+            closeSidebar();
+            $(this).removeClass('active');
+        } else {
+            openSidebar();
+            $(this).addClass('active');
+        }
     }
 });
 
@@ -241,13 +314,6 @@ $(document).on('click', '#sidebarBackdrop', closeSidebar);
 // Close after selecting a navigation link
 $(document).on('click', '#sidebar a', function () {
     if ($(window).width() < 992) {
-        closeSidebar();
-    }
-});
-
-// Close when switching back to desktop
-$(window).on('resize', function () {
-    if ($(window).width() >= 992) {
         closeSidebar();
     }
 });
@@ -334,6 +400,8 @@ $(document).on('click', '.view-patient', function (e) {
     const insuranceNumber = $(row).data('insurance-number');
     // const preferredContact = $(row).data('preferred-contact');
     const preferredContactLang = $(row).data('preferred-contact-lang');
+    const appointmentsHistoryRoute = $(row).data('appointment-history-route');
+    const createAppointmentRoute = $(row).data('appointment-create-route');
 
     // assign the patient id ot the data attribute
     $(modal).find('.edit-patient-action').attr('data-patient-id', patientId);
@@ -355,6 +423,8 @@ $(document).on('click', '.view-patient', function (e) {
     $(modal).find('.patient-insurance').text(insurance);
     $(modal).find('.patient-insurance-number').text(insuranceNumber);
 
+    $(modal).find('.patient-appointments-history').val(appointmentsHistoryRoute);
+    $(modal).find('#patientDetailsModalCreateAppointment').data('create-appointment-route', createAppointmentRoute);
 
     bootstrap.Modal.getOrCreateInstance(modal).show();
 });
@@ -489,26 +559,6 @@ $(document).on('change', '#searchDateFilter', function () {
 // trigger change on page reload
 $(document).find('#searchDateFilter').trigger('change');
 
-
-// $(document).on('click', '#resetSearchFilters', function (e) {
-//     const search = $(document).find('#searchSearchFilter');
-//     const status = $(document).find('#searchStatusFilter');
-//     const gender = $(document).find('#searchGenderFilter');
-//     const filter = $(document).find('#searchDateFilter');
-//     const from = $(document).find('#searchDateFilterFrom');
-//     const to = $(document).find('#searchDateFilterTo');
-
-
-//     $(search).val('');
-//     $(status).val('');
-//     $(gender).val('');
-//     $(filter).val('');
-//     $(from).val('');
-//     $(to).val('');
-
-//     $(filter).trigger('change');
-// });
-
 /* ===============================================================
 A QUICK WAY TO CHANGE PATIENTS STATUSES (FROM: ACTIVE TO ARCHIVED)
 =================================================================== */
@@ -594,6 +644,66 @@ $(document).on('click', '.detail-tab', function () {
     $(this).addClass('active');
     $(document).find('#detail-' + $(this).data('detail-tab')).addClass('active');
 });
+/* ================================================================
+LOAD PATIENT APPOINTMENTS HISTORY WHEN CLICKING ON  HITORY TAB
+=================================================================== */
+$(document).on('click', '.detail-tab[data-detail-tab="appointments-history"]', function () {
+    const appointmentsHistory = $(document).find('#patientDetailsModal #detail-appointments-history');
+    const appointmentsHistoryRoute = appointmentsHistory.find('.patient-appointments-history').val();
+    const appointmentsHistoryList = appointmentsHistory.find('#appointments-history-list');
+
+    if (!appointmentsHistory.hasClass('active')) {
+        return;
+    }
+
+    if (historyLoaded) {
+        return;
+    };
+
+    historyLoaded = true;
+
+    fetchAppointments(appointmentsHistoryRoute)
+        .then(res => {
+            // hide the spinner
+            $(appointmentsHistory).find('#detail-appointments-history-spinner').addClass('d-none');
+
+            // no appointments found
+            if (res.length === 0) {
+                $(appointmentsHistory).find('#detail-appointments-history-empty-state').removeClass('d-none');
+                return;
+            }
+            // hide all tooltips 
+            hideTooltips();
+            $(appointmentsHistoryList).html(res);
+            // init the tooltips
+            initTooltips();
+        });
+});
+/* ====================================================
+REVERT MODAL TO NORMAL STATUS AFTER DISSMISSAL
+======================================================= */
+$(document).find('#patientDetailsModal').on('hidden.bs.modal', function () {
+    historyLoaded = false;
+    const appointmentDetailsModal = $(document).find('#patientDetailsModal');
+
+    $(appointmentDetailsModal).find('#detail-overview-tab-action').addClass('active');
+    $(appointmentDetailsModal).find('#detail-overview').addClass('active');
+    $(appointmentDetailsModal).find('#detail-appointments-history-tab-action').removeClass('active');
+    $(appointmentDetailsModal).find('#detail-appointments-history').removeClass('active');
+
+    $(appointmentDetailsModal).find('#detail-appointments-history-spinner').removeClass('d-none');
+    $(appointmentDetailsModal).find('#detail-appointments-history-empty-state').addClass('d-none');
+
+    $(appointmentDetailsModal).find('#appointments-history-list').html('');
+});
+/* ====================================================
+AJAX CALL EVENT FOR PATIENT SEARCH BOX
+======================================================= */
+$(document).on('click', '#patientDetailsModalCreateAppointment', function () {
+    const route = $(this).data('create-appointment-route');
+    window.location = route;
+});
+
 /* ====================================================
 AJAX CALL EVENT FOR PATIENT SEARCH BOX
 ======================================================= */
@@ -683,19 +793,10 @@ $(document).on('click', '.patientSearchResultItem', function () {
 
 });
 
-const clearAppointmentsFormFields = () => {
-    const manageAppointmentModal = $(document).find('#manageAppointmentModal');
 
-    manageAppointmentModal.find('#selectedPatientId').val('');
-    manageAppointmentModal.find('#doctor_user_id').val('');
-    manageAppointmentModal.find('#appointment_type').val('');
-    manageAppointmentModal.find('#appointment_status').val('');
-    manageAppointmentModal.find('#appointment_date').val('');
-    manageAppointmentModal.find('#appointment_start').val('');
-    manageAppointmentModal.find('#appointment_end').val('');
-    manageAppointmentModal.find('#appointment_notes').text('');
-}
-
+/* ====================================================
+APPOINTMENTS MANAGEMENT
+======================================================= */
 $(document).on('click', '#create-appointment', function () {
     clearAppointmentsFormFields();
     const manageAppointmentModal = $(document).find('#manageAppointmentModal');

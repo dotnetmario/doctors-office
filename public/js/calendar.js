@@ -15,7 +15,8 @@ document.addEventListener("DOMContentLoaded", function () {
         slotMaxTime: '19:00:00',
         slotDuration: '00:15:00',
         snapDuration: '00:05:00',
-        // slotLabelInterval: '01:00:00',
+        height: 'auto',
+        nowIndicator: true,
 
         headerToolbar: {
             left: 'prev,next today fullscreenButton',
@@ -26,12 +27,10 @@ document.addEventListener("DOMContentLoaded", function () {
             fullscreenButton: {
                 iconClass: 'bi bi-arrows-fullscreen fs-5- fw-bold',
                 display: 'icon',
-                // class: 'btn btn-primary-custom rounded-pill px-4',
                 class: 'btn btn-primary-custom rounded-pill px-4',
                 click: function () {
                     const wrapper = $(document).find('#appointmentCalendar');
                     wrapper.toggleClass('calendar-fullscreen');
-                    // calendar.updateSize();
                 }
             }
         },
@@ -58,10 +57,7 @@ document.addEventListener("DOMContentLoaded", function () {
             info.jsEvent.preventDefault();
             const props = info.event.extendedProps;
 
-            console.log(props);
-
             // assign values to the appointment modal
-            // $(appointmentDetailsModal).find('.appointment-title').text(props.first_name + ' ' + props.last_name + ' ' + props.id);
             $(appointmentDetailsModal).find('.appointment-title').text(props.name + ' | ' + props.id);
             $(appointmentDetailsModal).find('.appointment-type').html(props.appointment_typeHtml);
             $(appointmentDetailsModal).find('.appointment-status').html(props.statushtml);
@@ -97,7 +93,6 @@ document.addEventListener("DOMContentLoaded", function () {
             $(appointmentDetailsModal).find('.appointment-cancellation-reason').text(props.cancellation_reason);
 
             $(appointmentDetailsModal).find('.appointment-notes').text(props.notes);
-
 
             // patient information
             $(appointmentDetailsModal).find('.patient-name').text(props.name);
@@ -253,7 +248,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // appointments history logic
-    let historyLoaded = false;
     $(document).on('click', '.detail-tab', function () {
         const historyTab = $(document).find('#detail-appointments-history');
 
@@ -268,35 +262,19 @@ document.addEventListener("DOMContentLoaded", function () {
         historyLoaded = true;
         const appointmentsHistoryRoute = $(appointmentDetailsModal).find('#appointments-history-route').val();
 
-        fetch(appointmentsHistoryRoute)
-            .then(res => res.json())
-            .then(data => {
+        fetchAppointments(appointmentsHistoryRoute)
+            .then(res => {
                 // hide the spinner
                 $(appointmentDetailsModal).find('#detail-appointments-history-spinner').addClass('d-none');
-
                 // no appointments found
-                if (data.length === 0) {
+                if (res.length === 0) {
                     $(appointmentDetailsModal).find('#detail-appointments-history-empty-state').removeClass('d-none');
                     return;
                 }
 
-                let html = ``;
-                data.forEach(appt => {
-                    html += `<div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-4 bg-light appointment-history-card appointment-history-card-${appt.appointment_type}">`;
-
-                    html += `<span class="appointment-history-starts d-inline-block">${appt.starts_atFormatted}</span>`;
-                    html += `<span class="appointment-history-ends d-inline-block">${appt.ends_atFormatted}</span>`;
-
-                    html += appt.appointment_typeHtml;
-                    html += appt.statusHtml;
-                    html += appt.booking_typeHtml;
-
-                    html += `</div>`;
-                });
-
                 // hide all tooltips 
                 hideTooltips();
-                $(appointmentDetailsModal).find('#appointments-history-list').html(html);
+                $(appointmentDetailsModal).find('#appointments-history-list').html(res);
                 // init the tooltips
                 initTooltips();
             });
@@ -320,65 +298,6 @@ document.addEventListener("DOMContentLoaded", function () {
     $(document).on('click', '#fullscreenCalendar', function () {
         const $calendar = $(document).find('#appointmentCalendar');
         $calendar.toggleClass('calendar-fullscreen');
-        calendar.updateSize();  // ← critical: tells FullCalendar to recalculate
+        calendar.updateSize();
     });
 });
-
-
-// const calendar = new FullCalendar.Calendar(el, {
-//     // ...
-//     events: { url: '{{ route("appointments.events") }}' },
-
-//     // Open modal on click
-//     eventClick: function (info) {
-//         info.jsEvent.preventDefault();
-//         const props = info.event.extendedProps;
-
-//         // Populate your modal
-//         $('#modalPatientName').text(info.event.title);
-//         $('#modalPatientId').val(props.patient_id);
-//         $('#modalType').val(props.type);
-//         $('#modalStatus').val(props.status);
-
-//         // Set form action for edit
-//         $('#appointmentForm').attr('action', `/appointments/${info.event.id}/edit`);
-
-//         bootstrap.Modal.getOrCreateInstance(document.getElementById('appointmentModal')).show();
-//     },
-
-//     // Persist the new time after drag
-//     eventDrop: function (info) {
-//         const id = info.event.id;
-//         const newStart = info.event.start.toISOString();
-//         const newEnd = info.event.end.toISOString();
-
-//         fetch(`/appointments/${id}/reschedule`, {
-//             method: 'PATCH',
-//             headers: {
-//                 'Content-Type': 'application/json',
-//                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-//             },
-//             body: JSON.stringify({ starts_at: newStart, ends_at: newEnd }),
-//         }).then(res => {
-//             if (!res.ok) calendar.refetchEvents(); // revert on failure
-//         });
-//     },
-
-//     // Persist duration change after resize
-//     eventResize: function (info) {
-//         const id = info.event.id;
-//         const newStart = info.event.start.toISOString();
-//         const newEnd = info.event.end.toISOString();
-
-//         fetch(`/appointments/${id}/reschedule`, {
-//             method: 'PATCH',
-//             headers: {
-//                 'Content-Type': 'application/json',
-//                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-//             },
-//             body: JSON.stringify({ starts_at: newStart, ends_at: newEnd }),
-//         }).then(res => {
-//             if (!res.ok) calendar.refetchEvents();
-//         });
-//     },
-// });   

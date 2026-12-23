@@ -2610,7 +2610,9 @@ textarea.form-control {
     z-index: 1050;
     background: #ffffff;
     padding: 1rem;
+    overflow-y: auto;
 }
+
 /* .status-success-dot {
     width: 8px;
     height: 8px;
@@ -2880,9 +2882,79 @@ textarea.form-control {
 }
 
 /* Desktop */
+/* @media (min-width: 992px) {
+    .sidebar {
+        transform: none;
+    }
+} */
+.sidebar-edge-toggle {
+    width: 28px;
+    align-self: stretch;
+    border: 1px solid var(--border, #e2e8f0);
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.sidebar-edge-toggle:hover {
+    background: #f1f5f9;
+}
+
+.sidebar-edge-toggle i {
+    font-size: 0.75rem;
+    color: #64748b;
+    transition: transform .3s;
+}
+
+/* Mobile: sidebar is hidden by default → arrow points right */
+@media (max-width: 991px) {
+    .sidebar-edge-toggle i {
+        transform: rotate(180deg);
+    }
+
+    /* When the mobile sidebar is open, flip back to left */
+    .sidebar-edge-toggle.active i {
+        transform: rotate(0deg);
+    }
+}
+
+/* Desktop: collapsed state → arrow points right */
+@media (min-width: 992px) {
+    body.sidebar-collapsed .sidebar-edge-toggle i {
+        transform: rotate(180deg);
+    }
+}
+
+/* Desktop: sidebar visible by default */
 @media (min-width: 992px) {
     .sidebar {
         transform: none;
+        transition: transform .3s ease-in-out, width .3s ease-in-out;
+    }
+
+    .main-content {
+        margin-left: 250px;
+        transition: margin-left .3s ease-in-out;
+    }
+
+    /* Collapsed state */
+    body.sidebar-collapsed .sidebar {
+        transform: translateX(-100%);
+    }
+
+    body.sidebar-collapsed .main-content {
+        margin-left: 0;
+    }
+
+    /* Show the toggle on desktop */
+    .mobile-menu-toggle {
+        display: inline-flex;
     }
 }
 
@@ -3231,6 +3303,16 @@ textarea.form-control {
 .stat-icon.orange {
     color: var(--warning);
     background: var(--warning-light);
+}
+
+.stat-icon.danger {
+    color: var(--danger);
+    background: var(--danger-light);
+}
+
+.stat-icon.disabled {
+    color: #6b7280;
+    background-color: #e5e7eb;
 }
 
 .stat-value {

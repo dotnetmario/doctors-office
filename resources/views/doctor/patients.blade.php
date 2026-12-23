@@ -2,7 +2,7 @@
 
 @section('title')
     <div>
-        <h4 class="mb-1">{{ __('app.workspace-patients') }}</h4>
+        <h4 class="mb-1">{{ auth()->user()->currentOrgName() }} {{ __('app.workspace-patients') }}</h4>
         <p class="text-muted-custom mb-0">
             {{ __('app.manage-patients') }}
         </p>
@@ -62,7 +62,7 @@
                     <div class="stat-icon orange">
                         <i class="bi bi-calendar-check"></i>
                     </div>
-                    <div class="stat-value">--</div>
+                    <div class="stat-value">{{ $todayAppointments ?? '--' }}</div>
                 </div>
                 <div class="stat-label">{{ __('app.appointment-today') }}</div>
                 <div class="stat-caption">{{ __('app.scheduled-patient-visit') }}</div>
@@ -236,11 +236,10 @@
                                 data-address="{{ $patient->address }}" data-preferred-contact="{{ $patient->preferred_contact }}"
                                 data-preferred-contact-lang="{{ __('app.contact-' . $patient->preferred_contact) }}"
                                 data-insurance="{{ $patient->insurance }}" data-insurance-number="{{ $patient->insurance_number }}"
-                                data-update-patient-route={{ route('patients.update', ['id' => $patient->id]) }} {{--
-                                data-archive-patient-route={{ route('patients.archive', ['id'=> $patient->id]) }}
-                                data-restore-patient-route={{ route('patients.restore', ['id' => $patient->id]) }} --}}
-                                data-destroy-patient-route={{ route('patients.destroy', ['id' => $patient->id]) }}>
-
+                                data-update-patient-route="{{ route('patients.update', ['id' => $patient->id]) }}"
+                                data-destroy-patient-route="{{ route('patients.destroy', ['id' => $patient->id]) }}"
+                                data-appointment-history-route="{{ route('appointments.history', ['patient_id' => $patient->id]) }}"
+                                data-appointment-create-route="{{ route('appointments.index', ['create-appointment' => true, 'practice_patient_id' => $patient->id, 'practice_patient_name' => $patient->name, 'practice_patient_reference' => $patient->reference, 'practice_patient_phone' => $patient->phone]) }}">
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="d-none d-md-block">

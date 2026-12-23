@@ -1,0 +1,56 @@
+:root {
+    /* primary — your green */
+    --fc-monarch-primary: #0D9488;
+    --fc-monarch-primary-foreground: #FFFFFF;
+    --fc-monarch-primary-over: #14A89B;
+    --fc-monarch-primary-down: #0B7A70;
+
+    /* secondary — soft green fill */
+    --fc-monarch-secondary: #CCFBF1;
+    --fc-monarch-secondary-foreground: #0F766E;
+    --fc-monarch-secondary-over: #B8F5E8;
+    --fc-monarch-secondary-down: #A4EFE0;
+
+    /* tertiary — your blue (for contrast elements) */
+    --fc-monarch-tertiary: #0D9488;
+    /* --fc-monarch-tertiary: #2563EB; */
+    --fc-monarch-tertiary-foreground:  #FFFFFF;
+    /* --fc-monarch-tertiary-foreground: #FFFFFF; */
+    --fc-monarch-tertiary-over:  #14A89B;
+    /* --fc-monarch-tertiary-over: #3B75F0; */
+    --fc-monarch-tertiary-down:  #0B7A70;
+    /* --fc-monarch-tertiary-down: #1E55D4; */
+
+    /* calendar content */
+    --fc-monarch-event: var(--fc-monarch-primary);
+    --fc-monarch-event-contrast: var(--fc-monarch-primary-foreground);
+    --fc-monarch-highlight: #0D94884D;
+    --fc-monarch-now: #DC2626;
+
+    /* controls */
+    --fc-monarch-selected: #0F766E;
+    --fc-monarch-selected-foreground: #FFFFFF;
+    --fc-monarch-selected-over: #12857C;
+    --fc-monarch-selected-down: #159488;
+    --fc-monarch-outline: #0D9488;
+
+    /* popover */
+    --fc-monarch-popover: var(--fc-monarch-background);
+
+    /* neutral backgrounds */
+    --fc-monarch-background: #FFFFFF;
+    --fc-monarch-faint: #24374614;
+    --fc-monarch-muted: #2437461F;
+    --fc-monarch-strong: #24374633;
+    --fc-monarch-stronger: #24374640;
+    --fc-monarch-strongest: #2437464D;
+
+    /* neutral foregrounds */
+    --fc-monarch-foreground: #243746;
+    --fc-monarch-faint-foreground: #94A3B8;
+    --fc-monarch-muted-foreground: #64748B;
+
+    /* neutral borders */
+    --fc-monarch-border: #E8EEF2;
+    --fc-monarch-strong-border: #CBD5E1;
+}

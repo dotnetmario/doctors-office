@@ -73,8 +73,10 @@ class DatabaseSeeder extends Seeder
                 'email' => fake()->email,
                 'password' => Hash::make('password'),
                 'terms_and_privacy' => 1,
-                'created_at' => \Carbon\Carbon::now(),
-                'updated_at' => \Carbon\Carbon::now()
+                // 'created_at' => \Carbon\Carbon::now(),
+                // 'updated_at' => \Carbon\Carbon::now()
+                'created_at' => \Carbon\Carbon::now()->subDays(rand(1, 60)),
+                'updated_at' => \Carbon\Carbon::now()->subDays(rand(1, 60))
             ]);
         }
 
@@ -145,8 +147,10 @@ class DatabaseSeeder extends Seeder
                 'years_experience' => rand(2, 20),
                 'verification_status' => 'verified',
                 'verified_at' => \Carbon\Carbon::now(),
-                'created_at' => \Carbon\Carbon::now(),
-                'updated_at' => \Carbon\Carbon::now()
+                // 'created_at' => \Carbon\Carbon::now(),
+                // 'updated_at' => \Carbon\Carbon::now()
+                'created_at' => \Carbon\Carbon::now()->subDays(rand(1, 60)),
+                'updated_at' => \Carbon\Carbon::now()->subDays(rand(1, 60))
             ]);
             $doctorProfiles[] = $docId;
 
@@ -250,8 +254,10 @@ class DatabaseSeeder extends Seeder
                     'status' => rand(0, 5) < 2 ? 'archived' : 'active',
                     'first_visit_at' => \Carbon\Carbon::now()->subDays(rand(20, 60)),
                     'last_visit_at' => \Carbon\Carbon::now()->subDays(rand(0, 10)),
-                    'created_at' => \Carbon\Carbon::now(),
-                    'updated_at' => \Carbon\Carbon::now()
+                    // 'created_at' => \Carbon\Carbon::now(),
+                    // 'updated_at' => \Carbon\Carbon::now()
+                    'created_at' => \Carbon\Carbon::now()->subDays(rand(1, 60)),
+                    'updated_at' => \Carbon\Carbon::now()->subDays(rand(1, 60))
                 ]);
 
                 // $doctorData[$key]['patients'][$pracPat] = [];
@@ -276,7 +282,7 @@ class DatabaseSeeder extends Seeder
                 foreach ($patients as $patId => $pat) {
                     // foreach ($doc['patients'] as $patId => $pat) {
                     // randomize the appointments count
-                    $appointmentsCount = rand(1, 5);
+                    $appointmentsCount = rand(10, 25);
 
                     for ($i = 0; $i < $appointmentsCount; $i++) {
                         $status = $statuses[rand(0, 5)];
@@ -319,8 +325,10 @@ class DatabaseSeeder extends Seeder
                             'confirmed_at' => in_array($status, ['confirmed', 'completed']) ? $day->copy()->subDays(rand(1, 7)) : null,
                             'completed_at' => ($status === 'completed') ? $day->copy()->subDays(rand(1, 7)) : null,
                             'notes' => fake()->paragraphs(rand(1, 3), true),
-                            'created_at' => \Carbon\Carbon::now(),
-                            'updated_at' => \Carbon\Carbon::now()
+                            // 'created_at' => \Carbon\Carbon::now(),
+                            // 'updated_at' => \Carbon\Carbon::now()
+                            'created_at' => \Carbon\Carbon::now()->subDays(rand(1, 60)),
+                            'updated_at' => \Carbon\Carbon::now()->subDays(rand(1, 60))
                         ]);
 
                         $appointments[$patId][] = $patAppoint;

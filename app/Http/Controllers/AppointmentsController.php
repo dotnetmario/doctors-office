@@ -13,19 +13,41 @@ class AppointmentsController extends Controller
     public function index(Request $request)
     {
         $organizationId = $this->currentOrganizationId();
+        $doctorUserId = auth()->user()->id;
 
         $organizationDoctors = User::inOrganization($organizationId)
             ->select('id', 'first_name', 'last_name', 'email')
             ->get();
 
-        return view('doctor.appointments', compact('organizationDoctors'));
+        $baseQuery = Appointment::where('doctor_user_id', $doctorUserId)
+            ->where('organization_id', $organizationId)
+            ->whereBetween('starts_at', [
+                \Carbon\Carbon::now()->setTime(0, 0),
+                \Carbon\Carbon::now()->setTime(23, 59)
+            ]);
+
+        $statistics = (clone $baseQuery)
+            ->selectRaw('
+                    COUNT(*) as todayAppointments,
+                    SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as pendingAppointments,
+                    SUM(CASE WHEN status = "confirmed" THEN 1 ELSE 0 END) as confirmedAppointments,
+                    SUM(CASE WHEN status = "cancelled" THEN 1 ELSE 0 END) as cancelledAppointments,
+                    SUM(CASE WHEN status = "rejected" THEN 1 ELSE 0 END) as rejectedAppointments,
+                    SUM(CASE WHEN status = "completed" THEN 1 ELSE 0 END) as completedAppointments,
+                    SUM(CASE WHEN status = "no_show" THEN 1 ELSE 0 END) as no_showAppointments
+            ')
+            ->first();
+
+        return view('doctor.appointments', compact('organizationDoctors', 'statistics'));
     }
 
     public function calendar(Request $request)
     {
         $organizationId = $this->currentOrganizationId();
+        $authId = auth()->user()->id;
 
         $appointments = Appointment::where('organization_id', $organizationId)
+            ->where('doctor_user_id', $authId)
             ->where('starts_at', '>=', $request->start)
             ->where('ends_at', '<=', $request->end)
             ->with(
@@ -106,17 +128,23 @@ class AppointmentsController extends Controller
 
         $appointmentsHistory = Appointment::where('practice_patient_id', $patient_id)
             ->where('organization_id', $organizationId)
-            ->orderBy('starts_at', 'asc')
+            ->orderBy('starts_at', 'desc')
+            ->with('doctor:id,first_name,last_name,email')
             ->limit(20) // limit the amount of the appointments to the latest 20
             ->select([
+                'doctor_user_id',
                 'status',
                 'appointment_type',
                 'booking_type',
                 'starts_at',
                 'ends_at'
             ])
+            // ->first()
             ->get()
             ->map(fn($a) => [
+                'doctor' => $a->doctor->name,
+                'doctorEmail' => $a->doctor->email,
+
                 'status' => $a->status,
                 'statusHtml' => $a->statusHtml,
 
@@ -126,9 +154,11 @@ class AppointmentsController extends Controller
                 'booking_type' => $a->booking_type,
                 'booking_typeHtml' => $a->bookingTypeHtml,
 
-                'starts_atFormatted' => $a->startsAtFormatted,
-                'ends_atFormatted' => $a->endsAtFormatted
-            ]);
+                'starts_atFormatted' => $a->startsAtTime,
+                'ends_atFormatted' => $a->endsAtTime,
+                'appointmentDay' => $a->appointmentDay
+            ])
+        ;
 
         return response()->json($appointmentsHistory);
     }
@@ -224,6 +254,7 @@ class AppointmentsController extends Controller
     public function reschedule(Request $request, int $id)
     {
         $organizationId = $this->currentOrganizationId();
+        $authId = auth()->user()->id;
 
         $request->validate([
             'starts_at' => ['required', 'date'],
@@ -234,6 +265,7 @@ class AppointmentsController extends Controller
         $ends_at = \Carbon\Carbon::parse($request->ends_at);
 
         $appointment = Appointment::where('id', $id)
+            ->where('doctor_user_id', $authId)
             ->where('organization_id', $organizationId)
             ->first();
 
@@ -246,6 +278,7 @@ class AppointmentsController extends Controller
 
         // Check for overlap with other appointments for the same doctor
         $overlap = Appointment::where('doctor_user_id', $appointment->doctor_user_id)
+            ->where('organization_id', $organizationId)
             ->where('id', '!=', $id)
             ->where('starts_at', '<', $ends_at)
             ->where('ends_at', '>', $starts_at)

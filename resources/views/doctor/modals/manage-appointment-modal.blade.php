@@ -1,5 +1,5 @@
 {{-- reopen the create/edit modal in case the user have made a validation error --}}
-@if(session('edit-appointment') || session('create-appointment'))
+@if(session('edit-appointment') || session('create-appointment') || request('create-appointment'))
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('manageAppointmentModal')).show();
@@ -65,32 +65,32 @@
                             </div>
 
                             <div
-                                class="list-group-item list-group-item-action appointment-patient-search-info py-3 fw-bold fs-6 {{ (session('edit-appointment') || session('create-appointment')) ? '' : 'd-none' }}">
+                                class="list-group-item list-group-item-action appointment-patient-search-info py-3 fw-bold fs-6 {{ (session('edit-appointment') || session('create-appointment') || request('create-appointment')) ? '' : 'd-none' }}">
                                 <span class="fw-bold w-100 mb-2 d-block">
                                     <i class="bi bi-person-fill text-success"></i>
-                                    <span class="patient-name">{{ old('practice_patient_name') }}</span>
+                                    <span class="patient-name">{{ old('practice_patient_name') ?? request('practice_patient_name') ?? '' }}</span>
                                 </span>
                                 <span class="d-flex justify-content-between text-secondary">
                                     <span>
                                         <i class="bi bi-person-vcard-fill text-success"></i>
-                                        <span class="patient-reference">{{ old('practice_patient_reference') }}</span>
+                                        <span class="patient-reference">{{ old('practice_patient_reference') ?? request('practice_patient_reference') ?? '' }}</span>
                                     </span>
                                     <span>
                                         <i class="bi bi-telephone-fill text-success"></i>
-                                        <span class="patient-phone">{{ old('practice_patient_phone') }}</span>
+                                        <span class="patient-phone">{{ old('practice_patient_phone') ?? request('practice_patient_phone') ?? '' }}</span>
                                     </span>
                                 </span>
                             </div>
 
                             <input type="hidden" class="patient-name" name="practice_patient_name"
-                                value="{{ old('practice_patient_name') }}">
+                                value="{{ old('practice_patient_name') ?? request('practice_patient_name') ?? '' }}">
                             <input type="hidden" class="patient-reference" name="practice_patient_reference"
-                                value="{{ old('practice_patient_reference') }}">
+                                value="{{ old('practice_patient_reference') ?? request('practice_patient_reference') ?? '' }}">
                             <input type="hidden" class="patient-phone" name="practice_patient_phone"
-                                value="{{ old('practice_patient_phone') }}">
+                                value="{{ old('practice_patient_phone') ?? request('practice_patient_phone') ?? '' }}">
 
                             <input type="hidden" name="practice_patient_id" id="selectedPatientId"
-                                value="{{ old('practice_patient_id') }}">
+                                value="{{ old('practice_patient_id') ?? request('practice_patient_id') ?? '' }}">
 
                             @error('practice_patient_id')
                                 <span class="text-danger error-message">{{ $message }}</span>

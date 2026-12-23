@@ -27,6 +27,8 @@ return [
 
     // patients
     'workspace-patients' => 'Workspace / Patients',
+    'workspace-appointment' => 'Workspace / Appointments',
+    'manage-appointments' => '',
     'manage-patients' => 'Manage your patient directory and their information.',
     'add-patients' => 'Add patient',
     'total-patients' => 'Total patients',
@@ -112,6 +114,7 @@ return [
     'save-patient' => 'Save patient',
 
     'patient-successfully-deleted' => 'Patient successfully deleted!',
+    'patient-delete-fail' => 'Patient was not deleted successfully!',
     'patient-successfully-updated' => 'Patient successfully updated!',
     'patient-update-fail' => 'Patient did not update successfully!',
     'patient-successfully-created' => 'Patient successfully created!',
@@ -174,7 +177,7 @@ return [
     'booking-type-instant-lang' => 'Booking type: Instant',
     'booking-type-manual-lang' => 'Booking type: Manual',
 
-    'appointments-history' => 'Appointment history',
+    'appointments-history' => 'Appointments history',
     'appointment-information' => 'Information',
     'appointment-assigned-doctor' => 'Assigned doctor',
     'appointment-created-by' => 'Created by',
@@ -239,4 +242,15 @@ return [
     'organization-switch-fail' => 'Could not switch organization successfully!',
     'organization-successfully-switched' => 'Organization switched successfully!',
     'switch-organization' => 'Switch organization',
+
+    'greeting-user-morning' => 'Good morning, :title :name',
+    'greeting-user-afternoon' => 'Good afternoon, :title :name',
+
+    'today-appointments' => 'Today\'s appointments',
+    'confirmed-appointments' => 'Confirmed appointments',
+    'pending-appointments' => 'Pending appointments',
+    'completed-appointments' => 'Completed appointments',
+    'cancelled-appointments' => 'Cancelled appointments',
+    'rejected-appointments' => 'Rejected appointments',
+    'no_show-appointments' => 'No show appointments'
 ];

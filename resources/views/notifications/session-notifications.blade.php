@@ -33,7 +33,7 @@
 {{-- Toast possible statuses [success, error, warning, info] --}}
 <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
-
+{{-- auth --}}
 @if(session('email-verification-success'))
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -68,6 +68,14 @@
 @endif
 
 @if(session('patient-delete-success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('info', @json(session('patient-delete-success')));
+        });
+    </script>
+@endif
+
+@if(session('patient-delete-fail'))
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             showToast('info', @json(session('patient-delete-success')));

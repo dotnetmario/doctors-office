@@ -4,6 +4,8 @@
     <link rel="stylesheet" href="{{ asset('css/fullcalendar/skeleton.css') }}">
     <link rel="stylesheet" href="{{ asset('css/fullcalendar/themes//monarch/theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/fullcalendar/themes//monarch/palettes/purple.css') }}">
+    {{-- ovveride for the css color themes --}}
+    <link rel="stylesheet" href="{{ asset('css/calendar-overrides.css') }}">
 @endsection
 
 @section('custom-page-js')
@@ -14,7 +16,7 @@
 
 @section('title')
     <div>
-        <h4 class="mb-1">{{ __('app.workspace-appointment') }}</h4>
+        <h4 class="mb-1">{{ auth()->user()->currentOrgName() }} {{ __('app.workspace-appointment') }}</h4>
         <p class="text-muted-custom mb-0">
             {{ __('app.manage-appointments') }}
         </p>
@@ -31,55 +33,87 @@
 
 @section('content')
     <div class="row g-3 mb-4">
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-3">
             <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon teal">
                         <i class="bi bi-calendar-check"></i>
                     </div>
-                    <div class="stat-value">--</div>
+                    <div class="stat-value">{{ $statistics['todayAppointments'] ?? 0 }}</div>
                 </div>
                 <div class="stat-label">{{ __('app.today-appointments') }}</div>
-                <div class="stat-caption">{{ __('app.today-appointments-info') }}</div>
             </div>
         </div>
 
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-3">
             <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon green">
                         <i class="bi bi-check-circle"></i>
                     </div>
-                    <div class="stat-value">--</div>
+                    <div class="stat-value">{{ $statistics['confirmedAppointments'] ?? 0 }}</div>
                 </div>
                 <div class="stat-label">{{ __('app.confirmed-appointments') }}</div>
-                <div class="stat-caption">{{ __('app.confirmed-appointments-info') }}</div>
             </div>
         </div>
 
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-3">
             <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon orange">
                         <i class="bi bi-clock-history"></i>
                     </div>
-                    <div class="stat-value">--</div>
+                    <div class="stat-value">{{ $statistics['pendingAppointments'] ?? 0 }}</div>
                 </div>
                 <div class="stat-label">{{ __('app.pending-appointments') }}</div>
-                <div class="stat-caption">{{ __('app.pending-appointments-info') }}</div>
             </div>
         </div>
 
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-3">
             <div class="card-custom patient-card hoverable">
                 <div class="stat-top">
                     <div class="stat-icon blue">
                         <i class="bi bi-clipboard-check"></i>
                     </div>
-                    <div class="stat-value">--</div>
+                    <div class="stat-value">{{ $statistics['completedAppointments'] ?? 0 }}</div>
                 </div>
                 <div class="stat-label">{{ __('app.completed-appointments') }}</div>
-                <div class="stat-caption">{{ __('app.completed-appointments-info') }}</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card-custom patient-card hoverable">
+                <div class="stat-top">
+                    <div class="stat-icon disabled">
+                        <i class="bi bi-x-octagon"></i>
+                    </div>
+                    <div class="stat-value">{{ $statistics['cancelledAppointments'] ?? 0 }}</div>
+                </div>
+                <div class="stat-label">{{ __('app.cancelled-appointments') }}</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card-custom patient-card hoverable">
+                <div class="stat-top">
+                    <div class="stat-icon danger">
+                        <i class="bi bi-slash-circle"></i>
+                    </div>
+                    <div class="stat-value">{{ $statistics['rejectedAppointments'] ?? 0 }}</div>
+                </div>
+                <div class="stat-label">{{ __('app.rejected-appointments') }}</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card-custom patient-card hoverable">
+                <div class="stat-top">
+                    <div class="stat-icon orange">
+                        <i class="bi bi-person-fill-slash"></i>
+                    </div>
+                    <div class="stat-value">{{ $statistics['no_showAppointments'] ?? 0 }}</div>
+                </div>
+                <div class="stat-label">{{ __('app.no_show-appointments') }}</div>
             </div>
         </div>
     </div>
