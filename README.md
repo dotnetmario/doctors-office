@@ -8,7 +8,7 @@ The platform brings essential practice-management tools together in one place, m
 
 Explore MediFlow and test the platform:
 
-**[Try the MediFlow Demo](YOUR_DEMO_LINK_HERE)**
+# **[=> Try the MediFlow Demo](https://mediflow.freedev.app/)**
 
 <!-- > Replace `YOUR_DEMO_LINK_HERE` with your actual demo URL. -->
 
