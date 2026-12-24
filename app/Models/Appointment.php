@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'created_by',
     'confirmed_by',
     'cancelled_by',
-
     'booking_type',
     'status',
     'appointment_type',
