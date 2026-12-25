@@ -115,6 +115,8 @@ class AppointmentsController extends Controller
                     'appointments_history_route' => route('appointments.history', ['patient_id' => $a->patient->id]),
                     // appointment update route
                     'appointments_update_route' => route('appointments.update', ['appointment' => $a->id]),
+                    // appointment records route
+                    'appointments_records_route' => route('appointments.records', ['id' => $a->id]),
                 ]
             ]);
 

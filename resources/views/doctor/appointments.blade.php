@@ -12,6 +12,11 @@
     <script src="{{ asset('js/fullcalendar/global.js') }}"></script>
     <script src="{{ asset('js/fullcalendar/themes/monarch/global.js') }}"></script>
     <script src="{{ asset('js/calendar.js') }}"></script>
+
+    {{-- preview --}}
+    <script src="{{ asset('js/jszip.js') }}"></script>
+    <script src="{{ asset('js/docx-preview.js') }}"></script>
+    <script src="{{ asset('js/preview.js') }}"></script>
 @endsection
 
 @section('title')
@@ -190,4 +195,6 @@
     @include('doctor.modals.view-appointment-modal')
     {{-- manage appointments --}}
     @include('doctor.modals.manage-appointment-modal')
+    {{-- preview record modal --}}
+    @include('doctor.modals.preview-record-modal')
 @endsection

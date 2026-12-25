@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const appointmentCalendarRoute = document.getElementById("appointmentCalendarRoute").value;
     const appointmentDetailsModal = $(document).find('#appointmentDetailsModal');
     const manageAppointmentModal = $(document).find('#manageAppointmentModal');
+    const previewRecordModal = $(document).find('#previewRecordModal');
 
 
     const calendar = new FullCalendar.Calendar(appointmentCalendar, {
@@ -107,6 +108,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // assign the appointment history route
             $(appointmentDetailsModal).find('#appointments-history-route').val(props.appointments_history_route);
+            // assign the appointment records route
+            $(appointmentDetailsModal).find('#appointments-records-route').val(props.appointments_records_route);
 
 
             // assign the appointment data to the edit button
@@ -248,18 +251,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // appointments history logic
-    $(document).on('click', '.detail-tab', function () {
+    // $(document).on('click', '.detail-tab', function () {
+    $(document).on('click', '#detail-appointments-history-tab-action', function () {
         const historyTab = $(document).find('#detail-appointments-history');
 
         if (!historyTab.hasClass('active')) {
             return;
         }
 
-        if (historyLoaded) {
+        if (appointmentHistoryLoaded) {
             return;
         };
 
-        historyLoaded = true;
+        appointmentHistoryLoaded = true;
         const appointmentsHistoryRoute = $(appointmentDetailsModal).find('#appointments-history-route').val();
 
         fetchAppointments(appointmentsHistoryRoute)
@@ -280,18 +284,65 @@ document.addEventListener("DOMContentLoaded", function () {
             });
     });
 
+    $(document).on('click', '#detail-appointments-records-tab-action', function () {
+        const recordsTab = $(document).find('#detail-appointments-records');
+
+        if (!recordsTab.hasClass('active')) {
+            return;
+        }
+
+        if (appointmentRecordsLoaded) {
+            return;
+        };
+        appointmentRecordsLoaded = true;
+        const appointmentsRecordsRoute = $(appointmentDetailsModal).find('#appointments-records-route').val();
+
+        fetchAppointmentRecords(appointmentsRecordsRoute)
+            .then(res => {
+                // console.log('calendar js', res);
+                // hide the spinner
+                $(appointmentDetailsModal).find('#detail-appointments-records-spinner').addClass('d-none');
+                // no records found
+                if (res == undefined) {
+                    $(appointmentDetailsModal).find('#detail-appointments-records-empty-state').removeClass('d-none');
+                    return;
+                }
+
+                // hide all tooltips 
+                hideTooltips();
+                $(appointmentDetailsModal).find('#appointments-records-list').html(res);
+                // init the tooltips
+                initTooltips();
+            });
+    });
+
     $(appointmentDetailsModal).on('hidden.bs.modal', function () {
         // on modal dismissal reset all the important variables
-        historyLoaded = false;
+        // appointmentHistoryLoaded
+        // appointmentRecordsLoaded
+        appointmentHistoryLoaded = false;
+        appointmentRecordsLoaded = false;
         $(appointmentDetailsModal).find('#detail-overview-tab-action').addClass('active');
         $(appointmentDetailsModal).find('#detail-overview').addClass('active');
+
+        // history
         $(appointmentDetailsModal).find('#detail-appointments-history-tab-action').removeClass('active');
         $(appointmentDetailsModal).find('#detail-appointments-history').removeClass('active');
-
         $(appointmentDetailsModal).find('#detail-appointments-history-spinner').removeClass('d-none');
         $(appointmentDetailsModal).find('#detail-appointments-history-empty-state').addClass('d-none');
-
         $(appointmentDetailsModal).find('#appointments-history-list').html('');
+        // records
+        $(appointmentDetailsModal).find('#detail-appointments-records-tab-action').removeClass('active');
+        $(appointmentDetailsModal).find('#detail-appointments-records').removeClass('active');
+        $(appointmentDetailsModal).find('#detail-appointments-records-spinner').removeClass('d-none');
+        $(appointmentDetailsModal).find('#detail-appointments-records-empty-state').addClass('d-none');
+        $(appointmentDetailsModal).find('#appointments-records-list').html('');
+    });
+    
+    $(previewRecordModal).on('hidden.bs.modal', function () {
+        // preview record
+        console.log('reseting the  previewRecordModal html');
+        $(previewRecordModal).find('#preview-record-box').html('');
     });
 
 

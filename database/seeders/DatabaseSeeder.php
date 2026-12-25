@@ -24,7 +24,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->command->info('Droping tables...');
-        DB::statement('DROP TABLE IF EXISTS `appointments`, `appointment_preferences`, `appointment_types`, `availability_exceptions`, `cache`, `cache_locks`, `consultations`, `consultation_documents`, `consultation_summaries`, `doctor_profiles`, `doctor_specialties`, `failed_jobs`, `jobs`, `job_batches`, `migrations`, `model_has_permissions`, `model_has_roles`, `organizations`, `organization_members`, `passkeys`, `password_reset_tokens`, `patient_documents`, `patient_notes`, `permissions`, `practice_patients`, `roles`, `role_has_permissions`, `sessions`, `specialties`, `users`, `working_hours`;');
+        // DB::statement('DROP TABLE IF EXISTS `appointments`, `appointment_preferences`, `appointment_types`, `availability_exceptions`, `cache`, `cache_locks`, `consultations`, `consultation_documents`, `consultation_summaries`, `doctor_profiles`, `doctor_specialties`, `failed_jobs`, `jobs`, `job_batches`, `migrations`, `model_has_permissions`, `model_has_roles`, `organizations`, `organization_members`, `passkeys`, `password_reset_tokens`, `patient_documents`, `patient_notes`, `permissions`, `practice_patients`, `roles`, `role_has_permissions`, `sessions`, `specialties`, `users`, `working_hours`;');
+        DB::statement('DROP TABLE IF EXISTS `appointments`, `appointment_preferences`, `appointment_types`, `availability_exceptions`, `cache`, `cache_locks`, `consultations`, `consultation_documents`, `consultation_summaries`, `doctor_profiles`, `doctor_specialties`, `failed_jobs`, `jobs`, `job_batches`, `migrations`, `model_has_permissions`, `model_has_roles`, `organizations`, `organization_members`, `passkeys`, `password_reset_tokens`, `patient_notes`, `patient_records`, `permissions`, `practice_patients`, `roles`, `role_has_permissions`, `sessions`, `specialties`, `users`, `working_hours`;');
 
         $this->command->info('Running migration...');
         Artisan::call('migrate');
@@ -57,6 +58,10 @@ class DatabaseSeeder extends Seeder
         // appointments
         $this->command->info('Seeding Appointments...');
         $appointments = $this->createAppointments($doctorData);
+
+        // patient records
+        $this->command->info('Seeding Patient records...');
+        $patientRecords = $this->createPatientRecords($doctorData);
 
         $this->command->info('DONE!!!');
     }
@@ -332,13 +337,64 @@ class DatabaseSeeder extends Seeder
                         ]);
 
                         $appointments[$patId][] = $patAppoint;
-                        $doctorData[$docId]['patients'][$patId]['appointments'][] = $patAppoint;
+                        // $doctorData[$docId]['patients'][$patId]['appointments'][] = $patAppoint;
+                        // $doctorData[$key]['patients'][$organization_id][$pracPat] = [];
+                        $doctorData[$docId]['patients'][$orgId][$patId]['appointments'][$patAppoint] = [];
                     }
                 }
             }
         }
 
         return $appointments;
+    }
+
+    public function createPatientRecords(&$doctorData)
+    {
+        $records = [];
+        foreach ($doctorData as $docId => $doc) {
+            foreach ($doc['patients'] as $orgId => $patients) {
+                foreach ($patients as $patId => $appointments) {
+                    foreach ($appointments['appointments'] as $appId => $appointment) {
+                        $patRecCount = rand(1, 3);
+
+                        for ($i = 0; $i < $patRecCount; $i++) {
+                            $title = fake()->sentence();
+                            // $appointment_id = rand(0, 2) < 1 ? null : (int)$appId;
+                            $extensions = ['pdf', 'jpg', 'docx'];
+                            $ext = $extensions[rand(0, count($extensions) - 1)];
+                            $type = $ext == 'jpg' ? 'IMAGE' : strtoupper($ext);
+
+                            $cols = [
+                                'practice_patient_id' => $patId,
+                                'uploaded_by' => $docId,
+
+                                'title' => $title,
+                                'original_name' => str_replace(' ', '_', fake()->sentence()) . '.' . $ext,
+                                'storage_path' => "patient_records/doctor/$docId/patient/$patId/" . str_replace([' ', '.'], '_', fake()->sentence()) . '.' . $ext,
+                                'mime_type' => 'file/' . $ext,
+                                'file_size' => rand(10000, 80000),
+                                'document_type' => $type,
+                                'notes' => rand(0, 3) < 1 ? '' : fake()->paragraphs(rand(1, 4), true),
+
+                                'created_at' => \Carbon\Carbon::now()->subDays(rand(1, 60)),
+                                'updated_at' => \Carbon\Carbon::now()->subDays(rand(1, 60))
+                            ];
+
+                            if (rand(0, 2) > 0) {
+                                $cols['appointment_id'] = (int) $appId;
+                            }
+
+                            $patRec = DB::table('patient_records')->insertGetId($cols);
+
+                            $records[$appId]['patient_records'][] = $docId;
+                            $doctorData[$docId]['patients'][$orgId][$patId]['appointments'][$appId]['patient_records'][$patRec] = [];
+                        }
+                    }
+                }
+            }
+        }
+
+        return $records;
     }
 
     private function fakeMoroccanPhone(): string

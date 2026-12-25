@@ -4,6 +4,7 @@ use App\Http\Controllers\AppointmentsController;
 use App\Http\Controllers\Doctor\DashboardController;
 use App\Http\Controllers\Doctor\PatientsController;
 use App\Http\Controllers\OrganizationsController;
+use App\Http\Controllers\PatientRecordsController;
 use App\Http\Middleware\EnsureActiveOrganization;
 use Illuminate\Support\Facades\Route;
 
@@ -52,23 +53,74 @@ Route::middleware('auth')->group(function () {
             Route::post('/{id}/edit', [PatientsController::class, 'update'])->name('update');
             Route::delete('/{id}', [PatientsController::class, 'destroy'])->name('destroy');
             Route::get('/search', [PatientsController::class, 'search'])->name('search');
+
+            // patientRecords
+            Route::get('/{id}/records', [PatientRecordsController::class, 'patientRecords'])->name('records');
         });
 
         // appointments
         Route::prefix('appointments')->name('appointments.')->group(function () {
             Route::get('/', [AppointmentsController::class, 'index'])->name('index');
             Route::post('/create', [AppointmentsController::class, 'create'])->name('create');
-
             Route::post('/{appointment}/edit', [AppointmentsController::class, 'update'])->name('update');
-
-
             Route::delete('/{id}', [AppointmentsController::class, 'destroy'])->name('destroy');
             // calendar routes
             Route::get('/calendar', [AppointmentsController::class, 'calendar'])->name('calendar');
             Route::get('/{patient_id}/history', [AppointmentsController::class, 'history'])->name('history');
             Route::patch('/{id}/reschedule', [AppointmentsController::class, 'reschedule'])->name('reschedule');
+
+            // patient records
+            Route::get('/{id}/records', [PatientRecordsController::class, 'appointmentRecords'])->name('records');
+
+        });
+
+        // patient records
+        Route::prefix('patient-records')->name('patient-records.')->group(function () {
+            Route::get('/', [PatientRecordsController::class, 'index'])->name('index');
+
         });
     });
+
+
+    Route::get('/files/{path}', function ($path) {
+        // dd($path);
+        // $fullPath = storage_path('app/public/' . $path);
+
+        // //////////////////////////////////////////
+        // //////////////////////////////////////////
+        $ext = pathinfo($path, PATHINFO_EXTENSION);
+        // ['pdf', 'jpg', 'docx'];
+        if ($ext == 'jpg') {
+            $fullPath = storage_path('app/public/patient_records/test_record_image.jpg');
+        } else if ($ext == 'pdf') {
+            $fullPath = storage_path('app/public/patient_records/test_record_pdf.pdf');
+        } else if ($ext == 'docx') {
+            $fullPath = storage_path('app/public/patient_records/test_record_docx.docx');
+        }
+        // dd($ext, $fullPath);
+        // //////////////////////////////////////////
+        // //////////////////////////////////////////
+
+        if (!file_exists($fullPath)) {
+            abort(404);
+        }
+
+        return response()->file($fullPath, [
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+        ]);
+    })->where('path', '.*')->name('servefile');
+
+    Route::get('/download/{path}', function ($path) {
+        $fullPath = storage_path('app/public/' . $path);
+
+        if (!file_exists($fullPath)) {
+            abort(404);
+        }
+
+        return response()->download($fullPath);
+    })->name('downloadfile');
 });
 
 

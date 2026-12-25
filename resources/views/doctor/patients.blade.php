@@ -239,7 +239,8 @@
                                 data-update-patient-route="{{ route('patients.update', ['id' => $patient->id]) }}"
                                 data-destroy-patient-route="{{ route('patients.destroy', ['id' => $patient->id]) }}"
                                 data-appointment-history-route="{{ route('appointments.history', ['patient_id' => $patient->id]) }}"
-                                data-appointment-create-route="{{ route('appointments.index', ['create-appointment' => true, 'practice_patient_id' => $patient->id, 'practice_patient_name' => $patient->name, 'practice_patient_reference' => $patient->reference, 'practice_patient_phone' => $patient->phone]) }}">
+                                data-appointment-create-route="{{ route('appointments.index', ['create-appointment' => true, 'practice_patient_id' => $patient->id, 'practice_patient_name' => $patient->name, 'practice_patient_reference' => $patient->reference, 'practice_patient_phone' => $patient->phone]) }}"
+                                >
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="d-none d-md-block">

@@ -3,303 +3,302 @@
         <div class="modal-content">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-3">
-                    {{-- <div class="patient-detail-avatar patient-avatar"></div> --}}
-                    {{-- <div class="patient-detail-avatar appointment-icon text-success- fs-2"> --}}
-                        <div class="appointment-icon patient-detail-avatar fs-2">
-                            <i class="bi bi-calendar-check"></i>
-                        </div>
-                        <div>
-                            <h5 class="modal-title fw-bold mb-1">
-                                {{ __('app.appointment-title') }} : <span class="appointment-title"></span>
-                            </h5>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="text-muted-custom appointment-type"></span>
-                                <div class="appointment-status"></div>
-                                <div class="appointment-booking-type"></div>
-
-                                {{-- ============== --}}
-                                {{-- <div class="availability-status">
-                                    <span class="availability-dot"></span>
-                                    Available for new appointments
-                                </div> --}}
-                                {{-- ============== --}}
-                                {{-- <div class="availability-status">
-
-                                    <span class="badge-custom badge-warning-custom">
-                                        <span class="status-success-dot d-inline-block"></span>
-                                        Pending
-                                    </span>
-                                </div> --}}
-
-                            </div>
+                    <div class="appointment-icon patient-detail-avatar fs-2">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-1">
+                            {{ __('app.appointment-title') }} : <span class="appointment-title"></span>
+                        </h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-muted-custom appointment-type"></span>
+                            <div class="appointment-status"></div>
+                            <div class="appointment-booking-type"></div>
                         </div>
                     </div>
-                    <button class="btn-close fs-4" data-bs-dismiss="modal"></button>
+                </div>
+                <button class="btn-close fs-4" data-bs-dismiss="modal"></button>
+            </div>
+
+
+            <div class="modal-body">
+                <!-- QUICK ACTIONS -->
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <button class="btn btn-primary-custom edit-appointment-action" id="update-appointment"
+                        data-patient-id="" data-patient-name="" data-patient-reference="" data-patient-phone=""
+                        data-appointment-doctor="" data-appointment-type="" data-appointment-status=""
+                        data-appointment-booking-type="" data-appointment-date="" data-appointment-starts-at=""
+                        data-appointment-ends-at="" data-appointment-notes="" data-appointment-update-route="">
+                        <i class="bi bi-pencil me-1"></i>
+                        {{ __('app.edit-appointment') }}
+                    </button>
+                </div>
+
+                <!-- DETAIL TABS -->
+                <div class="detail-tabs">
+                    <button class="detail-tab active" id="detail-overview-tab-action" data-detail-tab="overview">
+                        {{ __('app.overview') }}
+                    </button>
+                    <button class="detail-tab" id="detail-appointments-history-tab-action"
+                        data-detail-tab="appointments-history">
+                        {{ __('app.appointments-history') }}
+                    </button>
+                    <button class="detail-tab" id="detail-appointments-records-tab-action"
+                        data-detail-tab="appointments-records">
+                        {{ __('app.appointments-records') }}
+                    </button>
                 </div>
 
 
-                <div class="modal-body">
-                    <!-- QUICK ACTIONS -->
-                    <div class="d-flex flex-wrap gap-2 mb-4">
-                        <button class="btn btn-primary-custom edit-appointment-action" id="update-appointment"
-                            data-patient-id=""
-                            data-patient-name=""
-                            data-patient-reference=""
-                            data-patient-phone=""
-                            data-appointment-doctor=""
-                            data-appointment-type=""
-                            data-appointment-status=""
-                            data-appointment-booking-type=""
-                            data-appointment-date=""
-                            data-appointment-starts-at=""
-                            data-appointment-ends-at=""
-                            data-appointment-notes=""
-                            data-appointment-update-route=""
-                        >
-                            <i class="bi bi-pencil me-1"></i>
-                            {{ __('app.edit-appointment') }}
-                        </button>
-                    </div>
-
-                    <!-- DETAIL TABS -->
-                    <div class="detail-tabs">
-                        <button class="detail-tab active" id="detail-overview-tab-action" data-detail-tab="overview">
-                            {{ __('app.overview') }}
-                        </button>
-                        <button class="detail-tab" id="detail-appointments-history-tab-action"
-                            data-detail-tab="appointments-history">
-                            {{ __('app.appointments-history') }}
-                        </button>
-                    </div>
-
-
-                    <!-- OVERVIEW -->
-                    <div class="detail-tab-content active" id="detail-overview">
-                        <div class="detail-section">
-                            <h6 class="fw-bold mb-3">
-                                <i class="bi bi-calendar-check text-success mx-1"></i>
-                                {{ __('app.appointment-information') }}
-                            </h6>
-                            <div class="row g-0">
-
-                                <div class="detail-box row g-0 col-12 my-2">
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">
-                                                {{ __('app.appointment-assigned-doctor') }}
-                                            </div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-assigned-doctor d-block"></span>
-                                                <span class="appointment-assigned-doctor-email d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">
-                                                {{ __('app.appointment-created-by') }}
-                                            </div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-created-by d-block"></span>
-                                                <span class="appointment-created-by-email d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">{{ __('app.appointment-created-at') }}</div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-created-at d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="detail-box row g-0 col-12 my-2">
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">{{ __('app.appointment-starts-at') }}</div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-starts-at d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">{{ __('app.appointment-ends-at') }}</div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-ends-at d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">
-                                                {{ __('app.appointment-confirmed-by') }}
-                                            </div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-confirmed-by d-block"></span>
-                                                <span class="appointment-confirmed-by-email d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">
-                                                {{ __('app.appointment-confirmed-at') }}
-                                            </div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-confirmed-at d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                                <div class="detail-box row g-0 col-12 my-2 appointment-cancellation-block">
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">
-                                                {{ __('app.appointment-cancelled-by') }}
-                                            </div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-cancelled-by d-block"></span>
-                                                <span class="appointment-cancelled-by-email d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-6">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">
-                                                {{ __('app.appointment-cancelled-at') }}
-                                            </div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-cancelled-at d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-12">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">
-                                                {{ __('app.appointment-cancellation-reason') }}
-                                            </div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-cancellation-reason d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                                <div class="detail-box row g-0 col-12 my-2">
-                                    <div class="col-12">
-                                        <div class="p-2">
-                                            <div class="detail-label my-1">{{ __('app.appointment-notes') }}</div>
-                                            <div class="detail-value my-1">
-                                                <span class="appointment-notes d-block"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="detail-section">
-                            <h6 class="fw-bold mb-3">
-                                <i class="bi bi-person-fill text-success mx-1"></i>
-                                {{ __('app.appointment-patient-information') }}
-                            </h6>
+                <!-- OVERVIEW -->
+                <div class="detail-tab-content active" id="detail-overview">
+                    <div class="detail-section">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-calendar-check text-success mx-1"></i>
+                            {{ __('app.appointment-information') }}
+                        </h6>
+                        <div class="row g-0">
 
                             <div class="detail-box row g-0 col-12 my-2">
                                 <div class="col-sm-6">
                                     <div class="p-2">
-                                        <div class="detail-label my-1">{{ __('app.name') }}</div>
-                                        <div class="detail-value my-1">
-                                            <span class="patient-name d-block"></span>
-                                            <span class="patient-reference d-block"></span>
+                                        <div class="detail-label my-1">
+                                            {{ __('app.appointment-assigned-doctor') }}
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="p-2">
-                                        <div class="detail-label my-1">{{ __('app.age-and-gender') }}</div>
                                         <div class="detail-value my-1">
-                                            <span class="patient-age d-block"></span>
-                                            <span class="patient-gender d-block"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="p-2">
-                                        <div class="detail-label my-1">{{ __('app.contact') }}</div>
-                                        <div class="detail-value my-1">
-                                            <span class="patient-phone d-block"></span>
-                                            <span class="patient-email d-block"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="p-2">
-                                        <div class="detail-label my-1">{{ __('app.preferred-contact') }}</div>
-                                        <div class="detail-value my-1">
-                                            <span class="patient-preferred-contact d-block"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="p-2">
-                                        <div class="detail-label my-1">{{ __('app.insurance-provider') }}</div>
-                                        <div class="detail-value my-1">
-                                            <span class="patient-insurance d-block"></span>
+                                            <span class="appointment-assigned-doctor d-block"></span>
+                                            <span class="appointment-assigned-doctor-email d-block"></span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="col-sm-6">
                                     <div class="p-2">
-                                        <div class="detail-label my-1">{{ __('app.insurance-number') }}</div>
+                                        <div class="detail-label my-1">
+                                            {{ __('app.appointment-created-by') }}
+                                        </div>
                                         <div class="detail-value my-1">
-                                            <span class="patient-insurance-number d-block"></span>
+                                            <span class="appointment-created-by d-block"></span>
+                                            <span class="appointment-created-by-email d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">{{ __('app.appointment-created-at') }}</div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-created-at d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="detail-box row g-0 col-12 my-2">
+                                <div class="col-sm-6">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">{{ __('app.appointment-starts-at') }}</div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-starts-at d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">{{ __('app.appointment-ends-at') }}</div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-ends-at d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">
+                                            {{ __('app.appointment-confirmed-by') }}
+                                        </div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-confirmed-by d-block"></span>
+                                            <span class="appointment-confirmed-by-email d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">
+                                            {{ __('app.appointment-confirmed-at') }}
+                                        </div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-confirmed-at d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="detail-box row g-0 col-12 my-2 appointment-cancellation-block">
+                                <div class="col-sm-6">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">
+                                            {{ __('app.appointment-cancelled-by') }}
+                                        </div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-cancelled-by d-block"></span>
+                                            <span class="appointment-cancelled-by-email d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">
+                                            {{ __('app.appointment-cancelled-at') }}
+                                        </div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-cancelled-at d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">
+                                            {{ __('app.appointment-cancellation-reason') }}
+                                        </div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-cancellation-reason d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="detail-box row g-0 col-12 my-2">
+                                <div class="col-12">
+                                    <div class="p-2">
+                                        <div class="detail-label my-1">{{ __('app.appointment-notes') }}</div>
+                                        <div class="detail-value my-1">
+                                            <span class="appointment-notes d-block"></span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
 
-
-                    <!-- APPOINTMENTS -->
-                    <div class="detail-tab-content" id="detail-appointments-history">
-                        <input type="hidden" id="appointments-history-route" value="">
-                        <h6 class="fw-bold m-4 text-center fs-3">
-                            {{ __('app.appointments-history-of') }}
-                            <span class="patient-name d-inline-block"></span>
+                    <div class="detail-section">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-person-fill text-success mx-1"></i>
+                            {{ __('app.appointment-patient-information') }}
                         </h6>
 
-                        <div id="appointments-history-list" class="row"></div>
+                        <div class="detail-box row g-0 col-12 my-2">
+                            <div class="col-sm-6">
+                                <div class="p-2">
+                                    <div class="detail-label my-1">{{ __('app.name') }}</div>
+                                    <div class="detail-value my-1">
+                                        <span class="patient-name d-block"></span>
+                                        <span class="patient-reference d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="p-2">
+                                    <div class="detail-label my-1">{{ __('app.age-and-gender') }}</div>
+                                    <div class="detail-value my-1">
+                                        <span class="patient-age d-block"></span>
+                                        <span class="patient-gender d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="p-2">
+                                    <div class="detail-label my-1">{{ __('app.contact') }}</div>
+                                    <div class="detail-value my-1">
+                                        <span class="patient-phone d-block"></span>
+                                        <span class="patient-email d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="p-2">
+                                    <div class="detail-label my-1">{{ __('app.preferred-contact') }}</div>
+                                    <div class="detail-value my-1">
+                                        <span class="patient-preferred-contact d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="p-2">
+                                    <div class="detail-label my-1">{{ __('app.insurance-provider') }}</div>
+                                    <div class="detail-value my-1">
+                                        <span class="patient-insurance d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
 
-                        <div id="detail-appointments-history-spinner" class="d-flex justify-content-center py-4">
-                            <div class="spinner-border text-success" role="status" style="width: 5rem;height: 5rem;">
+                            <div class="col-sm-6">
+                                <div class="p-2">
+                                    <div class="detail-label my-1">{{ __('app.insurance-number') }}</div>
+                                    <div class="detail-value my-1">
+                                        <span class="patient-insurance-number d-block"></span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </div>
+
+                </div>
 
 
-                        <div id="detail-appointments-history-empty-state" class="empty-state d-none">
-                            <i class="bi bi-calendar-check"></i>
-                            <h6 class="fw-bold">{{ __('app.no-appointments-found') }}</h6>
+                <!-- APPOINTMENTS -->
+                <div class="detail-tab-content" id="detail-appointments-history">
+                    <input type="hidden" id="appointments-history-route" value="">
+                    <h6 class="fw-bold m-4 text-center fs-3">
+                        {{ __('app.appointments-history-of') }}
+                        <span class="patient-name d-inline-block"></span>
+                    </h6>
+
+                    <div id="appointments-history-list" class="row"></div>
+
+                    <div id="detail-appointments-history-spinner" class="d-flex justify-content-center py-4">
+                        <div class="spinner-border text-success" role="status" style="width: 5rem;height: 5rem;">
                         </div>
+                    </div>
+
+
+                    <div id="detail-appointments-history-empty-state" class="empty-state d-none">
+                        <i class="bi bi-calendar-check"></i>
+                        <h6 class="fw-bold">{{ __('app.no-appointments-found') }}</h6>
                     </div>
                 </div>
 
-                <div class="modal-footer mt-3">
-                    <button class="btn btn-danger-soft" data-bs-dismiss="modal">
-                        {{ __('app.close') }}
-                    </button>
+                <!-- RECORDS -->
+                <div class="detail-tab-content" id="detail-appointments-records">
+                    <input type="hidden" id="appointments-records-route" value="">
+                    <h6 class="fw-bold m-4 text-center fs-3">
+                        {{ __('app.appointments-records') }}
+                        {{-- <span class="patient-name d-inline-block"></span> --}}
+                    </h6>
+
+                    <div id="appointments-records-list" class="row"></div>
+
+                    <div id="detail-appointments-records-spinner" class="d-flex justify-content-center py-4">
+                        <div class="spinner-border text-success" role="status" style="width: 5rem;height: 5rem;">
+                        </div>
+                    </div>
+
+
+                    <div id="detail-appointments-records-empty-state" class="empty-state d-none">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <h6 class="fw-bold">{{ __('app.no-records-found') }}</h6>
+                    </div>
                 </div>
+            </div>
+
+            <div class="modal-footer mt-3">
+                <button class="btn btn-danger-soft" data-bs-dismiss="modal">
+                    {{ __('app.close') }}
+                </button>
             </div>
         </div>
     </div>
+</div>

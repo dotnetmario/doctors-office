@@ -13,6 +13,7 @@ return [
     'appointments' => 'Appointments',
     'patients' => 'Patients',
     'medical-records' => 'Medical Records',
+    'patient-records' => 'Patient Records',
     'prescriptions' => 'Prescriptions',
     'management' => 'Management',
     'billing' => 'Billing',
@@ -252,5 +253,18 @@ return [
     'completed-appointments' => 'Completed appointments',
     'cancelled-appointments' => 'Cancelled appointments',
     'rejected-appointments' => 'Rejected appointments',
-    'no_show-appointments' => 'No show appointments'
+    'no_show-appointments' => 'No show appointments',
+
+    'workspace-patient-records' => 'Workspace / Patients records',
+
+    'appointment-does-not-exists' => 'Appointment does not exist',
+    'appointment-have-no-patient-records' => 'Appointment Have no records',
+
+    'appointment-records' => 'Appointment Records',
+    'patient-does-not-exists' => 'Patient does not exists',
+    'patient-have-no-records' => 'Patient have no records',
+
+    'appointments-records' => 'Appointments records',
+    'no-records-found' => 'No records found',
+    'preview-title' => 'Preview document'
 ];

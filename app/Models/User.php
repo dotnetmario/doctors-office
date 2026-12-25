@@ -101,6 +101,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Appointment::class, 'cancelled_by', 'id');
     }
+    public function patientRecords(): HasMany
+    {
+        return $this->hasMany(PatientRecord::class, 'uploaded_by', 'id');
+    }
 
     /**
      * SCOPES

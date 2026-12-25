@@ -49,6 +49,11 @@ class PracticePatient extends Model
         return $this->hasMany(Appointment::class, 'practice_patient_id', 'id');
     }
 
+    public function patientRecords(): HasMany
+    {
+        return $this->hasMany(PatientRecord::class, 'practice_patient_id', 'id');
+    }
+
     /**
      * ATTRIBUTES
      */

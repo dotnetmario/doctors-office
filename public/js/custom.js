@@ -1,4 +1,5 @@
-let historyLoaded = false;
+let appointmentHistoryLoaded = false;
+let appointmentRecordsLoaded = false;
 
 const calculatePasswordStrength = (password) => {
     let score = 0;
@@ -194,6 +195,63 @@ const clearAppointmentsFormFields = () => {
     manageAppointmentModal.find('#appointment_end').val('');
     manageAppointmentModal.find('#appointment_notes').text('');
 }
+
+const fetchAppointmentRecords = async (route) => {
+    const htmlRecords = await fetch(route)
+        .then(res => res.json())
+        .then(data => {
+            let html = ``;
+
+            console.log('records', data);
+
+            if (data['records'] == undefined) {
+                console.log('no records for the appointment');
+                return;
+            }
+
+            // "id": 2497,
+            // "practice_patient_id": 61,
+            // "uploaded_by": 1,
+            // "appointment_id": 1234,
+            // "title": "Laudantium facilis ex sed ea omnis explicabo soluta.",
+            // "original_name": "Corporis_explicabo_quo_at_distinctio..docx",
+            // "storage_path": "patient_records/doctor/1/patient/61/Voluptatibus_dolores_qui_soluta_sequi_.docx",
+            // "mime_type": "file/docx",
+            // "file_size": 60265,
+            // "document_type": "DOCX",
+            // "notes": "Saepe repellat et aliquid aut. Laudantium cupiditate qui hic doloremque natus repellat tempora. Dolor exercitationem et ullam ipsa aperiam maiores. Est cumque porro sit earum.\n\nError quae ipsa qui enim aspernatur amet eum. Ut sequi corrupti necessitatibus dolor velit omnis. Voluptas eligendi distinctio id est porro.\n\nQui aut est quod officiis ut. Ut iste ut nam corporis rerum illum ducimus.",
+            // "created_at": "2026-12-08T11:42:08.000000Z",
+            // "updated_at": "2026-11-14T11:42:08.000000Z",
+            // "deleted_at": null
+
+            html += `<div class="row w-100 g-3">`;
+            data['records'].forEach(rec => {
+                html += `<div class="d-flex mx-auto col-md-5 card-custom hoverable justify-content-between align-items-center p-3 rounded-3 mb-4 bg-light">`;
+                html += `       <div class="col-12 text-center fs-1">`;
+                html += `           <div class="w-100 mb-3 text-success">`;
+                if (rec.document_type === 'DOCX') {
+                    html += `               <i class="bi bi-file-earmark-word"></i>`;
+                } else if (rec.document_type === 'PDF') {
+                    html += `               <i class="bi bi-filetype-pdf"></i>`;
+                } else if (rec.document_type === 'IMAGE') {
+                    html += `               <i class="bi bi-image"></i>`;
+                }
+                html += `           </div>`;
+                html += `           <div class="w-100 mb-3 fs-3 text-center fs-4">`;
+                html += `               <span class="d-block mb-4">${rec.title}</span>`;
+                html += `               <button class="btn btn-primary-custom preview-record" data-record-file-path="${rec.storage_path}">Preview</button>`;
+                html += `           </div>`;
+                html += `       </div>`;
+                html += `</div>`;
+            });
+            html += `</div>`;
+
+            return html;
+        });
+
+    return htmlRecords;
+}
+
 
 const fetchAppointments = async (route) => {
     const htmlAppointments = await fetch(route)
@@ -656,11 +714,11 @@ $(document).on('click', '.detail-tab[data-detail-tab="appointments-history"]', f
         return;
     }
 
-    if (historyLoaded) {
+    if (appointmentHistoryLoaded) {
         return;
     };
 
-    historyLoaded = true;
+    appointmentHistoryLoaded = true;
 
     fetchAppointments(appointmentsHistoryRoute)
         .then(res => {
@@ -683,14 +741,13 @@ $(document).on('click', '.detail-tab[data-detail-tab="appointments-history"]', f
 REVERT MODAL TO NORMAL STATUS AFTER DISSMISSAL
 ======================================================= */
 $(document).find('#patientDetailsModal').on('hidden.bs.modal', function () {
-    historyLoaded = false;
+    appointmentHistoryLoaded = false;
     const appointmentDetailsModal = $(document).find('#patientDetailsModal');
 
     $(appointmentDetailsModal).find('#detail-overview-tab-action').addClass('active');
     $(appointmentDetailsModal).find('#detail-overview').addClass('active');
     $(appointmentDetailsModal).find('#detail-appointments-history-tab-action').removeClass('active');
     $(appointmentDetailsModal).find('#detail-appointments-history').removeClass('active');
-
     $(appointmentDetailsModal).find('#detail-appointments-history-spinner').removeClass('d-none');
     $(appointmentDetailsModal).find('#detail-appointments-history-empty-state').addClass('d-none');
 
