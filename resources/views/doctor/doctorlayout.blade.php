@@ -48,7 +48,8 @@
                 class="nav-link {{ Route::is('appointments.index') ? 'active' : ''}}">
                 <i class="bi bi-calendar3"></i> {{ __('app.appointments') }}
             </a>
-            <a href="{{ route('patient-records.index') }}" class="nav-link {{ Route::is('patients.index') ? 'active' : ''}}">
+            <a href="{{ route('patient-records.index') }}"
+                class="nav-link {{ Route::is('patient-records.index') ? 'active' : ''}}">
                 <i class="bi bi-file-earmark-medical"></i> {{ __('app.patient-records') }}
             </a>
             <a href="#" class="nav-link commingsoon">

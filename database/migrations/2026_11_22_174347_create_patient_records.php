@@ -13,6 +13,7 @@ return new class extends Migration {
         // Stores metadata about documents belonging to a practice's patient record.
         Schema::create('patient_records', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('practice_patient_id');
             $table->unsignedBigInteger('uploaded_by');
             $table->unsignedBigInteger('appointment_id')->nullable();
@@ -28,6 +29,7 @@ return new class extends Migration {
             $table->timestamps();
             $table->softDeletes();
 
+            $table->foreign('organization_id')->references('id')->on('organizations');
             $table->foreign('practice_patient_id')->references('id')->on('practice_patients');
             $table->foreign('uploaded_by')->references('id')->on('users');
             $table->foreign('appointment_id')->references('id')->on('appointments');

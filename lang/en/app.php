@@ -266,5 +266,20 @@ return [
 
     'appointments-records' => 'Appointments records',
     'no-records-found' => 'No records found',
-    'preview-title' => 'Preview document'
+    'preview-title' => 'Preview document',
+    'title' => 'Title',
+    'document-type' => 'Document type',
+    'created-at' => 'Created at',
+    'additional-record-info' => 'Additional record info',
+    'original-name' => 'Original name',
+    'uploaded-by' => 'Uploaded by',
+    'notes' => 'Notes',
+    'all-document-types' => 'All document types',
+    'images' => 'Images',
+    'pdf' => 'PDF',
+    'word-document' => 'Word document',
+    'no-records-found-info' => 'Try changing your search or filters.',
+    'reset-patient-filter' => 'Reset patient filter',
+    'patient-record-directory' => 'Patient record directory',
+    'patient-record-directory-info' => 'Manage the organization\'s patient records'
 ];

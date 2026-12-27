@@ -815,11 +815,11 @@ $(document).on('input', '#patientSearch', function () {
                                         ${p.first_name} ${p.last_name}
                                     </span>
                                     <span class="d-flex justify-content-between text-secondary">
-                                        <span>
+                                        <span class="px-1">
                                             <i class="bi bi-person-vcard-fill text-success"></i>
                                             ${p.reference}
                                         </span>
-                                        ${p.phone ? `<span><i class="bi bi-telephone-fill text-success"></i> ${p.phone}</span>` : ''}
+                                        ${p.phone ? `<span class="px-1"><i class="bi bi-telephone-fill text-success"></i> ${p.phone}</span>` : ''}
                                     </span>
                                 </div>`;
                 });
@@ -848,6 +848,21 @@ $(document).on('click', '.patientSearchResultItem', function () {
     $(document).find('#patientResults').addClass('d-none');
     $(document).find('#patientSearch').val('');
 
+});
+
+$(document).on('click', '#resetPatientFilter', function(){
+    $(document).find('#selectedPatientId').val('');
+    $(document).find('.appointment-patient-search-info .patient-name').text('');
+    $(document).find('.appointment-patient-search-info .patient-reference').text('');
+    $(document).find('.appointment-patient-search-info .patient-phone').text('');
+
+    $(document).find('.patient-name').val('');
+    $(document).find('.patient-reference').val('');
+    $(document).find('.patient-phone').val('');
+
+    $(document).find('.appointment-patient-search-info').addClass('d-none');
+    $(document).find('#patientResults').addClass('d-none');
+    $(document).find('#patientSearch').val('');
 });
 
 

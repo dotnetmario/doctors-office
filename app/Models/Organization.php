@@ -39,4 +39,8 @@ class Organization extends Model
             ->withPivot('title', 'status', 'joined_at')
             ->withTimestamps();
     }
+    public function patientRecords(): HasMany
+    {
+        return $this->hasMany(PatientRecord::class);
+    }
 }

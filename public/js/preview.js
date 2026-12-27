@@ -7,19 +7,11 @@ const getPreviewComponent = (file) => {
         'getPreviewComponent file': file,
     });
 
-    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'].includes(ext)) {
-        // return `<img src="${URL.createObjectURL(file)}" />`;
-        return `<img class="w-100" src="/files/${file}${bust}" />`;
-    }
-
     if (ext === 'pdf') {
-        // return `<iframe src="${URL.createObjectURL(file)}" style="width: 100%, height: 600px" />`;
         return `<iframe src="/files/${file}${bust}" style="width: 100%; height: 100vh" />`;
     }
 
     if (ext === 'docx') {
-        // return `<DocxPreview file="/files/${file}" />`;  // wraps docx-preview
-        // fetch('/files/' + file)
         fetch('/files/' + file, { cache: 'no-store' })
             .then(r => r.blob())
             // .then(blob => docx.renderAsync(blob, document.getElementById('preview-record-box')))
@@ -32,8 +24,11 @@ const getPreviewComponent = (file) => {
                     breakPages: false,   // optional: no page break dividers
                 });
 
-            })
-            .then(() => console.log('done'));
+            });
+    }
+
+    if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        return `<img class="w-100" src="/files/${file}${bust}" />`;
     }
 
     return false;

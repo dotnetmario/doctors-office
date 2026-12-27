@@ -3637,8 +3637,8 @@ textarea.form-control {
 
 
 /* =========================================
-           12. DETAIL MODAL
-        ========================================= */
+    12. DETAIL MODAL
+========================================= */
 
 .modal-content {
     border: 0;
@@ -3756,4 +3756,12 @@ textarea.form-control {
 
 .detail-tab-content.active {
     display: block;
+}
+
+/* =========================================
+    13. PREVIEW DOCUMENTS
+========================================= */
+
+#preview-record-box .docx-wrapper {
+    width: fit-content !important;
 }

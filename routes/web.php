@@ -87,6 +87,7 @@ Route::middleware('auth')->group(function () {
         // $fullPath = storage_path('app/public/' . $path);
 
         // //////////////////////////////////////////
+        // ============== Test files ================
         // //////////////////////////////////////////
         $ext = pathinfo($path, PATHINFO_EXTENSION);
         // ['pdf', 'jpg', 'docx'];

@@ -365,6 +365,7 @@ class DatabaseSeeder extends Seeder
                             $type = $ext == 'jpg' ? 'IMAGE' : strtoupper($ext);
 
                             $cols = [
+                                'organization_id' => $orgId,
                                 'practice_patient_id' => $patId,
                                 'uploaded_by' => $docId,
 
