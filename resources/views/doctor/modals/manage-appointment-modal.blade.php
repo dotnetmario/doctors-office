@@ -8,7 +8,7 @@
 @endif
 
 <div class="modal fade" id="manageAppointmentModal" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-3">
@@ -32,7 +32,7 @@
 
 
             <div class="modal-body">
-                <form method="post" id="manageAppointmentForm"
+                <form method="post" id="manageAppointmentForm" enctype="multipart/form-data"
                     action="{{ session('edit-appointment') ? route('appointments.update', ['appointment' => session('edit-appointment')]) : route('appointments.create') }}">
                     @csrf
 
@@ -68,16 +68,19 @@
                                 class="list-group-item list-group-item-action appointment-patient-search-info py-3 fw-bold fs-6 {{ (session('edit-appointment') || session('create-appointment') || request('create-appointment')) ? '' : 'd-none' }}">
                                 <span class="fw-bold w-100 mb-2 d-block">
                                     <i class="bi bi-person-fill text-success"></i>
-                                    <span class="patient-name">{{ old('practice_patient_name') ?? request('practice_patient_name') ?? '' }}</span>
+                                    <span
+                                        class="patient-name">{{ old('practice_patient_name') ?? request('practice_patient_name') ?? '' }}</span>
                                 </span>
                                 <span class="d-flex justify-content-between text-secondary">
                                     <span>
                                         <i class="bi bi-person-vcard-fill text-success"></i>
-                                        <span class="patient-reference">{{ old('practice_patient_reference') ?? request('practice_patient_reference') ?? '' }}</span>
+                                        <span
+                                            class="patient-reference">{{ old('practice_patient_reference') ?? request('practice_patient_reference') ?? '' }}</span>
                                     </span>
                                     <span>
                                         <i class="bi bi-telephone-fill text-success"></i>
-                                        <span class="patient-phone">{{ old('practice_patient_phone') ?? request('practice_patient_phone') ?? '' }}</span>
+                                        <span
+                                            class="patient-phone">{{ old('practice_patient_phone') ?? request('practice_patient_phone') ?? '' }}</span>
                                     </span>
                                 </span>
                             </div>
@@ -224,12 +227,64 @@
                                 {{ __('app.appointment-notes') }}
                             </label>
 
-                            <textarea class="form-control" name="notes" class="appointment_notes" id="appointment_notes"
+                            <textarea class="form-control appointment_notes" name="notes" id="appointment_notes"
                                 rows="3" placeholder="{{ __('app.notes-info') }}">{{ old('notes') }}</textarea>
 
                             @error('notes')
                                 <span class="text-danger error-message">{{ $message }}</span>
                             @enderror
+                        </div>
+
+
+                        <div id="appointment-patient-records-block-wrapper" class="col-12 mt-4">
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-file-text text-primary-custom me-2"></i>
+                                {{ __('app.appointment-patient-records') }}
+                            </h6>
+
+                            <div id="appointment-patient-records-block">
+                                <div class="appointment-patient-record-item mb-3 p-3">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <label class="form-label mb-0">{{ __('app.title') }}</label>
+                                            <button
+                                                class="remove-appointment-patient-records-item btn btn-danger-soft m-2">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        <input type="text" class="form-control w-100 mb-3"
+                                            name="appointment_patient_record_title[]"
+                                            placeholder="{{ __('app.patient-record-title-info') }}" required>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">{{ __('app.notes') }}</label>
+                                        <textarea class="form-control w-100 mb-3"
+                                            name="appointment_patient_record_notes[]" rows="3"
+                                            placeholder="{{ __('app.notes-info') }}"></textarea>
+                                    </div>
+
+                                    <div class="upload-zone">
+                                        <input type="file" class="upload-zone-input"
+                                            name="appointment_patient_record_file[]"
+                                            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" required>
+                                        <div class="upload-zone__inner">
+                                            <i class="bi bi-upload upload-zone__icon fs-1"></i>
+                                            <p class="upload-zone__text">
+                                                <span class="upload-zone__text-file-name d-block"></span>
+                                                {{ __('app.upload-instructions') }}
+                                                <span class="upload-zone__browse">{{ __('app.browse') }}</span>
+                                            </p>
+                                            <small class="upload-zone__hint">{{ __('app.upload-files-hint') }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <button class="btn btn-outline-custom w-100" id="add-appointment-patient-record">
+                                <i class="bi bi-plus-circle mx-2 fs-5"></i>
+                                {{ __('app.add-appointment-record') }}
+                            </button>
                         </div>
 
                     </div>

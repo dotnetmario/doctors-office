@@ -3765,3 +3765,97 @@ textarea.form-control {
 #preview-record-box .docx-wrapper {
     width: fit-content !important;
 }
+
+/* =========================================
+    14. UPLOAD ZONE
+========================================= */
+
+.upload-zone {
+    position: relative;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+}
+
+.upload-zone:hover,
+.upload-zone--dragover {
+    /* border-color: #3b82f6;
+    background: #eff6ff; */
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.upload-zone__inner {
+    /* let clicks pass through to the input */
+    pointer-events: none;
+}
+
+.upload-zone__icon {
+    /* color: #94a3b8; */
+    color: var(--primary-dark);
+    margin-bottom: .75rem;
+}
+
+.upload-zone__text {
+    margin: 0;
+    font-size: .95rem;
+    color: #475569;
+}
+
+.upload-zone__browse {
+    /* color: #3b82f6; */
+    color: var(--primary-dark);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.upload-zone__hint {
+    color: #94a3b8;
+    margin-top: .5rem;
+    display: block;
+}
+
+.appointment-patient-record-item {
+    background: #FAFCFD;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.patient-record-item {
+    background: #FAFCFD;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.upload-zone--error {
+    /* border-color: #ef4444;
+    background: #fef2f2; */
+    border-color: var(--danger);
+    background: var(--danger-light);
+}
+
+.upload-zone-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+
+/* =========================================
+    CARET-CURSOR COLOR
+========================================= */
+input,
+input:focus,
+input:hover,
+input:focus-visible,
+textarea,
+textarea:focus,
+textarea:hover,
+textarea:focus-visible {
+    caret-color: #000 !important;
+}

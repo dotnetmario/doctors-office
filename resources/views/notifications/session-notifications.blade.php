@@ -113,3 +113,20 @@
         });
     </script>
 @endif
+
+
+{{-- patient records --}}
+@if(session('patient-record-delete-success'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('success', @json(session('patient-record-delete-success')));
+        });
+    </script>
+@endif
+@if(session('patient-record-delete-fail'))
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            showToast('error', @json(session('patient-record-delete-fail')));
+        });
+    </script>
+@endif

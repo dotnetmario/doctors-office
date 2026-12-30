@@ -15,6 +15,13 @@
     <input type="hidden" id="createPatientRoute" value="{{ route('patients.create') }}">
 @endsection
 
+@section('custom-page-js')
+    {{-- preview --}}
+    <script src="{{ asset('js/jszip.js') }}"></script>
+    <script src="{{ asset('js/docx-preview.js') }}"></script>
+    <script src="{{ asset('js/preview.js') }}"></script>
+@endsection
+
 @section('content')
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
@@ -240,6 +247,7 @@
                                 data-destroy-patient-route="{{ route('patients.destroy', ['id' => $patient->id]) }}"
                                 data-appointment-history-route="{{ route('appointments.history', ['patient_id' => $patient->id]) }}"
                                 data-appointment-create-route="{{ route('appointments.index', ['create-appointment' => true, 'practice_patient_id' => $patient->id, 'practice_patient_name' => $patient->name, 'practice_patient_reference' => $patient->reference, 'practice_patient_phone' => $patient->phone]) }}"
+                                data-patient-records-route="{{ route('patients.records', ['id' => $patient->id]) }}"
                                 >
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
@@ -255,8 +263,8 @@
                                 </td>
 
                                 <td>
-                                    <div class="fw-semibold fs-6">{{ $patient->phone }}</div>
-                                    <small class="text-muted-custom fs-6">{{ $patient->email }}</small>
+                                    <div class="fw-semibold fs-6">{{ $patient->phone ?? '--' }}</div>
+                                    <small class="text-muted-custom fs-6">{{ $patient->email ?? '--' }}</small>
                                 </td>
 
                                 <td>
@@ -333,7 +341,7 @@
 
                                                 <div class="col-md-4">
                                                     <div class="detail-label fs-6">{{ __('app.address') }}</div>
-                                                    <div class="detail-value fs-6">{{ $patient->address }}</div>
+                                                    <div class="detail-value fs-6">{{ $patient->address ?? '--' }}</div>
                                                 </div>
 
                                                 <div class="col-md-4">
@@ -368,4 +376,6 @@
     @include('doctor.modals.manage-patient-modal')
     {{-- archive / restore / destroy --}}
     @include('doctor.modals.archive-patient-modal')
+    {{-- preview patient records --}}
+    @include('doctor.modals.preview-record-modal')
 @endsection

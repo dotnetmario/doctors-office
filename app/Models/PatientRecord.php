@@ -81,4 +81,17 @@ class PatientRecord extends Model
             fn() => $date
         );
     }
+
+    /**
+     * return valid path for the record file 
+     * @param int $organizationId
+     * @param int $patient_id
+     * @return string
+     */
+    public static function getRecordPath(int $organizationId, int $patient_id): string
+    {
+        $filePath = 'patient_records/' . $organizationId . '/patient/' . $patient_id;
+
+        return $filePath;
+    }
 }

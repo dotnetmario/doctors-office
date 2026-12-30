@@ -77,7 +77,8 @@ Route::middleware('auth')->group(function () {
         // patient records
         Route::prefix('patient-records')->name('patient-records.')->group(function () {
             Route::get('/', [PatientRecordsController::class, 'index'])->name('index');
-
+            Route::delete('/{id}', [PatientRecordsController::class, 'destroy'])->name('destroy');
+            Route::post('/create', [PatientRecordsController::class, 'create'])->name('create');
         });
     });
 
@@ -114,14 +115,31 @@ Route::middleware('auth')->group(function () {
     })->where('path', '.*')->name('servefile');
 
     Route::get('/download/{path}', function ($path) {
-        $fullPath = storage_path('app/public/' . $path);
+        // $fullPath = storage_path('app/public/' . $path);
+        // dd('here');
+
+        // //////////////////////////////////////////
+        // ============== Test files ================
+        // //////////////////////////////////////////
+        $ext = pathinfo($path, PATHINFO_EXTENSION);
+        // ['pdf', 'jpg', 'docx'];
+        if ($ext == 'jpg') {
+            $fullPath = storage_path('app/public/patient_records/test_record_image.jpg');
+        } else if ($ext == 'pdf') {
+            $fullPath = storage_path('app/public/patient_records/test_record_pdf.pdf');
+        } else if ($ext == 'docx') {
+            $fullPath = storage_path('app/public/patient_records/test_record_docx.docx');
+        }
+        // dd($ext, $fullPath);
+        // //////////////////////////////////////////
+        // //////////////////////////////////////////
 
         if (!file_exists($fullPath)) {
             abort(404);
         }
 
         return response()->download($fullPath);
-    })->name('downloadfile');
+    })->where('path', '.*')->name('downloadfile');
 });
 
 

@@ -194,7 +194,10 @@
                     <tbody>
                         @foreach ($patientRecords as $key => $record)
                             <tr class="expandable-row" data-bs-target="#patientRecordsDetails-{{ $key }}"
-                                data-id="{{ $record->id }}">
+                                data-id="{{ $record->id }}"
+                                data-destroy-patient-record-route="{{ route('patient-records.destroy', ['id' => $record->id]) }}"
+                                data-patient-record-title="{{ $record->title }}"
+                                >
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="d-none d-md-block">
@@ -226,11 +229,11 @@
                                         <i class="bi bi-eye-fill"></i>
                                     </button>
                                     <button class="btn btn-warning-custom btn-icon fs-6 text-warning download-record m-1"
-                                        title="{{ __('app.download') }}" data-record-storage-path="{{ $record->storage_path }}">
+                                        title="{{ __('app.download') }}" data-record-file-path="{{ $record->storage_path }}">
                                         <i class="bi bi-download"></i>
                                     </button>
                                     <button class="btn btn-danger-custom btn-icon fs-6 text-danger destroy-record m-1"
-                                        title="{{ __('app.delete') }}" data-record-id="{{ $record->id }}">
+                                        title="{{ __('app.delete') }}">
                                         <i class="bi bi-trash-fill"></i>
                                     </button>
                                 </td>
@@ -288,4 +291,6 @@
 
     {{-- preview documents --}}
     @include('doctor.modals.preview-record-modal')
+    {{-- archive patient record --}}
+    @include('doctor.modals.archive-patient-record-modal')
 @endsection

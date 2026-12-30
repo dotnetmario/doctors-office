@@ -1,5 +1,6 @@
 let appointmentHistoryLoaded = false;
 let appointmentRecordsLoaded = false;
+let patientRecordsLoaded = false;
 
 const calculatePasswordStrength = (password) => {
     let score = 0;
@@ -196,6 +197,46 @@ const clearAppointmentsFormFields = () => {
     manageAppointmentModal.find('#appointment_notes').text('');
 }
 
+const fetchPatientRecords = async (route) => {
+    const htmlRecords = await fetch(route)
+        .then(res => res.json())
+        .then(data => {
+            let html = ``;
+
+            console.log('records', data);
+
+            if (data['records'] == undefined) {
+                console.log('no records for the appointment');
+                return [];
+            }
+
+            html += `<div class="row w-100 g-3">`;
+            data['records'].forEach(rec => {
+                html += `<div class="d-flex mx-auto col-md-5 card-custom hoverable justify-content-between align-items-center p-3 rounded-3 mb-4 bg-light">`;
+                html += `       <div class="col-12 text-center fs-1">`;
+                html += `           <div class="w-100 mb-3 text-success">`;
+                if ((rec.document_type ?? '').toLowerCase() == 'docx') {
+                    html += `               <i class="bi bi-file-earmark-word"></i>`;
+                } else if ((rec.document_type ?? '').toLowerCase() == 'pdf') {
+                    html += `               <i class="bi bi-filetype-pdf"></i>`;
+                } else if ((rec.document_type ?? '').toLowerCase() == 'image') {
+                    html += `               <i class="bi bi-image"></i>`;
+                }
+                html += `           </div>`;
+                html += `           <div class="w-100 mb-3 fs-3 text-center fs-4">`;
+                html += `               <span class="d-block mb-4">${rec.title}</span>`;
+                html += `               <button class="btn btn-primary-custom preview-record" data-record-file-path="${rec.storage_path}">Preview</button>`;
+                html += `           </div>`;
+                html += `       </div>`;
+                html += `</div>`;
+            });
+            html += `</div>`;
+
+            return html;
+        });
+
+    return htmlRecords;
+}
 const fetchAppointmentRecords = async (route) => {
     const htmlRecords = await fetch(route)
         .then(res => res.json())
@@ -206,34 +247,19 @@ const fetchAppointmentRecords = async (route) => {
 
             if (data['records'] == undefined) {
                 console.log('no records for the appointment');
-                return;
+                return [];
             }
-
-            // "id": 2497,
-            // "practice_patient_id": 61,
-            // "uploaded_by": 1,
-            // "appointment_id": 1234,
-            // "title": "Laudantium facilis ex sed ea omnis explicabo soluta.",
-            // "original_name": "Corporis_explicabo_quo_at_distinctio..docx",
-            // "storage_path": "patient_records/doctor/1/patient/61/Voluptatibus_dolores_qui_soluta_sequi_.docx",
-            // "mime_type": "file/docx",
-            // "file_size": 60265,
-            // "document_type": "DOCX",
-            // "notes": "Saepe repellat et aliquid aut. Laudantium cupiditate qui hic doloremque natus repellat tempora. Dolor exercitationem et ullam ipsa aperiam maiores. Est cumque porro sit earum.\n\nError quae ipsa qui enim aspernatur amet eum. Ut sequi corrupti necessitatibus dolor velit omnis. Voluptas eligendi distinctio id est porro.\n\nQui aut est quod officiis ut. Ut iste ut nam corporis rerum illum ducimus.",
-            // "created_at": "2026-12-08T11:42:08.000000Z",
-            // "updated_at": "2026-11-14T11:42:08.000000Z",
-            // "deleted_at": null
 
             html += `<div class="row w-100 g-3">`;
             data['records'].forEach(rec => {
                 html += `<div class="d-flex mx-auto col-md-5 card-custom hoverable justify-content-between align-items-center p-3 rounded-3 mb-4 bg-light">`;
                 html += `       <div class="col-12 text-center fs-1">`;
                 html += `           <div class="w-100 mb-3 text-success">`;
-                if (rec.document_type === 'DOCX') {
+                if ((rec.document_type ?? '').toLowerCase() == 'docx') {
                     html += `               <i class="bi bi-file-earmark-word"></i>`;
-                } else if (rec.document_type === 'PDF') {
+                } else if ((rec.document_type ?? '').toLowerCase() == 'pdf') {
                     html += `               <i class="bi bi-filetype-pdf"></i>`;
-                } else if (rec.document_type === 'IMAGE') {
+                } else if ((rec.document_type ?? '').toLowerCase() == 'image') {
                     html += `               <i class="bi bi-image"></i>`;
                 }
                 html += `           </div>`;
@@ -276,11 +302,11 @@ const fetchAppointments = async (route) => {
                 html += `           </span>`;
                 html += `       </div>`;
                 html += `       <div class="col-12">`;
-                html += `           <span class="d-inline-block">`;
+                html += `           <span class="d-block">`;
                 html += `               <i class="bi bi-person-badge-fill mx-2"></i>`;
                 html += `               ${appt.doctor}`;
                 html += `           </span>`;
-                html += `           <span class="d-inline-block">`;
+                html += `           <span class="d-block">`;
                 html += `               <i class="bi bi-envelope-at mx-2"></i>`;
                 html += `               ${appt.doctorEmail}`;
                 html += `           </span>`;
@@ -460,6 +486,7 @@ $(document).on('click', '.view-patient', function (e) {
     const preferredContactLang = $(row).data('preferred-contact-lang');
     const appointmentsHistoryRoute = $(row).data('appointment-history-route');
     const createAppointmentRoute = $(row).data('appointment-create-route');
+    const patientRecordsRoute = $(row).data('patient-records-route');
 
     // assign the patient id ot the data attribute
     $(modal).find('.edit-patient-action').attr('data-patient-id', patientId);
@@ -483,6 +510,7 @@ $(document).on('click', '.view-patient', function (e) {
 
     $(modal).find('.patient-appointments-history').val(appointmentsHistoryRoute);
     $(modal).find('#patientDetailsModalCreateAppointment').data('create-appointment-route', createAppointmentRoute);
+    $(modal).find('#patient-records-route').val(patientRecordsRoute);
 
     bootstrap.Modal.getOrCreateInstance(modal).show();
 });
@@ -737,21 +765,66 @@ $(document).on('click', '.detail-tab[data-detail-tab="appointments-history"]', f
             initTooltips();
         });
 });
+/* ================================================================
+LOAD PATIENT RECORDS WHEN CLICKING ON  HITORY TAB
+=================================================================== */
+$(document).on('click', '.detail-tab[data-detail-tab="patient-records"]', function () {
+    const patientRecords = $(document).find('#patientDetailsModal #detail-patient-records');
+    const patientRecordsRoute = patientRecords.find('#patient-records-route').val();
+    const patientRecordsList = patientRecords.find('#patient-records-list');
+
+    if (!patientRecords.hasClass('active')) {
+        return;
+    }
+
+    if (patientRecordsLoaded) {
+        return;
+    };
+
+    patientRecordsLoaded = true;
+
+    fetchPatientRecords(patientRecordsRoute)
+        .then(res => {
+            // hide the spinner
+            $(patientRecords).find('#patient-records-spinner').addClass('d-none');
+
+            // no appointments found
+            if (res.length === 0) {
+                $(patientRecords).find('#patient-records-empty-state').removeClass('d-none');
+                return;
+            }
+            // hide all tooltips 
+            hideTooltips();
+            $(patientRecordsList).html(res);
+            // init the tooltips
+            initTooltips();
+        });
+});
+
 /* ====================================================
 REVERT MODAL TO NORMAL STATUS AFTER DISSMISSAL
 ======================================================= */
 $(document).find('#patientDetailsModal').on('hidden.bs.modal', function () {
+    const patientDetailsModal = $(document).find('#patientDetailsModal');
+
+    $(patientDetailsModal).find('#detail-overview-tab-action').addClass('active');
+    $(patientDetailsModal).find('#detail-overview').addClass('active');
+
+    // appointments history
     appointmentHistoryLoaded = false;
-    const appointmentDetailsModal = $(document).find('#patientDetailsModal');
+    $(patientDetailsModal).find('#detail-appointments-history-tab-action').removeClass('active');
+    $(patientDetailsModal).find('#detail-appointments-history').removeClass('active');
+    $(patientDetailsModal).find('#detail-appointments-history-spinner').removeClass('d-none');
+    $(patientDetailsModal).find('#detail-appointments-history-empty-state').addClass('d-none');
+    $(patientDetailsModal).find('#appointments-history-list').html('');
 
-    $(appointmentDetailsModal).find('#detail-overview-tab-action').addClass('active');
-    $(appointmentDetailsModal).find('#detail-overview').addClass('active');
-    $(appointmentDetailsModal).find('#detail-appointments-history-tab-action').removeClass('active');
-    $(appointmentDetailsModal).find('#detail-appointments-history').removeClass('active');
-    $(appointmentDetailsModal).find('#detail-appointments-history-spinner').removeClass('d-none');
-    $(appointmentDetailsModal).find('#detail-appointments-history-empty-state').addClass('d-none');
-
-    $(appointmentDetailsModal).find('#appointments-history-list').html('');
+    // patient records
+    patientRecordsLoaded = false;
+    $(patientDetailsModal).find('#detail-patient-records-tab-action').removeClass('active');
+    $(patientDetailsModal).find('#detail-patient-records').removeClass('active');
+    $(patientDetailsModal).find('#patient-records-spinner').removeClass('d-none');
+    $(patientDetailsModal).find('#patient-records-empty-state').addClass('d-none');
+    $(patientDetailsModal).find('#patient-records-list').html('');
 });
 /* ====================================================
 AJAX CALL EVENT FOR PATIENT SEARCH BOX
@@ -850,7 +923,7 @@ $(document).on('click', '.patientSearchResultItem', function () {
 
 });
 
-$(document).on('click', '#resetPatientFilter', function(){
+$(document).on('click', '#resetPatientFilter', function () {
     $(document).find('#selectedPatientId').val('');
     $(document).find('.appointment-patient-search-info .patient-name').text('');
     $(document).find('.appointment-patient-search-info .patient-reference').text('');
@@ -930,17 +1003,160 @@ $(document).on('click', '#update-appointment', function () {
     bootstrap.Modal.getOrCreateInstance(manageAppointmentModal).show();
 });
 
+/* ====================================================
+PATIENT RECORDS
+======================================================= */
+$(document).on('click', '.destroy-record', function () {
+    const archivePatientRecordModal = $(document).find('#archivePatientRecordModal');
+    const archivePatientRecordForm = $(archivePatientRecordModal).find('#archivePatientRecordForm');
+    const row = $(this).parents('tr');
+    const destroyRoute = $(row).data('destroy-patient-record-route');
+    const patientRecordTitle = $(row).data('patient-record-title');
 
-// Footer year
-$(document).find('#currentYear').text(new Date().getFullYear());
+    $(archivePatientRecordForm).attr('action', destroyRoute);
+    $(archivePatientRecordModal).find('.patient-record-title').text(patientRecordTitle);
+
+    bootstrap.Modal.getOrCreateInstance(archivePatientRecordModal).show();
+});
+
+
+/* ====================================================
+MULTIPLE FILE UPLOAD ZONE
+======================================================= */
+$(document).on('click', '.upload-zone', function () {
+    console.log('upload zone clicked');
+    const fileInput = this.querySelector('.upload-zone-input');
+    // pass the click event
+    fileInput.click();
+});
+
+$(document).on('dragover', '.upload-zone', function (e) {
+    console.log('upload zone dragover');
+    e.preventDefault();
+
+    $(this).addClass('upload-zone--dragover');
+});
+
+$(document).on('dragleave', '.upload-zone', function (e) {
+    console.log('upload zone dragleave');
+    e.preventDefault();
+
+    $(this).removeClass('upload-zone--dragover');
+});
+
+$(document).on('drop', '.upload-zone', function (e) {
+    console.log('upload zone drop');
+    e.preventDefault();
+
+    const fileInput = $(this).find('.upload-zone-input');
+    $(this).removeClass('upload-zone--dragover');
+
+    // assign the file to the input
+    if (e.originalEvent.dataTransfer.files.length) {
+        fileInput[0].files = e.originalEvent.dataTransfer.files;
+        $(this).find('.upload-zone__text-file-name').html(`<strong>${fileInput[0].files[0].name}</strong>`);
+    }
+});
+
+$(document).on('change', '.upload-zone-input', function (e) {
+    const fileInput = $(this);
+    const uploadZone = $(this).parents('.upload-zone');
+    const zoneText = uploadZone.find('.upload-zone__text-file-name');
+
+    zoneText.html(`<strong>${fileInput[0].files[0].name}</strong>`);
+    uploadZone.removeClass('upload-zone--error');
+});
+
+document.addEventListener('invalid', function (e) {
+    if (e.target.matches('.upload-zone-input')) {
+        e.preventDefault();
+
+        $(e.target).parents('.upload-zone').addClass('upload-zone--error');
+        e.target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}, true);
+
+/* ====================================================
+APPOINTMENT RECORD UPLOAD ZONE
+======================================================= */
+$(document).on('click', '#add-appointment-patient-record', function (e) {
+    e.preventDefault();
+
+    const manageAppointmentModal = $(document).find('#manageAppointmentModal');
+    const recordsBlock = manageAppointmentModal.find('#appointment-patient-records-block');
+    const recordTemplate = recordsBlock.find('.appointment-patient-record-item').first().clone();
+
+    // remove data 
+    recordTemplate.find('input, textarea').val('');
+    recordTemplate.find('.upload-zone__text-file-name').html('');
+    recordTemplate.find('.upload-zone').removeClass('upload-zone--error');
+
+    // append the upload zone
+    recordsBlock.append(recordTemplate);
+});
+
+$(document).on('click', '.remove-appointment-patient-records-item', function (e) {
+    e.preventDefault();
+    console.log('remove the upload block');
+
+    const recordWrapper = $(document).find('#appointment-patient-records-block-wrapper');
+    const recordBlock = $(document).find('#appointment-patient-records-block');
+    const recordItem = $(this).parents('.appointment-patient-record-item');
+
+    recordItem.remove();
+
+    // if no record items are left we delete the whole block
+    if (recordBlock.find('.appointment-patient-record-item').length == 0) {
+        recordWrapper.remove();
+    }
+
+});
+
+/* ====================================================
+PATIENT RECORD UPLOAD ZONE
+======================================================= */
+$(document).on('click', '#add-patient-record', function (e) {
+    e.preventDefault();
+
+    const managePatientModal = $(document).find('#managePatientModal');
+    const recordsBlock = managePatientModal.find('#patient-records-block');
+    const recordTemplate = recordsBlock.find('.patient-record-item').first().clone();
+
+    // remove data 
+    recordTemplate.find('input, textarea').val('');
+    recordTemplate.find('.upload-zone__text-file-name').html('');
+    recordTemplate.find('.upload-zone').removeClass('upload-zone--error');
+
+    // append the upload zone
+    recordsBlock.append(recordTemplate);
+});
+
+$(document).on('click', '.remove-patient-records-item', function (e) {
+    e.preventDefault();
+    console.log('remove the upload block');
+
+    const recordWrapper = $(document).find('#patient-records-block-wrapper');
+    const recordBlock = $(document).find('#patient-records-block');
+    const recordItem = $(this).parents('.patient-record-item');
+
+    recordItem.remove();
+
+    // if no record items are left we delete the whole block
+    if (recordBlock.find('.patient-record-item').length == 0) {
+        recordWrapper.remove();
+    }
+});
+
 /**
  * ============================================================
  * ============================================================
  * ================= /JQUERY EVENTS ===========================
  * ============================================================
  * ============================================================
- */
+*/
 
+// Footer year
+$(document).find('#currentYear').text(new Date().getFullYear());
 
 $(document).on('click', '.commingsoon', function (e) {
     e.preventDefault();

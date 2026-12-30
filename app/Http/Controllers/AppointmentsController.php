@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Requests\UpdateAppointmentRequest;
 use App\Models\Appointment;
+use App\Models\PatientRecord;
 use App\Models\User;
+use Exception;
 use Illuminate\Http\Request;
 
 class AppointmentsController extends Controller
@@ -168,88 +170,186 @@ class AppointmentsController extends Controller
 
     public function create(StoreAppointmentRequest $request)
     {
-        // request is valid
-        $validated = $request->validated();
+        try {
+            // request is valid
+            $validated = $request->validated();
 
-        $organizationId = $this->currentOrganizationId();
+            $organizationId = $this->currentOrganizationId();
 
-        $authId = auth()->user()->id;
-        $status = $validated['status'];
-        // format the start and end time
-        $now = \Carbon\Carbon::now();
-        $startsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['starts_at']);
-        $endsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['ends_at']);
+            $authId = auth()->user()->id;
+            $status = $validated['status'];
+            // format the start and end time
+            $now = \Carbon\Carbon::now();
+            $startsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['starts_at']);
+            $endsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['ends_at']);
 
-        $appointment = Appointment::create([
-            'organization_id' => $organizationId,
-            'doctor_user_id' => $validated['doctor_user_id'],
-            'practice_patient_id' => $validated['practice_patient_id'],
-            'created_by' => $authId,
-            'confirmed_by' => ($status === 'confirmed') ? $authId : null,
-            'cancelled_by' => ($status === 'cancelled') ? $authId : null,
+            $appointment = Appointment::create([
+                'organization_id' => $organizationId,
+                'doctor_user_id' => $validated['doctor_user_id'],
+                'practice_patient_id' => $validated['practice_patient_id'],
+                'created_by' => $authId,
+                'confirmed_by' => ($status === 'confirmed') ? $authId : null,
+                'cancelled_by' => ($status === 'cancelled') ? $authId : null,
 
-            'booking_type' => 'manual',
-            'status' => $status,
-            'appointment_type' => $validated['appointment_type'],
-            'starts_at' => $startsAt,
-            'ends_at' => $endsAt,
-            'notes' => $validated['notes'],
+                'booking_type' => 'manual',
+                'status' => $status,
+                'appointment_type' => $validated['appointment_type'],
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+                'notes' => $validated['notes'],
 
-            'cancelled_at' => ($status === 'cancelled') ? $now : null,
-            'cancellation_reason' => null,
-            'confirmed_at' => ($status === 'confirmed') ? $now : null,
-            'completed_at' => ($status === 'completed') ? $now : null
-        ]);
+                'cancelled_at' => ($status === 'cancelled') ? $now : null,
+                'cancellation_reason' => null,
+                'confirmed_at' => ($status === 'confirmed') ? $now : null,
+                'completed_at' => ($status === 'completed') ? $now : null
+            ]);
 
-        return redirect()
-            ->back(fallback: route('appointments.index'))
-            ->with('appointment-create-success', trans('app.appointment-successfully-created'));
+
+            // store the appointments records
+            $titles = $request->input('appointment_patient_record_title', []);
+            $notes = $request->input('appointment_patient_record_notes', []);
+            $files = $request->file('appointment_patient_record_file', []);
+
+            foreach ($files as $i => $file) {
+                if (!$file) {
+                    continue; // skip empty slots
+                }
+
+                $filePath = PatientRecord::getRecordPath($organizationId, (int) $validated['practice_patient_id']);
+                $path = $file->store(
+                    $filePath,
+                    'public'
+                );
+
+                $documentType = match ($file->getMimeType()) {
+                    'application/pdf' => 'pdf',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+                    'image/png', 'image/jpeg', 'image/webp' => 'image',
+                    default => 'image',
+                };
+
+                PatientRecord::create([
+                    'organization_id' => $organizationId,
+                    'practice_patient_id' => $validated['practice_patient_id'],
+                    'appointment_id' => $appointment->id,
+                    'uploaded_by' => $authId,
+                    'title' => $titles[$i] ?? null,
+                    'original_name' => $file->getClientOriginalName(),
+                    'storage_path' => $path,
+                    'mime_type' => $file->getMimeType(),
+                    'file_size' => $file->getSize(),
+                    'document_type' => $documentType,
+                    'notes' => $notes[$i] ?? null,
+                ]);
+            }
+
+            return redirect()
+                ->back(fallback: route('appointments.index'))
+                ->with('appointment-create-success', trans('app.appointment-successfully-created'));
+
+
+        } catch (Exception $e) {
+            return redirect()
+                ->back(fallback: route('appointments.index'))
+                ->with('create-appointment', true)
+                ->with('appointment-create-fail', trans('app.appointment-create-fail'))
+                ->withInput();
+        }
     }
 
 
     public function update(UpdateAppointmentRequest $request, Appointment $appointment)
     {
-        $validated = $request->validated();
+        try {
+            $validated = $request->validated();
+            // dd($request->all());
 
-        $organizationId = $this->currentOrganizationId();
-        $authId = auth()->user()->id;
-        $status = $validated['status'];
-        // format the start and end time
-        $now = \Carbon\Carbon::now();
-        $startsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['starts_at']);
-        $endsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['ends_at']);
+            $organizationId = $this->currentOrganizationId();
+            $authId = auth()->user()->id;
+            $status = $validated['status'];
+            // format the start and end time
+            $now = \Carbon\Carbon::now();
+            $startsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['starts_at']);
+            $endsAt = \Carbon\Carbon::parse($validated['date'] . ' ' . $validated['ends_at']);
 
 
-        if (empty($appointment->id)) {
-            return response()->json([
-                'error' => true,
-                'message' => trans('app.appointment-does-not-exist')
-            ], 404);
+            if (empty($appointment->id)) {
+                return response()->json([
+                    'error' => true,
+                    'message' => trans('app.appointment-does-not-exist')
+                ], 404);
+            }
+
+            $appointment->update([
+                'doctor_user_id' => $validated['doctor_user_id'],
+                'practice_patient_id' => $validated['practice_patient_id'],
+                'created_by' => $authId,
+                'confirmed_by' => ($status === 'confirmed') ? $authId : null,
+                'cancelled_by' => ($status === 'cancelled') ? $authId : null,
+
+                'booking_type' => 'manual',
+                'status' => $status,
+                'appointment_type' => $validated['appointment_type'],
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+                'notes' => $validated['notes'],
+
+                'cancelled_at' => ($status === 'cancelled') ? $now : null,
+                'cancellation_reason' => null,
+                'confirmed_at' => ($status === 'confirmed') ? $now : null,
+                'completed_at' => ($status === 'completed') ? $now : null
+            ]);
+
+            // store the appointments records
+            $titles = $request->input('appointment_patient_record_title', []);
+            $notes = $request->input('appointment_patient_record_notes', []);
+            $files = $request->file('appointment_patient_record_file', []);
+
+            foreach ($files as $i => $file) {
+                if (!$file) {
+                    continue; // skip empty slots
+                }
+
+                $filePath = PatientRecord::getRecordPath($organizationId, (int) $validated['practice_patient_id']);
+                $path = $file->store(
+                    $filePath,
+                    'public'
+                );
+
+                $documentType = match ($file->getMimeType()) {
+                    'application/pdf' => 'pdf',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+                    'image/png', 'image/jpeg', 'image/webp' => 'image',
+                    default => 'image',
+                };
+
+                PatientRecord::create([
+                    'organization_id' => $organizationId,
+                    'practice_patient_id' => $validated['practice_patient_id'],
+                    'appointment_id' => $appointment->id,
+                    'uploaded_by' => $authId,
+                    'title' => $titles[$i] ?? null,
+                    'original_name' => $file->getClientOriginalName(),
+                    'storage_path' => $path,
+                    'mime_type' => $file->getMimeType(),
+                    'file_size' => $file->getSize(),
+                    'document_type' => $documentType,
+                    'notes' => $notes[$i] ?? null,
+                ]);
+            }
+
+
+            return redirect()
+                ->back(fallback: route('appointments.index'))
+                ->with('appointment-update-success', trans('app.appointment-successfully-updated'));
+
+        } catch (Exception $e) {
+            return redirect()
+                ->back(fallback: route('appointments.index'))
+                ->with('edit-appointment', $appointment?->id)
+                ->with('appointment-update-fail', trans('app.appointment-update-fail'))
+                ->withInput();
         }
-
-        $appointment->update([
-            'doctor_user_id' => $validated['doctor_user_id'],
-            'practice_patient_id' => $validated['practice_patient_id'],
-            'created_by' => $authId,
-            'confirmed_by' => ($status === 'confirmed') ? $authId : null,
-            'cancelled_by' => ($status === 'cancelled') ? $authId : null,
-
-            'booking_type' => 'manual',
-            'status' => $status,
-            'appointment_type' => $validated['appointment_type'],
-            'starts_at' => $startsAt,
-            'ends_at' => $endsAt,
-            'notes' => $validated['notes'],
-
-            'cancelled_at' => ($status === 'cancelled') ? $now : null,
-            'cancellation_reason' => null,
-            'confirmed_at' => ($status === 'confirmed') ? $now : null,
-            'completed_at' => ($status === 'completed') ? $now : null
-        ]);
-
-        return redirect()
-            ->back(fallback: route('appointments.index'))
-            ->with('appointment-update-success', trans('app.appointment-successfully-updated'));
     }
 
 

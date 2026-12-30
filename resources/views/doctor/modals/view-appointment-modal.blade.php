@@ -1,5 +1,5 @@
 <div class="modal fade" id="appointmentDetailsModal" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-3">
@@ -36,14 +36,14 @@
 
                 <!-- DETAIL TABS -->
                 <div class="detail-tabs">
-                    <button class="detail-tab active" id="detail-overview-tab-action" data-detail-tab="overview">
+                    <button class="detail-tab active fs-6" id="detail-overview-tab-action" data-detail-tab="overview">
                         {{ __('app.overview') }}
                     </button>
-                    <button class="detail-tab" id="detail-appointments-history-tab-action"
+                    <button class="detail-tab fs-6" id="detail-appointments-history-tab-action"
                         data-detail-tab="appointments-history">
                         {{ __('app.appointments-history') }}
                     </button>
-                    <button class="detail-tab" id="detail-appointments-records-tab-action"
+                    <button class="detail-tab fs-6" id="detail-appointments-records-tab-action"
                         data-detail-tab="appointments-records">
                         {{ __('app.appointments-records') }}
                     </button>

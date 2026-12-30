@@ -9,7 +9,7 @@
 
 
 <div class="modal fade" id="managePatientModal" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-3">
@@ -48,7 +48,7 @@
 
 
             <div class="modal-body">
-                <form method="POST" id="managePatientForm"
+                <form method="POST" id="managePatientForm" enctype="multipart/form-data"
                     action="{{ session('edit-patient') ? route('patients.update', ['id' => session('edit-patient')]) : route('patients.create') }}">
                     @csrf
                     <!-- PERSONAL INFO -->
@@ -262,6 +262,61 @@
                             </div>
                         </div>
                     </div>
+
+
+                    <div id="patient-records-block-wrapper" class="col-12 my-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-file-text text-primary-custom me-2"></i>
+                            {{ __('app.patient-records') }}
+                        </h6>
+
+                        <div id="patient-records-block">
+                            <div class="patient-record-item mb-3 p-3">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <label class="form-label mb-0">{{ __('app.title') }}</label>
+                                        <button class="remove-patient-records-item btn btn-danger-soft m-2">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                    <input type="text" class="form-control w-100 mb-3"
+                                        name="patient_record_title[]"
+                                        placeholder="{{ __('app.patient-record-title-info') }}" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">{{ __('app.notes') }}</label>
+                                    <textarea class="form-control w-100 mb-3" name="patient_record_notes[]"
+                                        rows="3" placeholder="{{ __('app.notes-info') }}"></textarea>
+                                </div>
+
+                                <div class="upload-zone">
+                                    <input type="file" class="upload-zone-input"
+                                        name="patient_record_file[]"
+                                        accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" required>
+                                    <div class="upload-zone__inner">
+                                        <i class="bi bi-upload upload-zone__icon fs-1"></i>
+                                        <p class="upload-zone__text">
+                                            <span class="upload-zone__text-file-name d-block"></span>
+                                            {{ __('app.upload-instructions') }}
+                                            <span class="upload-zone__browse">{{ __('app.browse') }}</span>
+                                        </p>
+                                        <small class="upload-zone__hint">{{ __('app.upload-files-hint') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <button class="btn btn-outline-custom w-100" id="add-patient-record">
+                            <i class="bi bi-plus-circle mx-2 fs-5"></i>
+                            {{ __('app.add-patient-record') }}
+                        </button>
+                    </div>
+
+
+
+
+
 
 
                     <div class="p-3 rounded-3" style="background:var(--primary-soft);">

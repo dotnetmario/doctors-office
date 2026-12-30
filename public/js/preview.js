@@ -1,58 +1,84 @@
+const hideSpinner = () => {
+    $(document).find('#preview-records-spinner').addClass('d-none');
+}
+
 const getPreviewComponent = (file) => {
     const ext = file.split('.').pop().toLowerCase();
     const bust = `?t=${Date.now()}`;
 
-    console.log({
-        'getPreviewComponent ext': ext,
-        'getPreviewComponent file': file,
-    });
-
     if (ext === 'pdf') {
-        return `<iframe src="/files/${file}${bust}" style="width: 100%; height: 100vh" />`;
+        return `<iframe src="/files/${file}${bust}" style="width:100%;height:100vh"
+                        onload="hideSpinner()"></iframe>`;
+    }
+
+    if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        return `<img class="w-100" src="/files/${file}${bust}"
+                     onload="hideSpinner()" />`;
     }
 
     if (ext === 'docx') {
         fetch('/files/' + file, { cache: 'no-store' })
             .then(r => r.blob())
-            // .then(blob => docx.renderAsync(blob, document.getElementById('preview-record-box')))
             .then(blob => {
                 const container = document.getElementById("preview-record-box");
-
-                docx.renderAsync(blob, container, null, {
-                    ignoreWidth: true,   // no fixed page width — content flows like a webpage
-                    ignoreHeight: true,  // no fixed page height
-                    breakPages: false,   // optional: no page break dividers
+                return docx.renderAsync(blob, container, null, {
+                    ignoreWidth: true,
+                    ignoreHeight: true,
+                    breakPages: false,
+                }).then(() => {
+                    hideSpinner();
                 });
-
             });
-    }
-
-    if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
-        return `<img class="w-100" src="/files/${file}${bust}" />`;
+        return ''; // content injected by renderAsync
     }
 
     return false;
-}
+};
 
+
+$(document).on('click', '.download-record', function () {
+    const filePath = $(this).data('record-file-path');
+    const bust = `?t=${Date.now()}`;
+
+    if (!filePath) {
+        return;
+    }
+    
+    window.location = `/download/${filePath}${bust}`;
+    // const link = document.createElement('a');
+    // link.href = `/download/${filePath}`;
+    // // link.download = '';           // optional: set a filename here
+    // link.style.display = 'none';
+    // document.body.appendChild(link);
+
+    // console.log('anchor', link);
+    // link.click();
+    // document.body.removeChild(link);
+});
 
 $(document).on('click', '.preview-record', function () {
     const filePath = $(this).data('record-file-path');
     const previewRecordModal = $(document).find('#previewRecordModal');
     const previewRecordBox = previewRecordModal.find('#preview-record-box');
 
-    console.log(filePath);
-
-
     if (filePath == undefined) {
         return;
     }
 
+    // parse the file content
     const previewComponent = getPreviewComponent(filePath);
-
-    console.log('event', previewComponent);
-
     previewRecordBox.html(previewComponent);
 
+    // open the preview modal
     bootstrap.Modal.getOrCreateInstance(previewRecordModal).show();
+});
 
+$(document).find('#previewRecordModal').on('hidden.bs.modal', function () {
+    appointmentHistoryLoaded = false;
+    const previewRecordModal = $(document).find('#previewRecordModal');
+
+    // remove the content on modal hide
+    $(previewRecordModal).find('#preview-record-box').html('');
+    // display the spinner for next load
+    $(previewRecordModal).find('#preview-records-spinner').removeClass('d-none');
 });

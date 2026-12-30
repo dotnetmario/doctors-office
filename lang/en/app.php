@@ -281,5 +281,28 @@ return [
     'no-records-found-info' => 'Try changing your search or filters.',
     'reset-patient-filter' => 'Reset patient filter',
     'patient-record-directory' => 'Patient record directory',
-    'patient-record-directory-info' => 'Manage the organization\'s patient records'
+    'patient-record-directory-info' => 'Manage the organization\'s patient records',
+    'preview' => 'Preview',
+    'download' => 'Download',
+    'delete' => 'Delete',
+    'delete-patient-record' => 'Delete patient record',
+
+
+    'patient-record-successfully-deleted' => 'Patient record successfully deleted!',
+    'patient-record-delete-fail' => 'Patient record was not successfully deleted!',
+    'patient-record-successfully-created' => 'Patient record successfully created!',
+    'patient-record-create-fail' => 'Patient record was not created successfully!',
+
+    'no-patient-records-found' => 'Patient has no records',
+    'add-appointment-record' => 'Add appointment record',
+    'patient-record-title-info' => 'Internal title for the record',
+    'upload-instructions' => 'Drag & drop a file here, or',
+    'browse' => 'browse',
+    'upload-files-hint' => 'PDF, DOC, DOCX, PNG, JPG, WEBP · Max 10 MB',
+    'appointment-patient-records' => 'Appointment specific records',
+    
+    'record-title-required' => 'Record title required',
+    'record-file-required' => 'Record file required',
+
+    'add-patient-record' => 'Add patient record'
 ];

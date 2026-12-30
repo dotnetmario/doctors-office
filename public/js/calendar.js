@@ -303,7 +303,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 // hide the spinner
                 $(appointmentDetailsModal).find('#detail-appointments-records-spinner').addClass('d-none');
                 // no records found
-                if (res == undefined) {
+                if (res == undefined || res.length === 0) {
                     $(appointmentDetailsModal).find('#detail-appointments-records-empty-state').removeClass('d-none');
                     return;
                 }

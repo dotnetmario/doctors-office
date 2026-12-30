@@ -1,5 +1,5 @@
 <div class="modal fade" id="patientDetailsModal" tabindex="-1" style="display: none;" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-3">
@@ -36,16 +36,16 @@
 
                 <!-- DETAIL TABS -->
                 <div class="detail-tabs">
-                    <button class="detail-tab active" data-detail-tab="overview" id="detail-overview-tab-action">
+                    <button class="detail-tab active fs-6" data-detail-tab="overview" id="detail-overview-tab-action">
                         {{ __('app.overview') }}
                     </button>
-                    <button class="detail-tab" data-detail-tab="appointments-history"
+                    <button class="detail-tab fs-6" data-detail-tab="appointments-history"
                         id="detail-appointments-history-tab-action">
                         {{ __('app.appointments') }}
                     </button>
-                    {{-- <button class="detail-tab" data-detail-tab="billing">
-                        {{ __('app.billing') }}
-                    </button> --}}
+                    <button class="detail-tab fs-6" data-detail-tab="patient-records" id="detail-patient-records-tab-action">
+                        {{ __('app.patient-records') }}
+                    </button>
                 </div>
 
 
@@ -168,6 +168,26 @@
                     <div id="detail-appointments-history-empty-state" class="empty-state d-none">
                         <i class="bi bi-calendar-check"></i>
                         <h6 class="fw-bold">{{ __('app.no-appointments-found') }}</h6>
+                    </div>
+                </div>
+
+
+                <!-- PATIENT RECORDS -->
+                <div class="detail-tab-content" id="detail-patient-records">
+                    <h6 class="fw-bold mb-3 fs-4 text-center">{{ __('app.patient-records') }}</h6>
+                    <input type="hidden" id="patient-records-route">
+
+                    <div id="patient-records-list" class="row"></div>
+
+                    <div id="patient-records-spinner" class="d-flex justify-content-center py-4">
+                        <div class="spinner-border text-success" role="status" style="width: 5rem;height: 5rem;">
+                        </div>
+                    </div>
+
+
+                    <div id="patient-records-empty-state" class="empty-state d-none">
+                        <i class="bi bi-file-text"></i>
+                        <h6 class="fw-bold">{{ __('app.no-patient-records-found') }}</h6>
                     </div>
                 </div>
 

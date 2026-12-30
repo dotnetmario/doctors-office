@@ -27,7 +27,6 @@ class UpdateAppointmentRequest extends FormRequest
      */
     public function rules(): array
     {
-        // $organizationId = auth()->user()->organizationMembers()->value('organization_id');
         $organizationId = (int) session('active_organization_id');
 
         return [
@@ -73,6 +72,48 @@ class UpdateAppointmentRequest extends FormRequest
                     }
                 },
             ],
+
+            // ===================================================
+            // Patient record attachments
+            // ===================================================
+            'appointment_patient_record_file.*' => ['nullable', 'file', 'mimes:pdf,docx,png,jpg,jpeg,webp', 'max:10240'],
+            'appointment_patient_record_title.*' => ['nullable', 'string', 'max:255'],
+            'appointment_patient_record_notes.*' => ['nullable', 'string'],
+
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function ($validator) {
+                $titles = $this->input('appointment_patient_record_title', []);
+                $notes = $this->input('appointment_patient_record_notes', []);
+                $files = $this->file('appointment_patient_record_file', []);
+
+                $count = max(count($titles), count($notes), count($files));
+
+                for ($i = 0; $i < $count; $i++) {
+                    $title = trim($titles[$i] ?? '');
+                    $note = trim($notes[$i] ?? '');
+                    $file = $files[$i] ?? null;
+
+                    if ($title !== '' || $note !== '' || $file) {
+                        if ($title === '') {
+                            $validator->errors()->add(
+                                "appointment_patient_record_title.$i",
+                                trans('app.record-title-required')
+                            );
+                        }
+                        if (!$file) {
+                            $validator->errors()->add(
+                                "appointment_patient_record_file.$i",
+                                trans('app.record-file-required')
+                            );
+                        }
+                    }
+                }
+            },
         ];
     }
 
