@@ -43,4 +43,12 @@ class Organization extends Model
     {
         return $this->hasMany(PatientRecord::class);
     }
+    public function availability(): HasMany
+    {
+        return $this->hasMany(Availability::class, 'organization_id', 'id');
+    }
+    public function availabilityException(): HasMany
+    {
+        return $this->hasMany(AvailabilityException::class, 'organization_id', 'id');
+    }
 }

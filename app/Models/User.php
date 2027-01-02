@@ -105,11 +105,18 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(PatientRecord::class, 'uploaded_by', 'id');
     }
+    public function availability(): HasMany
+    {
+        return $this->hasMany(Availability::class, 'user_id', 'id');
+    }
+    public function availabilityException(): HasMany
+    {
+        return $this->hasMany(AvailabilityException::class, 'user_id', 'id');
+    }
 
     /**
      * SCOPES
      */
-
     public function scopeActiveInOrganization($query, $organizationId)
     {
         return $query

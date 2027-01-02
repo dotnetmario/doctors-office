@@ -21,6 +21,8 @@ return new class extends Migration {
             $table->text('address');
             $table->string('city');
             $table->enum('status', ['active', 'suspended'])->default('active');
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
 
             $table->timestamps();
             $table->softDeletes();

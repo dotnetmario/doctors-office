@@ -56,11 +56,11 @@ class PatientRecord extends Model
     {
         $html = '--';
 
-        if ($this->document_type === 'IMAGE') {
+        if ($this->document_type === 'image') {
             $html = '<i class="bi bi-image"></i>';
-        } else if ($this->document_type === 'PDF') {
+        } else if ($this->document_type === 'pdf') {
             $html = '<i class="bi bi-filetype-pdf"></i>';
-        } else if ($this->document_type === 'DOCX') {
+        } else if ($this->document_type === 'docx') {
             $html = '<i class="bi bi-file-earmark-word"></i>';
 
         }

@@ -151,7 +151,7 @@ class PatientRecordsController extends Controller
             'image/png' => 'image',
             'image/jpeg' => 'image',
             'image/webp' => 'image',
-            default => 'other',
+            default => 'image',
         };
 
         $filePath = PatientRecord::getRecordPath($organizationId, $request->practice_patient_id);

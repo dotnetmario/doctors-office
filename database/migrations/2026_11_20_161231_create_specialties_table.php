@@ -13,8 +13,11 @@ return new class extends Migration {
         // Rather than storing a specialty as plain text in doctor_profiles, use separate tables.
         Schema::create('specialties', function (Blueprint $table) {
             $table->id();
+
             $table->string('name');
+            $table->string('description');
             $table->string('slug')->unique();
+            $table->string('icon');
 
             $table->timestamps();
             $table->softDeletes();

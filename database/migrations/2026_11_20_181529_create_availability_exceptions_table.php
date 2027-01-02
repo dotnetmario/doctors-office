@@ -31,6 +31,11 @@ return new class extends Migration {
 
             $table->foreign('organization_id')->references('id')->on('organizations');
             $table->foreign('user_id')->references('id')->on('users');
+
+            $table->unique(
+                ['organization_id', 'user_id', 'starts_at', 'ends_at'],
+                'av_exc_org_user_start_end_unique'
+            );
         });
     }
 

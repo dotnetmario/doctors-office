@@ -224,7 +224,9 @@ class AppointmentsController extends Controller
                 $documentType = match ($file->getMimeType()) {
                     'application/pdf' => 'pdf',
                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-                    'image/png', 'image/jpeg', 'image/webp' => 'image',
+                    'image/png' => 'image',
+                    'image/jpeg' => 'image',
+                    'image/webp' => 'image',
                     default => 'image',
                 };
 
@@ -319,7 +321,9 @@ class AppointmentsController extends Controller
                 $documentType = match ($file->getMimeType()) {
                     'application/pdf' => 'pdf',
                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-                    'image/png', 'image/jpeg', 'image/webp' => 'image',
+                    'image/png' => 'image',
+                    'image/jpeg' => 'image',
+                    'image/webp' => 'image',
                     default => 'image',
                 };
 

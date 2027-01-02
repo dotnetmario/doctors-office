@@ -26,7 +26,8 @@ class PatientsController extends Controller
 
         // Statistics
         $statistics = (clone $baseQuery)
-            ->selectRaw('
+            ->selectRaw(
+                '
                     COUNT(*) as total,
                     SUM(CASE WHEN status = "active" THEN 1 ELSE 0 END) as active,
                     SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as new
@@ -227,7 +228,9 @@ class PatientsController extends Controller
                 $documentType = match ($file->getMimeType()) {
                     'application/pdf' => 'pdf',
                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-                    'image/png', 'image/jpeg', 'image/webp' => 'image',
+                    'image/png' => 'image',
+                    'image/jpeg' => 'image',
+                    'image/webp' => 'image',
                     default => 'image',
                 };
 
@@ -371,7 +374,9 @@ class PatientsController extends Controller
                 $documentType = match ($file->getMimeType()) {
                     'application/pdf' => 'pdf',
                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-                    'image/png', 'image/jpeg', 'image/webp' => 'image',
+                    'image/png' => 'image',
+                    'image/jpeg' => 'image',
+                    'image/webp' => 'image',
                     default => 'image',
                 };
 

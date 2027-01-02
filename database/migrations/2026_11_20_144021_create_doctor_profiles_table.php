@@ -15,10 +15,20 @@ return new class extends Migration {
             $table->id();
             $table->unsignedBigInteger('user_id');
 
+            $table->string('slug')->unique();
             $table->string('professional_title'); // Professional title
             $table->string('license_number')->nullable(); // Professional registration number
             $table->text('biography')->nullable();
             $table->smallInteger('years_experience')->nullable();
+            $table->string('profile_pic')->nullable();
+            $table->string('location');
+
+            // JSON columns
+            $table->json('services')->nullable(); // ["General consultation", "ECG examination", ...]
+            $table->json('education')->nullable(); // [{"degree":"MD","institution":"...","year":2010}, ...]
+            $table->json('languages')->nullable(); // ["English", "Arabic", ...]
+
+
             $table->enum('verification_status', ['pending', 'verified', 'rejected'])->default('verified');
             $table->timestamp('verified_at')->nullable();
 

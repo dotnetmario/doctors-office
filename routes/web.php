@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppointmentsController;
 use App\Http\Controllers\Doctor\DashboardController;
+use App\Http\Controllers\Doctor\DoctorsController;
 use App\Http\Controllers\Doctor\PatientsController;
 use App\Http\Controllers\OrganizationsController;
 use App\Http\Controllers\PatientRecordsController;
@@ -32,6 +33,8 @@ Route::get('/', function () {
 // Update	    patients.update
 // Delete	    patients.destroy
 
+
+Route::get('/doctor/{slug}', [DoctorsController::class, 'profile'])->name('doctors.profile');
 
 Route::middleware('auth')->group(function () {
     // organizations

@@ -18,6 +18,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('specialty_id');
 
             $table->timestamps();
+            $table->softDeletes();
 
             $table->foreign('doctor_profile_id')->references('id')->on('doctor_profiles');
             $table->foreign('specialty_id')->references('id')->on('specialties');

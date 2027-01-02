@@ -127,7 +127,8 @@
                         <select class="form-select" name="uploaded_by" id="searchUploadedByFilter">
                             <option value="">{{ __('app.uploaded-by') }}</option>
                             @foreach ($organizationDoctors as $doctor)
-                                <option value="{{ $doctor->id }}" {{ request('uploaded_by') == $doctor->id ? 'selected' : '' }}>
+                                <option value="{{ $doctor->id }}" 
+                                    {{ request('uploaded_by') == $doctor->id ? 'selected' : '' }}>
                                     {{ $doctor->name }}
                                 </option>
                             @endforeach
@@ -143,7 +144,8 @@
                             <i class="bi bi-search"></i>
                             {{ __('app.search') }}
                         </button>
-                        <a href="{{ route('patient-records.index') }}" class="btn btn-outline-custom my-2 mx-3 float-end">
+                        <a href="{{ route('patient-records.index') }}"
+                            class="btn btn-outline-custom my-2 mx-3 float-end">
                             <i class="bi bi-arrow-counterclockwise me-1"></i>
                             {{ __('app.reset') }}
                         </a>
@@ -159,7 +161,8 @@
                 $newDirection = ($sort === $column && $direction === 'desc') ? 'asc' : 'desc';
                 $icon = '';
                 if ($sort === $column) {
-                    $icon = $direction === 'desc' ? ' <i class="bi bi-caret-down-fill"></i>' : ' <i class="bi bi-caret-up-fill"></i>';
+                    $icon = $direction === 'desc' ? ' <i class="bi bi-caret-down-fill"></i>' : ' <i
+                            class="bi bi-caret-up-fill"></i>';
                 }
                 $url = request()->fullUrlWithQuery([
                     'sort' => $column,
@@ -196,8 +199,7 @@
                             <tr class="expandable-row" data-bs-target="#patientRecordsDetails-{{ $key }}"
                                 data-id="{{ $record->id }}"
                                 data-destroy-patient-record-route="{{ route('patient-records.destroy', ['id' => $record->id]) }}"
-                                data-patient-record-title="{{ $record->title }}"
-                                >
+                                data-patient-record-title="{{ $record->title }}">
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="d-none d-md-block">
@@ -205,7 +207,9 @@
                                         </div>
                                         <div>
                                             <div class="fw-semibold fs-6">{{ $record->patient->name }}</div>
-                                            <small class="text-muted-custom fs-6">{{ $record->patient->reference }}</small>
+                                            <small class="text-muted-custom fs-6">
+                                                {{ $record->patient->reference }}
+                                            </small>
                                         </div>
                                     </div>
                                 </td>
@@ -215,7 +219,8 @@
                                 </td>
 
                                 <td>
-                                    <div class="fw-semibold fs-3 text-center text-success">{!! $record->documentTypeFormatted !!}
+                                    <div class="fw-semibold fs-3 text-center text-success">
+                                        {!! $record->documentTypeFormatted !!}
                                     </div>
                                 </td>
 
@@ -225,11 +230,14 @@
 
                                 <td>
                                     <button class="btn btn-primary-custom btn-icon fs-6 preview-record m-1"
-                                        title="{{ __('app.preview') }}" data-record-file-path="{{ $record->storage_path }}">
+                                        title="{{ __('app.preview') }}"
+                                        data-record-file-path="{{ $record->storage_path }}">
                                         <i class="bi bi-eye-fill"></i>
                                     </button>
-                                    <button class="btn btn-warning-custom btn-icon fs-6 text-warning download-record m-1"
-                                        title="{{ __('app.download') }}" data-record-file-path="{{ $record->storage_path }}">
+                                    <button
+                                        class="btn btn-warning-custom btn-icon fs-6 text-warning download-record m-1"
+                                        title="{{ __('app.download') }}"
+                                        data-record-file-path="{{ $record->storage_path }}">
                                         <i class="bi bi-download"></i>
                                     </button>
                                     <button class="btn btn-danger-custom btn-icon fs-6 text-danger destroy-record m-1"
@@ -252,15 +260,15 @@
 
                                             <div class="row g-3">
                                                 <div class="col-md-6">
-                                                    <div class="detail-label fs-6">{{ __('app.original-name') }}</div>
-                                                    <div class="detail-value fs-6">{{ $record->original_name }}</div>
-                                                </div>
-
-                                                <div class="col-md-6">
                                                     <div class="detail-label fs-6">{{ __('app.uploaded-by') }}</div>
                                                     <div class="detail-value fs-6">
                                                         {{ $record->uploadedBy->name }}
                                                     </div>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <div class="detail-label fs-6">{{ __('app.original-name') }}</div>
+                                                    <div class="detail-value fs-6">{{ $record->original_name }}</div>
                                                 </div>
 
                                                 <div class="col-12">
